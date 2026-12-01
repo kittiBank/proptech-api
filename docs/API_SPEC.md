@@ -72,6 +72,7 @@ type CursorPagination = { nextCursor: string | null; limit: number };
 | --- | --- |
 | 400 | `bad_request` |
 | 401 | `unauthenticated` |
+| 402 | `insufficient_credit` (pay or promote with too little credit) |
 | 403 | `forbidden`, `kyc_required`, `quota_exceeded` |
 | 404 | `not_found` |
 | 405 | `method_not_allowed` |
@@ -82,6 +83,11 @@ type CursorPagination = { nextCursor: string | null; limit: number };
 | 429 | `rate_limited` |
 | 502 | `upstream_failed` |
 | 500 | `internal` |
+| 501 | `not_implemented` (in `api/openapi.yaml` but not built yet) |
+
+### Extra `meta` fields
+
+`meta` may carry context for one endpoint next to `pagination`, under the FE's names: tab `counts` (projects, seller listings, moderation, reports, KYC), seller `totals`, admin users `platformTotal`, revenue `months`, moderation item `queue`, decision `nextId`. `data` stays the list or object itself. `api/openapi.yaml` lists them per operation.
 
 ### `meta.mock`
 
@@ -237,6 +243,7 @@ All **mocked** for now (`internal/integrations/<provider>/mock`). This table is 
 | ⬜ | GET | `/me/listings/:id` | seller | — | **new**, edit listing · web #38 |
 | ⬜ | PATCH | `/me/listings/:id` | seller | — | **new**, web #38 |
 | ⬜ | POST | `/me/listings/:id/resubmit` | seller | — | **new**, rejected → pending_review · web #38 |
+| ⬜ | POST | `/me/listings/:id/photos` | seller | mock* | photo in edit mode, same rules as drafts · web #38 |
 | ⬜ | GET | `/me/seller` | seller | — | |
 | ⬜ | GET | `/me/seller/overview` | seller | — | KPIs, to-do |
 | ⬜ | GET | `/me/leads` | seller | — | |
@@ -324,51 +331,54 @@ All **mocked** for now (`internal/integrations/<provider>/mock`). This table is 
 | ⬜ | PATCH | `/me/notifications/:id` | user | — | |
 | ⬜ | POST | `/me/notifications/read-all` | user | — | |
 
-### 4.16 Admin (all **new**, E boards)
+### 4.16 Admin (E boards)
 
-> **Draft.** Paths and payloads are finalised when the FE admin pages are built (web #24–#26); the FE mocks become the contract, as for the other modules.
+> The FE admin pages are built (web #24–#26), so the FE admin mocks are the contract (BE-05). Rows marked **new** are BE-only for now; the FE adds mocks for them (web issue linked in DEVLOG).
 
 | Status | Method | Path | Auth | Mock | Note |
 | --- | --- | --- | --- | --- | --- |
-| ⬜ | POST | `/admin/auth/login` | public | — | E11 |
+| ⬜ | POST | `/admin/auth/login` | public | — | E11, returns 2FA challenge |
 | ⬜ | POST | `/admin/auth/2fa` | public | — | TOTP |
-| ⬜ | POST | `/admin/auth/logout` | admin:any | — | |
-| ⬜ | GET | `/admin/me` | admin:any | — | |
-| ⬜ | GET | `/admin/dashboard` | admin:any | — | E1 KPIs, queue counts |
-| ⬜ | GET | `/admin/moderation` | admin:moderator | — | E2 queue |
-| ⬜ | GET | `/admin/moderation/:listingId` | admin:moderator | — | E3 |
-| ⬜ | POST | `/admin/moderation/:listingId/approve` | admin:moderator | — | starts paid promotion |
-| ⬜ | POST | `/admin/moderation/:listingId/reject` | admin:moderator | — | reasons + message; refund |
-| ⬜ | GET | `/admin/reports` | admin:moderator | — | E4 |
-| ⬜ | GET | `/admin/reports/:id` | admin:moderator | — | |
-| ⬜ | GET | `/admin/reports/:id/messages` | admin:moderator | — | **reported thread only**; decrypts chat; audit-logged |
-| ⬜ | POST | `/admin/reports/:id/actions` | admin:moderator | — | hide, warn, suspend, dismiss |
-| ⬜ | GET | `/admin/kyc` | admin:kyc_reviewer | — | E5 |
-| ⬜ | GET | `/admin/kyc/:id` | admin:kyc_reviewer | — | |
-| ⬜ | GET | `/admin/kyc/:id/documents/:slot` | admin:kyc_reviewer | — | signed URL; audit-logged |
-| ⬜ | POST | `/admin/kyc/:id/decision` | admin:kyc_reviewer | — | approve, reject, needs_info |
-| ⬜ | GET | `/admin/users` | admin:moderator | — | E6 |
-| ⬜ | GET | `/admin/users/:id` | admin:moderator | — | |
-| ⬜ | POST | `/admin/users/:id/status` | admin:moderator | — | suspend, unsuspend, ban |
-| ⬜ | POST | `/admin/users/:id/reveal-phone` | admin:moderator | — | reason required; audit-logged |
-| ⬜ | GET | `/admin/revenue` | admin:finance | — | E7 KPIs |
-| ⬜ | GET | `/admin/payments` | admin:finance | — | |
-| ⬜ | GET | `/admin/payments/export` | admin:finance | — | CSV |
-| ⬜ | GET | `/admin/refunds` | admin:finance | — | |
-| ⬜ | POST | `/admin/refunds/:id/decision` | admin:finance | mock | payment refund |
-| ⬜ | GET | `/admin/promo-slots` | admin:revenue | — | E8 `?week=` |
-| ⬜ | PUT | `/admin/promo-slots/settings` | admin:revenue | — | price, slots/day |
-| ⬜ | POST | `/admin/promo-slots/:id/move` | admin:revenue | — | |
-| ⬜ | GET | `/admin/articles` | admin:editor | — | E9 |
-| ⬜ | POST | `/admin/articles` | admin:editor | — | |
-| ⬜ | GET | `/admin/articles/:id` | admin:editor | — | |
-| ⬜ | PATCH | `/admin/articles/:id` | admin:editor | — | |
-| ⬜ | DELETE | `/admin/articles/:id` | admin:editor | — | |
-| ⬜ | POST | `/admin/articles/:id/publish` | admin:editor | — | scheduled publish |
+| ⬜ | GET | `/admin/auth/me` | admin:any | — |  |
+| ⬜ | POST | `/admin/auth/logout` | admin:any | — |  |
+| ⬜ | GET | `/admin/queue-counts` | admin:any | — |  |
+| ⬜ | GET | `/admin/dashboard` | admin:any | — | E1 KPIs |
 | ⬜ | GET | `/admin/roles` | admin:super_admin | — | E10 |
-| ⬜ | PUT | `/admin/roles/:userId` | admin:super_admin | — | |
-| ⬜ | POST | `/admin/invitations` | admin:super_admin | — | |
-| ⬜ | GET | `/admin/audit-log` | admin:super_admin | — | read-only |
+| ⬜ | PUT | `/admin/roles/:userId` | admin:super_admin | — | **new**, BE-only until the FE mocks it |
+| ⬜ | GET | `/admin/audit-log` | admin:super_admin | — | read-only, `?date=` |
+| ⬜ | POST | `/admin/invites` | admin:super_admin | — |  |
+| ⬜ | GET | `/admin/moderation` | admin:moderator | — | E2 queue, tab `counts` in meta |
+| ⬜ | POST | `/admin/moderation/approve` | admin:moderator | — | bulk |
+| ⬜ | GET | `/admin/moderation/:id` | admin:moderator | — | E3, `meta.queue` |
+| ⬜ | POST | `/admin/moderation/:id/approve` | admin:moderator | — | starts paid promotion; `meta.nextId` |
+| ⬜ | POST | `/admin/moderation/:id/return` | admin:moderator | — | reasons + message; refunds boosts |
+| ⬜ | GET | `/admin/reports` | admin:moderator | — | E4, tab `counts` in meta |
+| ⬜ | GET | `/admin/reports/:id` | admin:moderator | — | **new**, BE-only until the FE mocks it |
+| ⬜ | GET | `/admin/reports/:id/messages` | admin:moderator | — | **reported thread only**; decrypts chat; audit-logged; **new**, BE-only until the FE mocks it |
+| ⬜ | POST | `/admin/reports/:id/actions` | admin:moderator | — | hide, warn, suspend, dismiss |
+| ⬜ | GET | `/admin/kyc` | admin:kyc_reviewer | — | E5, tab `counts` in meta |
+| ⬜ | GET | `/admin/kyc/:id` | admin:kyc_reviewer | — | **new**, BE-only until the FE mocks it |
+| ⬜ | POST | `/admin/kyc/:id/view` | admin:kyc_reviewer | — | reason required; audit-logged |
+| ⬜ | GET | `/admin/kyc/:id/documents/:slot` | admin:kyc_reviewer | — | signed URL ≤ 5 min; audit-logged; **new**, BE-only until the FE mocks it |
+| ⬜ | POST | `/admin/kyc/:id/decision` | admin:kyc_reviewer | — | approve, reject, needs_info |
+| ⬜ | GET | `/admin/users` | admin:moderator | — | E6, `meta.platformTotal` |
+| ⬜ | GET | `/admin/users/:id` | admin:moderator | — |  |
+| ⬜ | POST | `/admin/users/:id/actions` | admin:moderator | — | suspend, unsuspend, ban |
+| ⬜ | POST | `/admin/users/:id/reveal-phone` | admin:moderator | — | reason required; audit-logged |
+| ⬜ | GET | `/admin/revenue` | admin:finance | — | E7 KPIs, `meta.months` |
+| ⬜ | GET | `/admin/payments` | admin:finance | — | `?all=true` for export |
+| ⬜ | GET | `/admin/payments/export` | admin:finance | — | CSV; **new**, BE-only until the FE mocks it |
+| ⬜ | GET | `/admin/refunds` | admin:finance | — | **new**, BE-only until the FE mocks it |
+| ⬜ | POST | `/admin/refunds/:id` | admin:finance | mock | payment refund; id = payment id |
+| ⬜ | GET | `/admin/promo-slots` | admin:revenue | — | E8 `?week=` |
+| ⬜ | POST | `/admin/promo-slots/pins/:id/move` | admin:revenue | — |  |
+| ⬜ | PUT | `/admin/promo-slots/settings` | admin:revenue | — | price, slots/day |
+| ⬜ | GET | `/admin/cms` | admin:editor | — | E9 |
+| ⬜ | POST | `/admin/cms` | admin:editor | — |  |
+| ⬜ | GET | `/admin/cms/:id` | admin:editor | — |  |
+| ⬜ | PUT | `/admin/cms/:id` | admin:editor | — |  |
+| ⬜ | DELETE | `/admin/cms/:id` | admin:editor | — | **new**, BE-only until the FE mocks it |
+| ⬜ | POST | `/admin/cms/:id/publish` | admin:editor | — | now or scheduled |
 
 ### 4.17 Realtime
 
@@ -396,7 +406,7 @@ All **mocked** for now (`internal/integrations/<provider>/mock`). This table is 
 
 | Group | Endpoints | Done |
 | --- | --- | --- |
-| From FE mocks | 95 | 0 |
-| New (admin 39, edit listing 3, geo 2, calendar 2, webhook 1, realtime 1) | 48 | 0 |
+| From FE mocks (site 99, admin 34) | 133 | 0 |
+| New, not in FE mocks yet (admin 8, geo 2, calendar 2, webhook 1, realtime 1) | 14 | 0 |
 | System / dev / docs | 9 | 0 |
-| **Total** | **152** | **0** |
+| **Total** (= operations in `api/openapi.yaml`, checked by a test) | **156** | **0** |

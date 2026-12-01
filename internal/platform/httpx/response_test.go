@@ -134,6 +134,17 @@ func TestError_clientErrorNotLoggedAsError(t *testing.T) {
 	assert.Empty(t, logs.String(), "4xx is logged once by the access log, not here")
 }
 
+func TestError_notImplementedNotLoggedAsError(t *testing.T) {
+	var logs bytes.Buffer
+	r := newRequest()
+	r = r.WithContext(logger.WithLogger(r.Context(), slog.New(slog.NewJSONHandler(&logs, nil))))
+
+	rec := httptest.NewRecorder()
+	Error(rec, r, apperr.NotImplemented())
+	assert.Equal(t, http.StatusNotImplemented, rec.Code)
+	assert.Empty(t, logs.String(), "501 is an expected answer while the API is being built")
+}
+
 func TestNotFoundAndMethodNotAllowedHandlers(t *testing.T) {
 	rec := httptest.NewRecorder()
 	NotFound(rec, newRequest())

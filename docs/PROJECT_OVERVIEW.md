@@ -142,5 +142,7 @@
 | Chat | AES-256-GCM before saving; admins read only reported threads via API |
 | API docs / client | Swagger UI + Bruno |
 | Enums | typed strings in Go + `CHECK` constraint in the DB |
-| Admin endpoints | drafted in API_SPEC §4.16; final shape follows the FE admin UX/UI (web #24–#26) |
+| Admin endpoints | FE admin mocks (web #24–#26) are the contract; BE-only extras (reported chat, KYC document URL, CSV export, refunds list, role edit, report/KYC detail, CMS delete) until the FE mocks them |
+| Contract | `api/openapi.yaml` (OpenAPI 3.1) is the source of truth from BE-05; imported once from the FE types, then edited by hand; FE types generated from it (BE-06) |
+| Envelope `meta` | may carry endpoint context under the FE's names (`counts`, `totals`, `platformTotal`, `months`, `queue`, `nextId`) |
 | Endpoints missing in FE | FE adds them as mocks first (web issues linked in API_SPEC) |
