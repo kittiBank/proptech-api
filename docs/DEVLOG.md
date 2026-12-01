@@ -18,6 +18,30 @@ What was built, per issue. Newest on top. Add an entry when an issue is done (se
 
 ---
 
+## 2026-12-01 · #4 HTTP foundation
+
+- **Branch:** feat/4-http-foundation
+- **Done:**
+  - `apperr`: typed `*Error` (status, code, Thai message, fields, cause for logs only) with constructors for every code in API_SPEC §1
+  - `httpx`: envelope `{success, data, error, meta}`; `OK`, `Created`, `Accepted`, `List` (nil → `[]`), `Error` (one place maps errors → HTTP; unknown → 500 `internal`, logged with `request_id`), `NotFound` / `MethodNotAllowed` router handlers; `Decode` (one JSON object, unknown fields ignored, then `validate` tags) and `Validate` for query structs, Thai messages keyed by JSON path (`address.city`, `photos[1].url`); `ParsePage` / `NewPagePagination` (`?page=&pageSize=`, per-endpoint `PageRule`), `ParseCursor` (`?cursor=&limit=`)
+  - `integrations`: `WithMockTracking` / `MarkMock` / `UsedMock`; `httpx` sets `meta.mock` and `X-Mock: true`
+  - `middleware`: `RequestID` (keeps a safe incoming id, else `req_<16 hex>`), `Logger` (request-scoped logger in ctx, one line per request, never the query string, 5xx at ERROR, probes at DEBUG), `Recover` (500 envelope, stack in log), `CORS` (exact origins from env, credentials, preflight 204), `BodyLimit` (413), `MockTracking`
+  - Router: chain wired in `cmd/api`; 404/405 return the envelope
+  - Config: `CORS_ALLOWED_ORIGINS` (required), `CORS_MAX_AGE`, `HTTP_MAX_BODY_BYTES`
+- **API:** none (foundation). Error codes `405 method_not_allowed`, `413 payload_too_large` added to API_SPEC §1
+- **Tests:** unit tests for every package (envelope JSON exact, mock flag, validation messages and field paths, bad bodies, pagination bounds, request id sanitising, log fields and levels, no query string or internals leaked, panic → 500, CORS allowed/denied/preflight/bad config, body limit by length and streamed); router tests; binary smoke-tested with curl
+- **Decisions:**
+  - Request param `pageSize` (API_SPEC), not the FE's current `limit`; FE renames it in web #45. Endpoints set their own default/max to match the FE constants
+  - Body over the limit → `413 payload_too_large`; unknown → 404 / wrong method → `405 method_not_allowed` (both new codes)
+  - Unknown JSON fields are ignored, not rejected
+  - Middleware order: `Logger` moved outside `Recover` (CODE_RULES §8 updated) so panics show as 500 in the access log
+  - CORS written in-house (small, tested) instead of adding a dependency; added `go-playground/validator/v10` (already in CODE_RULES)
+- **Follow-ups:**
+  - Rate limit (Redis), session, CSRF, RequireAuth/RequireRole middleware: BE-10
+  - OpenTelemetry tracing in `Logger` (`trace_id` in logs) once the OTel SDK is wired
+  - Error code in the access log line (today only status)
+- **PR:** —
+
 ## 2026-12-01 · #3 CI (GitHub Actions)
 
 - **Branch:** feat/3-ci

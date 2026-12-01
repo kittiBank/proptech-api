@@ -14,15 +14,22 @@ func clearEnv(t *testing.T) {
 	for _, k := range []string{
 		"APP_ENV", "HTTP_ADDR", "HTTP_READ_HEADER_TIMEOUT", "HTTP_READ_TIMEOUT",
 		"HTTP_WRITE_TIMEOUT", "HTTP_IDLE_TIMEOUT", "SHUTDOWN_TIMEOUT", "READINESS_TIMEOUT",
-		"LOG_LEVEL", "LOG_FORMAT",
+		"LOG_LEVEL", "LOG_FORMAT", "HTTP_MAX_BODY_BYTES", "CORS_ALLOWED_ORIGINS", "CORS_MAX_AGE",
 	} {
 		t.Setenv(k, "")
 	}
 }
 
+// setRequired sets the variables that have no default.
+func setRequired(t *testing.T) {
+	t.Helper()
+	t.Setenv("APP_ENV", "local")
+	t.Setenv("CORS_ALLOWED_ORIGINS", "http://localhost:3000,http://admin.localhost:3000")
+}
+
 func TestLoad_defaults(t *testing.T) {
 	clearEnv(t)
-	t.Setenv("APP_ENV", "local")
+	setRequired(t)
 
 	cfg, err := Load()
 	require.NoError(t, err)
@@ -37,10 +44,14 @@ func TestLoad_defaults(t *testing.T) {
 	assert.Equal(t, 2*time.Second, cfg.ReadinessTimeout)
 	assert.Equal(t, "info", cfg.Log.Level)
 	assert.Equal(t, "json", cfg.Log.Format)
+	assert.Equal(t, int64(1<<20), cfg.HTTP.MaxBodyBytes)
+	assert.Equal(t, []string{"http://localhost:3000", "http://admin.localhost:3000"}, cfg.CORS.AllowedOrigins)
+	assert.Equal(t, 10*time.Minute, cfg.CORS.MaxAge)
 }
 
 func TestLoad_overrides(t *testing.T) {
 	clearEnv(t)
+	setRequired(t)
 	t.Setenv("APP_ENV", "staging")
 	t.Setenv("HTTP_ADDR", ":9090")
 	t.Setenv("SHUTDOWN_TIMEOUT", "3s")
@@ -62,17 +73,21 @@ func TestLoad_invalid(t *testing.T) {
 		name string
 		env  map[string]string
 	}{
-		{"missing APP_ENV", map[string]string{}},
+		{"missing APP_ENV", map[string]string{"APP_ENV": ""}},
 		{"unknown APP_ENV", map[string]string{"APP_ENV": "dev"}},
-		{"unknown LOG_LEVEL", map[string]string{"APP_ENV": "local", "LOG_LEVEL": "verbose"}},
-		{"unknown LOG_FORMAT", map[string]string{"APP_ENV": "local", "LOG_FORMAT": "xml"}},
-		{"bad duration", map[string]string{"APP_ENV": "local", "SHUTDOWN_TIMEOUT": "soon"}},
-		{"non-positive timeout", map[string]string{"APP_ENV": "local", "READINESS_TIMEOUT": "0s"}},
-		{"empty HTTP_ADDR", map[string]string{"APP_ENV": "local", "HTTP_ADDR": " "}},
+		{"unknown LOG_LEVEL", map[string]string{"LOG_LEVEL": "verbose"}},
+		{"unknown LOG_FORMAT", map[string]string{"LOG_FORMAT": "xml"}},
+		{"bad duration", map[string]string{"SHUTDOWN_TIMEOUT": "soon"}},
+		{"non-positive timeout", map[string]string{"READINESS_TIMEOUT": "0s"}},
+		{"empty HTTP_ADDR", map[string]string{"HTTP_ADDR": " "}},
+		{"missing CORS_ALLOWED_ORIGINS", map[string]string{"CORS_ALLOWED_ORIGINS": ""}},
+		{"non-positive body limit", map[string]string{"HTTP_MAX_BODY_BYTES": "0"}},
+		{"non-positive CORS_MAX_AGE", map[string]string{"CORS_MAX_AGE": "0s"}},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			clearEnv(t)
+			setRequired(t)
 			for k, v := range tt.env {
 				t.Setenv(k, v)
 			}
