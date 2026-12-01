@@ -1,0 +1,204 @@
+# Local stack. `task up` starts the dependencies; run the API on the host with `task dev`,
+# or in a container with `task up:app`. Every value comes from .env (see .env.example).
+# Ports bind to 127.0.0.1 only.
+name: proptech
+
+x-restart: &restart
+  restart: unless-stopped
+
+services:
+  # ── Data ────────────────────────────────────────────────────────────────
+  postgres:
+    <<: *restart
+    # Multi-arch build of postgis/postgis (the official image is amd64 only).
+    image: imresamu/postgis:18-3.6
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:?set in .env, see .env.example}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set in .env, see .env.example}
+      POSTGRES_DB: ${POSTGRES_DB:?set in .env, see .env.example}
+    ports:
+      - "127.0.0.1:${POSTGRES_PORT:?set in .env, see .env.example}:5432"
+    volumes:
+      # Postgres 18 images keep data under /var/lib/postgresql/<major>/, so mount the parent.
+      - pgdata:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U \"$$POSTGRES_USER\" -d \"$$POSTGRES_DB\""]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  redis:
+    <<: *restart
+    image: redis:8.6-alpine
+    command: ["redis-server", "--appendonly", "yes", "--requirepass", "${REDIS_PASSWORD:?set in .env, see .env.example}"]
+    environment:
+      REDISCLI_AUTH: ${REDIS_PASSWORD}
+    ports:
+      - "127.0.0.1:${REDIS_PORT:?set in .env, see .env.example}:6379"
+    volumes:
+      - redisdata:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  rabbitmq:
+    <<: *restart
+    build: ./deploy/rabbitmq
+    image: proptech-rabbitmq:4.2.9-delayed-4.2.0
+    pull_policy: build # local image: build it, never pull from a registry
+    hostname: rabbitmq # data dir is per node name; a fixed hostname keeps it across recreates
+    environment:
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_USER:?set in .env, see .env.example}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD:?set in .env, see .env.example}
+    ports:
+      - "127.0.0.1:${RABBITMQ_PORT:?set in .env, see .env.example}:5672"
+      - "127.0.0.1:${RABBITMQ_UI_PORT:?set in .env, see .env.example}:15672"
+    volumes:
+      - rabbitdata:/var/lib/rabbitmq
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "check_port_connectivity"]
+      interval: 3s
+      timeout: 10s
+      retries: 40
+
+  minio:
+    <<: *restart
+    # MinIO stopped publishing images in 2025; this is the last Bitnami build, frozen. Local only.
+    image: bitnamilegacy/minio:2025.7.23
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER:?set in .env, see .env.example}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:?set in .env, see .env.example}
+      # Created on first start. Listing photos are public-read (shown on public pages); the rest are private.
+      MINIO_DEFAULT_BUCKETS: >-
+        ${STORAGE_BUCKET_LISTING_PHOTOS:?set in .env}:download,${STORAGE_BUCKET_KYC:?set in .env},${STORAGE_BUCKET_INVOICES:?set in .env},${STORAGE_BUCKET_EXPORTS:?set in .env},${STORAGE_BUCKET_CHAT:?set in .env}
+    ports:
+      - "127.0.0.1:${MINIO_PORT:?set in .env, see .env.example}:9000"
+      - "127.0.0.1:${MINIO_CONSOLE_PORT:?set in .env, see .env.example}:9001"
+    volumes:
+      - miniodata:/bitnami/minio/data
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:9000/minio/health/live"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  mailpit:
+    <<: *restart
+    image: axllent/mailpit:v1.34.1
+    ports:
+      - "127.0.0.1:${MAILPIT_SMTP_PORT:?set in .env, see .env.example}:1025"
+      - "127.0.0.1:${MAILPIT_UI_PORT:?set in .env, see .env.example}:8025"
+    healthcheck:
+      test: ["CMD", "/mailpit", "readyz"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  # ── Observability ───────────────────────────────────────────────────────
+  otel-collector:
+    <<: *restart
+    image: otel/opentelemetry-collector-contrib:0.166.0
+    command: ["--config=/etc/otelcol/config.yaml"]
+    volumes:
+      - ./deploy/otel/collector.yaml:/etc/otelcol/config.yaml:ro
+    ports:
+      - "127.0.0.1:${OTEL_GRPC_PORT:?set in .env, see .env.example}:4317"
+      - "127.0.0.1:${OTEL_HTTP_PORT:?set in .env, see .env.example}:4318"
+      - "127.0.0.1:${OTEL_HEALTH_PORT:?set in .env, see .env.example}:13133"
+    depends_on: [tempo, loki]
+    # Image has no shell, so no container healthcheck; scripts/stack_check.sh probes :13133.
+
+  prometheus:
+    <<: *restart
+    image: prom/prometheus:v3.16.0
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.retention.time=7d
+    volumes:
+      - ./deploy/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - prometheusdata:/prometheus
+    ports:
+      - "127.0.0.1:${PROMETHEUS_PORT:?set in .env, see .env.example}:9090"
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:9090/-/ready"]
+      interval: 3s
+      timeout: 3s
+      retries: 30
+
+  loki:
+    <<: *restart
+    image: grafana/loki:3.7.11
+    command: ["-config.file=/etc/loki/loki.yaml"]
+    volumes:
+      - ./deploy/loki/loki.yaml:/etc/loki/loki.yaml:ro
+      - lokidata:/loki
+    # Distroless image: no healthcheck possible; scripts/stack_check.sh waits on /ready.
+    ports:
+      - "127.0.0.1:${LOKI_PORT:?set in .env, see .env.example}:3100"
+
+  tempo:
+    <<: *restart
+    image: grafana/tempo:2.10.10
+    command: ["-config.file=/etc/tempo/tempo.yaml"]
+    volumes:
+      - ./deploy/tempo/tempo.yaml:/etc/tempo/tempo.yaml:ro
+      - tempodata:/var/tempo
+    # Distroless image: no healthcheck possible; scripts/stack_check.sh waits on /ready.
+    ports:
+      - "127.0.0.1:${TEMPO_PORT:?set in .env, see .env.example}:3200"
+
+  grafana:
+    <<: *restart
+    image: grafana/grafana:13.2.7
+    environment:
+      GF_SECURITY_ADMIN_USER: ${GRAFANA_ADMIN_USER:?set in .env, see .env.example}
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:?set in .env, see .env.example}
+      # Local convenience: open without login.
+      GF_AUTH_ANONYMOUS_ENABLED: "true"
+      GF_AUTH_ANONYMOUS_ORG_ROLE: Admin
+      GF_ANALYTICS_REPORTING_ENABLED: "false"
+      GF_NEWS_NEWS_FEED_ENABLED: "false"
+    volumes:
+      - ./deploy/grafana/provisioning:/etc/grafana/provisioning:ro
+      - grafanadata:/var/lib/grafana
+    ports:
+      - "127.0.0.1:${GRAFANA_PORT:?set in .env, see .env.example}:3000"
+    depends_on: [prometheus, loki, tempo]
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:3000/api/health"]
+      interval: 3s
+      timeout: 3s
+      retries: 40
+
+  # ── App (profile "app": `task up:app`) ──────────────────────────────────
+  api:
+    profiles: [app]
+    <<: *restart
+    build:
+      context: .
+      args:
+        CMD: api
+    image: proptech-api:local
+    pull_policy: build
+    env_file: .env
+    environment:
+      HTTP_ADDR: ":8080"
+    ports:
+      - "127.0.0.1:${API_PORT:?set in .env, see .env.example}:8080"
+    depends_on:
+      postgres: { condition: service_healthy }
+      redis: { condition: service_healthy }
+      rabbitmq: { condition: service_healthy }
+      minio: { condition: service_healthy }
+
+volumes:
+  pgdata:
+  redisdata:
+  rabbitdata:
+  miniodata:
+  prometheusdata:
+  lokidata:
+  tempodata:
+  grafanadata:

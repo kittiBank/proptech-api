@@ -49,6 +49,48 @@ tasks:
     desc: Tidy go.mod
     cmds: [go mod tidy]
 
+  up:
+    desc: Start the local stack (Postgres, Redis, RabbitMQ, MinIO, Mailpit, observability) and wait until healthy
+    preconditions:
+      - sh: test -f .env
+        msg: "No .env file. Run: cp .env.example .env"
+    cmds:
+      - docker compose up -d --build --wait --wait-timeout 180
+
+  up:app:
+    desc: Start the stack plus the API in a container
+    preconditions:
+      - sh: test -f .env
+        msg: "No .env file. Run: cp .env.example .env"
+    cmds:
+      - docker compose --profile app up -d --build --wait --wait-timeout 180
+
+  down:
+    desc: Stop the stack (keeps data)
+    cmds:
+      - docker compose --profile app down
+
+  reset:
+    desc: Stop the stack and DELETE all its data volumes
+    prompt: This deletes all local Postgres, Redis, RabbitMQ, MinIO and Grafana data. Continue?
+    cmds:
+      - docker compose --profile app down -v
+
+  ps:
+    desc: Show stack status
+    cmds:
+      - docker compose --profile app ps
+
+  logs:
+    desc: "Follow stack logs (one service: task logs -- rabbitmq)"
+    cmds:
+      - docker compose --profile app logs -f --tail=100 {{.CLI_ARGS}}
+
+  stack:check:
+    desc: Smoke-test the running stack
+    cmds:
+      - ./scripts/stack_check.sh
+
   docker:build:
     desc: Build the API image
     cmds:
