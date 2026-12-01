@@ -26,23 +26,70 @@ func testConfig(addr string) config.Config {
 			WriteTimeout:      time.Second,
 			IdleTimeout:       time.Second,
 			ShutdownTimeout:   time.Second,
+			MaxBodyBytes:      1 << 20,
 		},
 		ReadinessTimeout: time.Second,
+		CORS: config.CORS{
+			AllowedOrigins: []string{"http://localhost:3000"},
+			MaxAge:         time.Minute,
+		},
 	}
 }
 
-func TestRouter_healthRoutes(t *testing.T) {
-	r := newRouter(testConfig(":0"), slog.New(slog.DiscardHandler))
+func mustRouter(t *testing.T) http.Handler {
+	t.Helper()
+	r, err := newRouter(testConfig(":0"), slog.New(slog.DiscardHandler))
+	require.NoError(t, err)
+	return r
+}
 
+func TestRouter_healthRoutesArePlain(t *testing.T) {
+	r := mustRouter(t)
 	for _, path := range []string{"/healthz", "/readyz"} {
 		rec := httptest.NewRecorder()
 		r.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, path, nil))
 		assert.Equal(t, http.StatusOK, rec.Code, path)
+		assert.NotContains(t, rec.Body.String(), "success", "probes are not wrapped in the envelope")
+		assert.NotEmpty(t, rec.Header().Get("X-Request-Id"))
 	}
+}
 
+func TestRouter_unknownRouteIsEnvelope404(t *testing.T) {
 	rec := httptest.NewRecorder()
-	r.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "/nope", nil))
+	req := httptest.NewRequest(http.MethodGet, "/v1/nope", nil)
+	req.Header.Set("X-Request-Id", "req_fromweb")
+	mustRouter(t).ServeHTTP(rec, req)
+
 	assert.Equal(t, http.StatusNotFound, rec.Code)
+	assert.Equal(t, "req_fromweb", rec.Header().Get("X-Request-Id"))
+	assert.JSONEq(t, `{"success":false,"data":null,
+		"error":{"code":"not_found","message":"ไม่พบข้อมูล"},
+		"meta":{"requestId":"req_fromweb","mock":false}}`, rec.Body.String())
+}
+
+func TestRouter_wrongMethodIsEnvelope405(t *testing.T) {
+	rec := httptest.NewRecorder()
+	mustRouter(t).ServeHTTP(rec, httptest.NewRequest(http.MethodPost, "/healthz", nil))
+	assert.Equal(t, http.StatusMethodNotAllowed, rec.Code)
+	assert.Contains(t, rec.Body.String(), `"method_not_allowed"`)
+}
+
+func TestRouter_corsPreflight(t *testing.T) {
+	rec := httptest.NewRecorder()
+	req := httptest.NewRequest(http.MethodOptions, "/v1/anything", nil)
+	req.Header.Set("Origin", "http://localhost:3000")
+	req.Header.Set("Access-Control-Request-Method", "POST")
+	mustRouter(t).ServeHTTP(rec, req)
+
+	assert.Equal(t, http.StatusNoContent, rec.Code)
+	assert.Equal(t, "http://localhost:3000", rec.Header().Get("Access-Control-Allow-Origin"))
+}
+
+func TestRouter_invalidCORSConfigFails(t *testing.T) {
+	cfg := testConfig(":0")
+	cfg.CORS.AllowedOrigins = []string{"*"}
+	_, err := newRouter(cfg, slog.New(slog.DiscardHandler))
+	assert.Error(t, err)
 }
 
 func TestRun_servesAndShutsDown(t *testing.T) {

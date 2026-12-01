@@ -74,8 +74,10 @@ type CursorPagination = { nextCursor: string | null; limit: number };
 | 401 | `unauthenticated` |
 | 403 | `forbidden`, `kyc_required`, `quota_exceeded` |
 | 404 | `not_found` |
+| 405 | `method_not_allowed` |
 | 409 | `conflict`, `slot_taken`, `already_paid` |
 | 410 | `gone` |
+| 413 | `payload_too_large` (body over `HTTP_MAX_BODY_BYTES`) |
 | 422 | `validation_failed` |
 | 429 | `rate_limited` |
 | 502 | `upstream_failed` |
@@ -100,7 +102,7 @@ type CursorPagination = { nextCursor: string | null; limit: number };
 | Money | integer satang (THB × 100) |
 | Time | UTC RFC 3339 |
 | IDs | UUIDv7; public codes readable (`PH-1008`, slugs) |
-| Pagination | `?page=&pageSize=` (default 20, max 100); cursor for chat and notifications |
+| Pagination | `?page=&pageSize=` (default 20, max 100; an endpoint may set its own default/max to match the FE constant, e.g. projects 9/50); cursor lists (chat, notifications) use `?cursor=&limit=`. Bad values → 422 `validation_failed` |
 | Idempotency | `Idempotency-Key` header on create order, pay, refund, publish, viewing request |
 | Uploads | presigned URL → client uploads to MinIO → confirm endpoint |
 | Docs | Swagger UI `/docs`, spec `/v1/openapi.yaml`; Bruno collection `bruno/` |

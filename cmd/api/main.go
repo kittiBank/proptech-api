@@ -16,7 +16,9 @@ import (
 
 	"github.com/kittiBank/proptech-api/internal/platform/config"
 	"github.com/kittiBank/proptech-api/internal/platform/health"
+	"github.com/kittiBank/proptech-api/internal/platform/httpx"
 	"github.com/kittiBank/proptech-api/internal/platform/logger"
+	"github.com/kittiBank/proptech-api/internal/platform/middleware"
 )
 
 func main() {
@@ -49,8 +51,13 @@ func run(ctx context.Context, cfg config.Config, log *slog.Logger) error {
 		return fmt.Errorf("listen %s: %w", cfg.HTTP.Addr, err)
 	}
 
+	handler, err := newRouter(cfg, log)
+	if err != nil {
+		_ = ln.Close()
+		return fmt.Errorf("router: %w", err)
+	}
 	srv := &http.Server{
-		Handler:           newRouter(cfg, log),
+		Handler:           handler,
 		ReadHeaderTimeout: cfg.HTTP.ReadHeaderTimeout,
 		ReadTimeout:       cfg.HTTP.ReadTimeout,
 		WriteTimeout:      cfg.HTTP.WriteTimeout,
@@ -84,14 +91,36 @@ func run(ctx context.Context, cfg config.Config, log *slog.Logger) error {
 	return nil
 }
 
-// newRouter wires all routes. Middleware (BE-04) and module routes are added here as they are built.
-func newRouter(cfg config.Config, log *slog.Logger) http.Handler {
+// newRouter wires the middleware chain and all routes.
+//
+// Order (CODE_RULES.md §8): RequestID → Logger → Recover → CORS → BodyLimit → MockTracking.
+// Logger sits outside Recover so a recovered panic is logged as a 500.
+// Rate limit, session, CSRF and RequireAuth/RequireRole are added with identity (BE-10).
+func newRouter(cfg config.Config, log *slog.Logger) (http.Handler, error) {
+	cors, err := middleware.CORS(middleware.CORSOptions{
+		AllowedOrigins: cfg.CORS.AllowedOrigins,
+		MaxAge:         cfg.CORS.MaxAge,
+	})
+	if err != nil {
+		return nil, err
+	}
+
 	r := chi.NewRouter()
+	r.Use(
+		middleware.RequestID,
+		middleware.Logger(log, "/healthz", "/readyz"),
+		middleware.Recover,
+		cors,
+		middleware.BodyLimit(cfg.HTTP.MaxBodyBytes),
+		middleware.MockTracking,
+	)
+	r.NotFound(httpx.NotFound)
+	r.MethodNotAllowed(httpx.MethodNotAllowed)
 
 	// TODO(#7): add Postgres, Redis and MinIO readiness checks once their clients exist.
 	hh := health.NewHandler(log, cfg.ReadinessTimeout)
 	r.Get("/healthz", hh.Live)
 	r.Get("/readyz", hh.Ready)
 
-	return r
+	return r, nil
 }

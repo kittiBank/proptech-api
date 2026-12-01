@@ -12,7 +12,8 @@ cmd/
 api/openapi.yaml          # contract
 internal/
   platform/               # shared, no business logic
-    config/  db/  httpx/  middleware/  apperr/  events/  mq/  crypto/  storage/  clock/  logger/
+    config/  db/  httpx/  middleware/  apperr/  events/  mq/  crypto/  storage/  clock/  logger/  health/
+    testinfra/            # testcontainers helpers, integration tests only
   modules/
     <module>/             # e.g. viewing
       controller.go       # HTTP only
@@ -153,14 +154,18 @@ return fmt.Errorf("load thread %s: %w", id, err)     // wrap unknown errors with
 ## 8. Middleware (order)
 
 1. `RequestID` (read/set `X-Request-Id`)
-2. `Recover`
-3. `Logger` + OpenTelemetry tracing
+2. `Logger` + OpenTelemetry tracing (outside `Recover`, so a recovered panic is logged as a 500)
+3. `Recover`
 4. `CORS` (web + admin origins from env)
-5. `BodyLimit`
-6. `RateLimit` (Redis)
-7. `Session` (loads user from cookie)
-8. `CSRF` (writes only)
-9. `RequireAuth` / `RequireRole(...)` per route group
+5. `BodyLimit` (413 `payload_too_large`)
+6. `MockTracking` (lets mock adapters set `meta.mock`)
+7. `RateLimit` (Redis)
+8. `Session` (loads user from cookie)
+9. `CSRF` (writes only)
+10. `RequireAuth` / `RequireRole(...)` per route group
+
+1–6 are in `internal/platform/middleware` (BE-04); 7–10 come with identity (BE-10).
+`/healthz` and `/readyz` go through the chain but log at DEBUG.
 
 ## 9. Config and env
 
