@@ -1,0 +1,55 @@
+# https://taskfile.dev — run `task --list` to see everything.
+version: "3"
+
+dotenv: [".env"]
+
+vars:
+  IMAGE: proptech-api
+
+tasks:
+  default:
+    cmds: [task --list]
+    silent: true
+
+  run:
+    desc: Run the API once (reads .env)
+    cmds: [go run ./cmd/api]
+
+  dev:
+    desc: Run the API with live reload (air)
+    cmds: [air -c .air.toml]
+
+  build:
+    desc: Build the API binary into bin/
+    cmds: [go build -o bin/api ./cmd/api]
+
+  test:
+    desc: Unit tests with the race detector
+    cmds: [go test -race -count=1 ./...]
+
+  test:int:
+    desc: Integration tests (build tag "integration", need Docker for testcontainers)
+    cmds: [go test -race -count=1 -tags integration ./...]
+
+  cover:
+    desc: Unit test coverage report (coverage.html)
+    cmds:
+      - go test -coverprofile=coverage.out ./...
+      - go tool cover -html=coverage.out -o coverage.html
+
+  lint:
+    desc: golangci-lint
+    cmds: [golangci-lint run ./...]
+
+  fmt:
+    desc: Format code
+    cmds: [golangci-lint fmt ./...]
+
+  tidy:
+    desc: Tidy go.mod
+    cmds: [go mod tidy]
+
+  docker:build:
+    desc: Build the API image
+    cmds:
+      - docker build -t {{.IMAGE}}:local --build-arg CMD=api .

@@ -1,0 +1,16 @@
+# Env
+.env
+.env.*
+!.env.example
+
+# Build output
+/bin/
+/tmp/
+*.test
+coverage.out
+coverage.html
+
+# Editors / OS
+.idea/
+.vscode/
+.DS_Store

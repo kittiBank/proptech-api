@@ -1,0 +1,9 @@
+.git
+.env
+.env.*
+bin
+tmp
+docs
+bruno
+*.md
+coverage.*
