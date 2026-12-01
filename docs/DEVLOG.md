@@ -18,6 +18,29 @@ What was built, per issue. Newest on top. Add an entry when an issue is done (se
 
 ---
 
+## 2026-12-01 · #3 CI (GitHub Actions)
+
+- **Branch:** feat/3-ci
+- **Done:** `.github/workflows/ci.yml` on every PR and push to `main`, 4 parallel jobs:
+  - **Lint:** `go mod tidy` leaves no diff, `golangci-lint` v2.15.0 (pinned)
+  - **Unit tests:** `go test -race` with coverage total in the job summary
+  - **Integration tests:** `go test -race -tags integration` (Docker on the runner, testcontainers); optional Docker Hub login when `DOCKERHUB_USERNAME` / `DOCKERHUB_TOKEN` secrets exist
+  - **Docker build:** API image and RabbitMQ image (plugin checksum verified), GHA layer cache, no push; `compose.yaml` validated with `.env.example`
+  - `internal/platform/testinfra`: `StartPostgres(t)` runs the same PostGIS image as Compose (DSN + `Exec` via psql), reused by repository tests from BE-07
+  - `task ci` runs the same checks locally
+- **API:** none
+- **Tests:** integration test starts PostGIS and checks PostGIS 3.6 and `pg_trgm`; unit test fails if `testinfra.PostgresImage` drifts from `compose.yaml`. Workflow checked with `actionlint`; every CI step run locally and passing
+- **Decisions:**
+  - Actions pinned to commit SHAs (tag in a comment), `permissions: contents: read`, runs on the same ref cancel each other
+  - New platform package `testinfra` (test helpers only)
+- **Follow-ups:**
+  - Add `DOCKERHUB_USERNAME` and `DOCKERHUB_TOKEN` repo secrets (read-only token) so CI isn't hit by the anonymous pull limit
+  - Branch protection on `main`: require the 4 CI checks before merge
+  - Dependabot for GitHub Actions and Go modules (keeps the SHA pins fresh)
+  - `task gen` diff check once codegen exists (BE-06)
+  - Add `health` and `testinfra` to the CODE_RULES §1 platform list
+- **PR:** —
+
 ## 2026-12-01 · #2 Docker Compose stack
 
 - **Branch:** feat/2-docker-compose
