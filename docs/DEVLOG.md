@@ -18,6 +18,32 @@ What was built, per issue. Newest on top. Add an entry when an issue is done (se
 
 ---
 
+## 2026-12-01 · #5 OpenAPI spec from FE contract
+
+- **Branch:** feat/5-openapi (on top of feat/4-http-foundation)
+- **Done:**
+  - `api/openapi.yaml` (OpenAPI 3.1): 156 operations, 196 schemas, 27 tags. Envelope on every operation (except probes, metrics, docs, spec, WebSocket, payment webhook); shared error responses; `session` / `adminSession` cookie and `paymentSignature` schemes; `x-roles` for seller/admin routes; `Idempotency-Key` on create order, pay, refund, publish, viewing request
+  - Schemas imported once from `proptech-web/src/types/api.ts` with `ts-json-schema-generator` 2.10.0 (npx, scratch only, no new dependency in either repo), then mapped per endpoint from the FE client (`endpoints.ts`, `admin.ts`): FE `{ data, meta, …extras }` → envelope `data` + `meta.pagination` + extra meta fields; `204` → `200` with `data: null`; page lists use `pageSize` with the FE's per-endpoint default/max
+  - `api` package embeds the spec; `internal/platform/apispec` loads + validates it (kin-openapi v0.153.0) and registers **501 `not_implemented`** for every operation without a handler (startup logs `operations=156 not_implemented=154`)
+  - `apperr.NotImplemented` (501), `apperr.InsufficientCredit` (402); 501 is logged at INFO, not ERROR
+  - API_SPEC: §4.16 Admin rebuilt from the FE admin mocks (+8 BE-only rows marked **new**), `POST /me/listings/:id/photos` added, error codes 402/501, extra `meta` fields rule, totals 156
+- **API:** none built; all 154 non-probe operations answer 501
+- **Tests:** spec loads and validates; every operation has id, summary, tag; full paths with server prefixes; **API_SPEC.md and openapi.yaml list the same 156 endpoints** (test fails if they drift); unbuilt operations → 501 envelope, built routes untouched, unknown → 404; router test; checked by hand: all 133 FE mock routes are in the spec, Redocly lint clean (2 expected warnings: `/ws` has no 2xx, `NotImplemented` response unused)
+- **Decisions:**
+  - Schemas generated once from the FE types; from now on `api/openapi.yaml` is edited by hand and is the source of truth
+  - FE admin mocks are the admin contract; BE-only extras kept and marked **new** (FE to mock them)
+  - Fields next to `data` in FE responses go into `meta` under the same names
+  - `402 insufficient_credit` (FE uses 402) and `501 not_implemented` added to the error codes
+  - Request bodies don't set `additionalProperties: false` (unknown fields ignored, BE-04)
+  - Cookie names (`session`, `admin_session`) are placeholders until BE-10 / BE-28
+- **Follow-ups:**
+  - FE: web #45 got the `meta` extras rule, 402/501, `204 → 200 data:null`; web #69 mocks the 8 BE-only admin endpoints
+  - API_SPEC says cursor paging for notifications and thread messages, but the FE lists them without paging today; the spec follows the FE. Decide in BE-19/BE-27
+  - Draft shapes for `/geo/*` and Google Calendar until the FE mocks them (web #44)
+  - Codegen (Go server types, TS for the FE), Swagger UI `/docs`, `/v1/openapi.yaml`: BE-06
+  - Contract tests (responses validated against the spec) when the first module ships
+- **PR:** —
+
 ## 2026-12-01 · #4 HTTP foundation
 
 - **Branch:** feat/4-http-foundation

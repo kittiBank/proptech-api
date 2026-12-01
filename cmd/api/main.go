@@ -14,6 +14,7 @@ import (
 
 	"github.com/go-chi/chi/v5"
 
+	"github.com/kittiBank/proptech-api/internal/platform/apispec"
 	"github.com/kittiBank/proptech-api/internal/platform/config"
 	"github.com/kittiBank/proptech-api/internal/platform/health"
 	"github.com/kittiBank/proptech-api/internal/platform/httpx"
@@ -51,7 +52,7 @@ func run(ctx context.Context, cfg config.Config, log *slog.Logger) error {
 		return fmt.Errorf("listen %s: %w", cfg.HTTP.Addr, err)
 	}
 
-	handler, err := newRouter(cfg, log)
+	handler, err := newRouter(ctx, cfg, log)
 	if err != nil {
 		_ = ln.Close()
 		return fmt.Errorf("router: %w", err)
@@ -96,7 +97,12 @@ func run(ctx context.Context, cfg config.Config, log *slog.Logger) error {
 // Order (CODE_RULES.md §8): RequestID → Logger → Recover → CORS → BodyLimit → MockTracking.
 // Logger sits outside Recover so a recovered panic is logged as a 500.
 // Rate limit, session, CSRF and RequireAuth/RequireRole are added with identity (BE-10).
-func newRouter(cfg config.Config, log *slog.Logger) (http.Handler, error) {
+// Every api/openapi.yaml operation without a real handler answers 501 not_implemented.
+func newRouter(ctx context.Context, cfg config.Config, log *slog.Logger) (http.Handler, error) {
+	spec, err := apispec.Load(ctx)
+	if err != nil {
+		return nil, err
+	}
 	cors, err := middleware.CORS(middleware.CORSOptions{
 		AllowedOrigins: cfg.CORS.AllowedOrigins,
 		MaxAge:         cfg.CORS.MaxAge,
@@ -122,5 +128,7 @@ func newRouter(cfg config.Config, log *slog.Logger) (http.Handler, error) {
 	r.Get("/healthz", hh.Live)
 	r.Get("/readyz", hh.Ready)
 
+	// Module routes go above this line.
+	spec.RegisterUnimplemented(r, log)
 	return r, nil
 }

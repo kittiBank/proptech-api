@@ -38,7 +38,7 @@ func testConfig(addr string) config.Config {
 
 func mustRouter(t *testing.T) http.Handler {
 	t.Helper()
-	r, err := newRouter(testConfig(":0"), slog.New(slog.DiscardHandler))
+	r, err := newRouter(t.Context(), testConfig(":0"), slog.New(slog.DiscardHandler))
 	require.NoError(t, err)
 	return r
 }
@@ -67,6 +67,21 @@ func TestRouter_unknownRouteIsEnvelope404(t *testing.T) {
 		"meta":{"requestId":"req_fromweb","mock":false}}`, rec.Body.String())
 }
 
+func TestRouter_contractOperationsAre501(t *testing.T) {
+	r := mustRouter(t)
+	for _, tc := range []struct{ method, path string }{
+		{http.MethodGet, "/v1/properties"},
+		{http.MethodPost, "/v1/auth/login"},
+		{http.MethodGet, "/v1/admin/moderation/01JABC"},
+		{http.MethodGet, "/metrics"},
+	} {
+		rec := httptest.NewRecorder()
+		r.ServeHTTP(rec, httptest.NewRequest(tc.method, tc.path, nil))
+		assert.Equal(t, http.StatusNotImplemented, rec.Code, tc.path)
+		assert.Contains(t, rec.Body.String(), `"not_implemented"`, tc.path)
+	}
+}
+
 func TestRouter_wrongMethodIsEnvelope405(t *testing.T) {
 	rec := httptest.NewRecorder()
 	mustRouter(t).ServeHTTP(rec, httptest.NewRequest(http.MethodPost, "/healthz", nil))
@@ -88,7 +103,7 @@ func TestRouter_corsPreflight(t *testing.T) {
 func TestRouter_invalidCORSConfigFails(t *testing.T) {
 	cfg := testConfig(":0")
 	cfg.CORS.AllowedOrigins = []string{"*"}
-	_, err := newRouter(cfg, slog.New(slog.DiscardHandler))
+	_, err := newRouter(t.Context(), cfg, slog.New(slog.DiscardHandler))
 	assert.Error(t, err)
 }
 

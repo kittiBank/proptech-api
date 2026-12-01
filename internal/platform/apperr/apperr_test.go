@@ -30,6 +30,8 @@ func TestConstructors(t *testing.T) {
 		{"rate limited", RateLimited(), http.StatusTooManyRequests, "rate_limited"},
 		{"upstream", Upstream("payment", errors.New("timeout")), http.StatusBadGateway, "upstream_failed"},
 		{"internal", Internal(errors.New("boom")), http.StatusInternalServerError, "internal"},
+		{"not implemented", NotImplemented(), http.StatusNotImplemented, "not_implemented"},
+		{"insufficient credit", InsufficientCredit(), http.StatusPaymentRequired, "insufficient_credit"},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {

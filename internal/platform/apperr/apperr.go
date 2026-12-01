@@ -122,3 +122,13 @@ func Internal(cause error) *Error {
 	e.err = cause
 	return e
 }
+
+// InsufficientCredit reports a payment or promotion the seller's credit can't cover.
+func InsufficientCredit() *Error {
+	return New(http.StatusPaymentRequired, "insufficient_credit", "เครดิตไม่พอ กรุณาเติมเครดิต")
+}
+
+// NotImplemented answers operations that are in api/openapi.yaml but not built yet.
+func NotImplemented() *Error {
+	return New(http.StatusNotImplemented, "not_implemented", "ฟีเจอร์นี้ยังไม่พร้อมใช้งาน")
+}

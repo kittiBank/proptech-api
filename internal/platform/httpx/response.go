@@ -73,13 +73,13 @@ func List[T any](w http.ResponseWriter, r *http.Request, items []T, p Pagination
 }
 
 // Error writes err as an error envelope. An *apperr.Error in the chain decides status and code;
-// anything else becomes 500 internal. 5xx are logged with the cause; details never reach the client.
+// anything else becomes 500 internal. 5xx (except 501) are logged with the cause; details never reach the client.
 func Error(w http.ResponseWriter, r *http.Request, err error) {
 	ae, ok := apperr.As(err)
 	if !ok {
 		ae = apperr.Internal(err)
 	}
-	if ae.Status >= http.StatusInternalServerError {
+	if ae.Status >= http.StatusInternalServerError && ae.Status != http.StatusNotImplemented {
 		logger.From(r.Context()).ErrorContext(r.Context(), "request failed", "code", ae.Code, "error", err)
 	}
 	write(w, r, ae.Status, Envelope{

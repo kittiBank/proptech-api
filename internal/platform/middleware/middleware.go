@@ -52,7 +52,8 @@ func MockTracking(next http.Handler) http.Handler {
 }
 
 // Logger puts a request-scoped logger (with request_id) in ctx and logs one line per request.
-// Query strings are never logged (they can hold tokens or emails). 5xx log at ERROR;
+// Query strings are never logged (they can hold tokens or emails). 5xx log at ERROR, except 501
+// (a contract operation not built yet);
 // quietPaths (probes) log at DEBUG unless they fail.
 func Logger(base *slog.Logger, quietPaths ...string) func(http.Handler) http.Handler {
 	return func(next http.Handler) http.Handler {
@@ -69,7 +70,7 @@ func Logger(base *slog.Logger, quietPaths ...string) func(http.Handler) http.Han
 			}
 			level := slog.LevelInfo
 			switch {
-			case status >= http.StatusInternalServerError:
+			case status >= http.StatusInternalServerError && status != http.StatusNotImplemented:
 				level = slog.LevelError
 			case slices.Contains(quietPaths, r.URL.Path):
 				level = slog.LevelDebug

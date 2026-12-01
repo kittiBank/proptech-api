@@ -134,6 +134,7 @@ func TestLogger_levels(t *testing.T) {
 		{"/v1/x", 200, "INFO"},
 		{"/v1/x", 404, "INFO"},
 		{"/v1/x", 500, "ERROR"},
+		{"/v1/x", 501, "INFO"},
 		{"/healthz", 200, "DEBUG"},
 		{"/readyz", 503, "ERROR"},
 	}
