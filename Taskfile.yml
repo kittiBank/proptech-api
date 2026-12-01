@@ -38,7 +38,7 @@ tasks:
       - go tool cover -html=coverage.out -o coverage.html
 
   lint:
-    desc: golangci-lint
+    desc: golangci-lint (CI pins the version in .github/workflows/ci.yml)
     cmds: [golangci-lint run ./...]
 
   fmt:
@@ -48,6 +48,17 @@ tasks:
   tidy:
     desc: Tidy go.mod
     cmds: [go mod tidy]
+
+  ci:
+    desc: Run the CI checks locally (tidy, lint, unit + integration tests, image builds)
+    cmds:
+      - go mod tidy && git diff --exit-code -- go.mod go.sum
+      - task: lint
+      - task: test
+      - task: test:int
+      - task: docker:build
+      - docker build -q -t proptech-rabbitmq:ci deploy/rabbitmq
+      - docker compose --env-file .env.example config --quiet
 
   up:
     desc: Start the local stack (Postgres, Redis, RabbitMQ, MinIO, Mailpit, observability) and wait until healthy
