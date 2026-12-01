@@ -18,6 +18,27 @@ What was built, per issue. Newest on top. Add an entry when an issue is done (se
 
 ---
 
+## 2026-12-01 · #6 Codegen, Swagger UI, Bruno
+
+- **Branch:** feat/6-codegen-docs (on top of feat/5-openapi)
+- **Done:**
+  - `task gen` (`scripts/gen.sh`): Go types → `internal/gen/apitypes/types.gen.go` (oapi-codegen v2.9.0, pinned as a `go tool` in go.mod; models only), TS types → `api/openapi.d.ts` (openapi-typescript 7.13.0 via npx). `task gen:check` + a CI step fail when the committed output differs
+  - Swagger UI at `/docs` (swagger-ui-dist 5.36.0 vendored into the binary by `scripts/update_swagger_ui.sh`, npm integrity verified) and the spec at `/v1/openapi.yaml`; strict CSP (no inline script), `nosniff`; `DOCS_ENABLED` (default false, refused in production); disabled → 404
+  - Bruno: `bruno/` collection, `environments/local.bru` (`rootUrl`, `baseUrl`), `system/` requests (liveness, readiness, spec, docs, envelope 404 example); `task bruno` runs it
+- **API:** `/healthz`, `/openapi.yaml`, `/docs` → ✅ (`/readyz` stays 🟡 until its checks exist)
+- **Tests:** apidocs (page, assets, content types, CSP, no inline script, spec bytes, disabled → 404, no path traversal); config (`DOCS_ENABLED` default off, refused in production); router (docs on/off). Checked by hand: generated TS passes `tsc --strict`; generation is deterministic; Swagger UI renders every tag in headless Chrome under the CSP; Bruno 5/5 requests, 12/12 assertions; Docker image 6 MB
+- **Decisions:**
+  - Codegen makes **models only**, no generated server interface: routes stay per module (CODE_RULES §2) and `apispec` keeps answering 501 for unbuilt operations
+  - JSON `number` → Go `float64` (oapi-codegen default `float32` loses precision on satang prices)
+  - Inline `Poster.kind` enum named `PosterAccountKind` (`x-go-type-name`) to avoid a clash with `PosterKind`
+  - Swagger UI vendored, not loaded from a CDN: works offline, strict CSP, pinned and checksummed
+  - TS types are generated in this repo; the FE consumes `api/openapi.d.ts`
+- **Follow-ups:**
+  - FE: switch `src/types/api.ts` to the generated `api/openapi.d.ts` (copy or `gen` script in proptech-web), after #45
+  - Spec fields typed `number` that are integers (satang, counts) → `integer`, per module as each is built
+  - Bruno requests per module as endpoints ship (CODE_RULES §17)
+- **PR:** —
+
 ## 2026-12-01 · #5 OpenAPI spec from FE contract
 
 - **Branch:** feat/5-openapi (on top of feat/4-http-foundation)

@@ -390,11 +390,11 @@ All **mocked** for now (`internal/integrations/<provider>/mock`). This table is 
 
 | Status | Method | Path | Auth | Mock | Note |
 | --- | --- | --- | --- | --- | --- |
-| 🟡 | GET | `/healthz` | public | — | plain JSON `{status}`; built in BE-01, OpenAPI/Bruno in BE-05/06 |
-| 🟡 | GET | `/readyz` | public | — | DB, Redis, MinIO; plain JSON `{status, checks}`, 503 if any fails. Endpoint built in BE-01, checks added with their clients (BE-07, BE-09) |
+| ✅ | GET | `/healthz` | public | — | plain JSON `{status}` |
+| 🟡 | GET | `/readyz` | public | — | DB, Redis, MinIO; plain JSON `{status, checks}`, 503 if any fails. Endpoint built; checks added with their clients (BE-07, BE-09) |
 | ⬜ | GET | `/metrics` | internal | — | Prometheus |
-| ⬜ | GET | `/openapi.yaml` | local/staging | — | OpenAPI spec |
-| ⬜ | GET | `/docs` | local/staging | — | Swagger UI (`DOCS_ENABLED`) |
+| ✅ | GET | `/openapi.yaml` | local/staging | — | OpenAPI spec (`DOCS_ENABLED`) |
+| ✅ | GET | `/docs` | local/staging | — | Swagger UI (`DOCS_ENABLED`, refused in production) |
 | ⬜ | GET | `/dev/oauth/:provider` | local only | mock | fake consent page |
 | ⬜ | POST | `/dev/payments/:id/complete` | local only | mock | fire webhook |
 | ⬜ | POST | `/dev/payments/:id/fail` | local only | mock | |
@@ -408,5 +408,5 @@ All **mocked** for now (`internal/integrations/<provider>/mock`). This table is 
 | --- | --- | --- |
 | From FE mocks (site 99, admin 34) | 133 | 0 |
 | New, not in FE mocks yet (admin 8, geo 2, calendar 2, webhook 1, realtime 1) | 14 | 0 |
-| System / dev / docs | 9 | 0 |
-| **Total** (= operations in `api/openapi.yaml`, checked by a test) | **156** | **0** |
+| System / dev / docs | 9 | 3 |
+| **Total** (= operations in `api/openapi.yaml`, checked by a test) | **156** | **3** |

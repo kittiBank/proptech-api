@@ -49,10 +49,31 @@ tasks:
     desc: Tidy go.mod
     cmds: [go mod tidy]
 
+  gen:
+    desc: Generate Go types and FE TypeScript types from api/openapi.yaml (commit the result)
+    cmds: [./scripts/gen.sh]
+
+  gen:check:
+    desc: Fail if `task gen` changes anything (CI runs this)
+    cmds:
+      - ./scripts/gen.sh
+      - git diff --exit-code -- internal/gen api/openapi.d.ts
+
+  docs:ui:
+    desc: Re-vendor Swagger UI for /docs (version in scripts/update_swagger_ui.sh)
+    cmds: [./scripts/update_swagger_ui.sh]
+
+  bruno:
+    desc: "Run the Bruno collection against the running API (other env: task bruno -- --env staging)"
+    dir: bruno
+    cmds:
+      - npx --yes @usebruno/cli@4.4.0 run --env local {{.CLI_ARGS}}
+
   ci:
     desc: Run the CI checks locally (tidy, lint, unit + integration tests, image builds)
     cmds:
       - go mod tidy && git diff --exit-code -- go.mod go.sum
+      - task: gen:check
       - task: lint
       - task: test
       - task: test:int

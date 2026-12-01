@@ -33,6 +33,7 @@ func testConfig(addr string) config.Config {
 			AllowedOrigins: []string{"http://localhost:3000"},
 			MaxAge:         time.Minute,
 		},
+		DocsEnabled: true,
 	}
 }
 
@@ -79,6 +80,25 @@ func TestRouter_contractOperationsAre501(t *testing.T) {
 		r.ServeHTTP(rec, httptest.NewRequest(tc.method, tc.path, nil))
 		assert.Equal(t, http.StatusNotImplemented, rec.Code, tc.path)
 		assert.Contains(t, rec.Body.String(), `"not_implemented"`, tc.path)
+	}
+}
+
+func TestRouter_docs(t *testing.T) {
+	r := mustRouter(t)
+	for _, path := range []string{"/docs", "/docs/init.js", "/v1/openapi.yaml"} {
+		rec := httptest.NewRecorder()
+		r.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, path, nil))
+		assert.Equal(t, http.StatusOK, rec.Code, path)
+	}
+
+	cfg := testConfig(":0")
+	cfg.DocsEnabled = false
+	off, err := newRouter(t.Context(), cfg, slog.New(slog.DiscardHandler))
+	require.NoError(t, err)
+	for _, path := range []string{"/docs", "/v1/openapi.yaml"} {
+		rec := httptest.NewRecorder()
+		off.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, path, nil))
+		assert.Equal(t, http.StatusNotFound, rec.Code, "%s: disabled docs are 404, not 501", path)
 	}
 }
 

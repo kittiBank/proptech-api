@@ -1,0 +1,22 @@
+meta {
+  name: Envelope (unknown route)
+  type: http
+  seq: 5
+}
+
+get {
+  url: {{baseUrl}}/does-not-exist
+  body: none
+  auth: none
+}
+
+assert {
+  res.status: eq 404
+  res.body.success: eq false
+  res.body.error.code: eq not_found
+  res.body.meta.requestId: isString
+}
+
+docs {
+  Shows the error envelope. Copy these assertions into new requests: `res.body.success`, `res.body.error.code`.
+}

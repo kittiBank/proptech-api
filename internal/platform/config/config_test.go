@@ -14,7 +14,7 @@ func clearEnv(t *testing.T) {
 	for _, k := range []string{
 		"APP_ENV", "HTTP_ADDR", "HTTP_READ_HEADER_TIMEOUT", "HTTP_READ_TIMEOUT",
 		"HTTP_WRITE_TIMEOUT", "HTTP_IDLE_TIMEOUT", "SHUTDOWN_TIMEOUT", "READINESS_TIMEOUT",
-		"LOG_LEVEL", "LOG_FORMAT", "HTTP_MAX_BODY_BYTES", "CORS_ALLOWED_ORIGINS", "CORS_MAX_AGE",
+		"LOG_LEVEL", "LOG_FORMAT", "HTTP_MAX_BODY_BYTES", "CORS_ALLOWED_ORIGINS", "CORS_MAX_AGE", "DOCS_ENABLED",
 	} {
 		t.Setenv(k, "")
 	}
@@ -47,6 +47,26 @@ func TestLoad_defaults(t *testing.T) {
 	assert.Equal(t, int64(1<<20), cfg.HTTP.MaxBodyBytes)
 	assert.Equal(t, []string{"http://localhost:3000", "http://admin.localhost:3000"}, cfg.CORS.AllowedOrigins)
 	assert.Equal(t, 10*time.Minute, cfg.CORS.MaxAge)
+	assert.False(t, cfg.DocsEnabled, "docs are opt-in")
+}
+
+func TestLoad_docs(t *testing.T) {
+	for _, env := range []string{"local", "staging"} {
+		clearEnv(t)
+		setRequired(t)
+		t.Setenv("APP_ENV", env)
+		t.Setenv("DOCS_ENABLED", "true")
+		cfg, err := Load()
+		require.NoError(t, err, env)
+		assert.True(t, cfg.DocsEnabled, env)
+	}
+
+	clearEnv(t)
+	setRequired(t)
+	t.Setenv("APP_ENV", "production")
+	t.Setenv("DOCS_ENABLED", "true")
+	_, err := Load()
+	assert.ErrorContains(t, err, "DOCS_ENABLED", "production never serves /docs")
 }
 
 func TestLoad_overrides(t *testing.T) {

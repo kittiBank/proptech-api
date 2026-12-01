@@ -38,6 +38,8 @@ type Config struct {
 	ReadinessTimeout time.Duration `env:"READINESS_TIMEOUT" envDefault:"2s"`
 	Log              Log           `envPrefix:"LOG_"`
 	CORS             CORS          `envPrefix:"CORS_"`
+	// DocsEnabled serves Swagger UI (/docs) and the spec (/v1/openapi.yaml). Local and staging only.
+	DocsEnabled bool `env:"DOCS_ENABLED" envDefault:"false"`
 }
 
 // HTTP holds the API server settings.
@@ -107,6 +109,9 @@ func (c Config) validate() error {
 		if d <= 0 {
 			errs = append(errs, fmt.Errorf("%s must be > 0", name))
 		}
+	}
+	if c.DocsEnabled && c.AppEnv == EnvProduction {
+		errs = append(errs, errors.New("DOCS_ENABLED must be false in production"))
 	}
 	if c.HTTP.MaxBodyBytes <= 0 {
 		errs = append(errs, errors.New("HTTP_MAX_BODY_BYTES must be > 0"))
