@@ -18,6 +18,31 @@ What was built, per issue. Newest on top. Add an entry when an issue is done (se
 
 ---
 
+## 2026-12-01 · #2 Docker Compose stack
+
+- **Branch:** feat/2-docker-compose
+- **Done:** `compose.yaml` (project `proptech`, ports on 127.0.0.1, all values from `.env`):
+  - Data: Postgres 18 + PostGIS 3.6 (`imresamu/postgis`, multi-arch), Redis 8.6 (password, AOF), RabbitMQ 4.2.9 + `rabbitmq_delayed_message_exchange` 4.2.0 + `rabbitmq_prometheus` (`deploy/rabbitmq/Dockerfile`, plugin pinned by sha256), MinIO with buckets `listing-photos` (public-read), `kyc-documents`, `invoices`, `data-exports`, `chat-attachments` (private), Mailpit
+  - Observability: OTel Collector 0.166 (OTLP in → Tempo traces, Loki logs, Prometheus metrics), Prometheus 3.16, Loki 3.7, Tempo 2.10, Grafana 13.2 (data sources provisioned and linked trace ↔ logs)
+  - `api` service under profile `app` (`task up:app`)
+  - Tasks: `up`, `up:app`, `down`, `reset` (asks before deleting volumes), `ps`, `logs`, `stack:check`
+- **API:** none
+- **Tests:** `scripts/stack_check.sh` (`task stack:check`), 24 checks: Postgres + PostGIS/pg_trgm, Redis auth, RabbitMQ delayed exchange can be declared, all buckets exist and their access policy, Mailpit, collector accepts OTLP, Loki/Tempo/Prometheus/Grafana ready, data sources provisioned. Also checked by hand: a trace sent via OTLP shows up in Tempo, a log line in Loki; API image builds and serves `/healthz` and `/readyz` in the stack. Timing (images cached): `task up` ≈ 10 s, with all checks ≈ 45 s
+- **Decisions:**
+  - **MinIO:** MinIO stopped publishing images (`minio/minio`, `quay.io/minio` gone). Using the last Bitnami build, `bitnamilegacy/minio:2025.7.23`, frozen; local only, the code uses the S3 API so a swap is cheap
+  - **PostGIS image:** `imresamu/postgis` (multi-arch build by a docker-postgis maintainer); the official image is amd64 only and runs emulated on Apple Silicon
+  - Postgres 18 mounts `/var/lib/postgresql` (18+ images store data in a per-major subfolder)
+  - Infra runs in Compose, the API runs on the host (`task dev`) for live reload; `task up:app` runs it in a container
+  - MinIO healthcheck also checks PID 1: Bitnami creates buckets on a temporary server first, so `live` alone turned healthy too early
+  - Loki, Tempo and the collector are distroless (no healthcheck possible); `stack_check.sh` retries their HTTP checks for 30 s
+  - Extensions (`postgis`, `pg_trgm`) are only checked as available; they are created by migrations (BE-07)
+- **Follow-ups:**
+  - Docker Hub limits anonymous pulls to 100 per hour per IP; sign in to Docker Hub (needed for CI too, BE-03)
+  - Prometheus scrape job for the API's `/metrics` once it exists
+  - App config for DB, Redis, RabbitMQ, MinIO, SMTP and OTel endpoints comes with BE-07/08/09; the Compose vars in `.env.example` are named so the app can reuse them
+  - BE-01's "Docker image build not verified" is now done (built and run via `task up:app`)
+- **PR:** —
+
 ## 2026-12-01 · #1 Repo scaffold
 
 - **Branch:** feat/1-repo-scaffold

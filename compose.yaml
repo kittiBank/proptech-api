@@ -79,7 +79,9 @@ services:
     volumes:
       - miniodata:/bitnami/minio/data
     healthcheck:
-      test: ["CMD", "curl", "-fsS", "http://localhost:9000/minio/health/live"]
+      # Bitnami creates buckets on a temporary server, stops it, then execs the real one as PID 1.
+      # Checking PID 1 keeps `task up --wait` from returning while buckets are still being set up.
+      test: ["CMD-SHELL", "[ \"$$(cat /proc/1/comm)\" = minio ] && curl -fsS http://localhost:9000/minio/health/live"]
       interval: 2s
       timeout: 3s
       retries: 30
