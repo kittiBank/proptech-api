@@ -1,0 +1,20 @@
+meta {
+  name: OpenAPI spec
+  type: http
+  seq: 3
+}
+
+get {
+  url: {{baseUrl}}/openapi.yaml
+  body: none
+  auth: none
+}
+
+assert {
+  res.status: eq 200
+  res.headers["content-type"]: contains application/yaml
+}
+
+docs {
+  Served only when `DOCS_ENABLED=true` (local, staging).
+}

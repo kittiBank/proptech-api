@@ -11045,6 +11045,7 @@ components:
         idVerified:
           type: boolean
         kind:
+          x-go-type-name: PosterAccountKind
           enum:
             - owner
             - agent

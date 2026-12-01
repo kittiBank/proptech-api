@@ -9,11 +9,13 @@ cmd/
   api/main.go             # wires config, db, modules, routes
   worker/main.go          # wires consumers, outbox relay, scheduler
   migrate/main.go
-api/openapi.yaml          # contract
+api/openapi.yaml          # contract (edit by hand); api/openapi.d.ts = generated TS types for the FE
 internal/
   platform/               # shared, no business logic
     config/  db/  httpx/  middleware/  apperr/  events/  mq/  crypto/  storage/  clock/  logger/  health/
     testinfra/            # testcontainers helpers, integration tests only
+    apispec/  apidocs/    # contract loader + 501 for unbuilt operations; Swagger UI /docs
+  gen/apitypes/           # generated Go types from api/openapi.yaml (`task gen`, never edit)
   modules/
     <module>/             # e.g. viewing
       controller.go       # HTTP only
@@ -226,7 +228,8 @@ return fmt.Errorf("load thread %s: %w", id, err)     // wrap unknown errors with
 ## 17. API docs and Bruno
 
 - Every endpoint is in `api/openapi.yaml` with summary, auth, request, response envelope and error codes; Swagger UI (`/docs`) reads it.
-- Every new endpoint gets a **Bruno request** in `bruno/<module>/`, using `{{baseUrl}}` and env vars from `bruno/environments/local.bru` (no secrets committed). Add example body and a simple assertion (`res.body.success`).
+- After editing the spec run `task gen` (Go types in `internal/gen/apitypes`, TS types in `api/openapi.d.ts`) and commit the result; CI fails on a diff. Module DTOs may use or alias the generated types.
+- Every new endpoint gets a **Bruno request** in `bruno/<module>/`, using `{{baseUrl}}` and env vars from `bruno/environments/local.bru` (no secrets committed). Add example body and a simple assertion (`res.body.success`). Run the collection with `task bruno` (API running).
 
 ## 18. Git
 

@@ -14,6 +14,7 @@ import (
 
 	"github.com/go-chi/chi/v5"
 
+	"github.com/kittiBank/proptech-api/internal/platform/apidocs"
 	"github.com/kittiBank/proptech-api/internal/platform/apispec"
 	"github.com/kittiBank/proptech-api/internal/platform/config"
 	"github.com/kittiBank/proptech-api/internal/platform/health"
@@ -127,6 +128,7 @@ func newRouter(ctx context.Context, cfg config.Config, log *slog.Logger) (http.H
 	hh := health.NewHandler(log, cfg.ReadinessTimeout)
 	r.Get("/healthz", hh.Live)
 	r.Get("/readyz", hh.Ready)
+	apidocs.Register(r, cfg.DocsEnabled)
 
 	// Module routes go above this line.
 	spec.RegisterUnimplemented(r, log)

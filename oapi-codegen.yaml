@@ -1,0 +1,13 @@
+# oapi-codegen config: Go types for every schema in api/openapi.yaml (`task gen`).
+# Models only: routing stays per module (CODE_RULES §2); api/openapi.yaml drives 501s for unbuilt routes.
+package: apitypes
+output: internal/gen/apitypes/types.gen.go
+generate:
+  models: true
+output-options:
+  skip-prune: true
+  # JSON `number` → float64: exact for integers up to 2^53 (money is int satang; float32 would corrupt prices).
+  type-mapping:
+    number:
+      default:
+        type: float64

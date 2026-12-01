@@ -1,0 +1,11 @@
+docs {
+  # PropertyHub API
+
+  Manual requests for `proptech-api`, one folder per module (CODE_RULES §17).
+  Pick the **local** environment, start the API (`task run`), then send requests or run `bru run --env local`.
+
+  - `{{rootUrl}}`: probes and `/docs`; `{{baseUrl}}`: everything under `/v1`.
+  - Every `/v1` response is the envelope `{ success, data, error, meta }`; assert at least `res.body.success`.
+  - Not built yet → `501 not_implemented`. Contract: `api/openapi.yaml`, browse it at `{{rootUrl}}/docs`.
+  - Secrets go in `vars:secret` (values stay on your machine, never committed).
+}
