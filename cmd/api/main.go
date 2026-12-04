@@ -17,6 +17,7 @@ import (
 	"github.com/kittiBank/proptech-api/internal/platform/apidocs"
 	"github.com/kittiBank/proptech-api/internal/platform/apispec"
 	"github.com/kittiBank/proptech-api/internal/platform/config"
+	"github.com/kittiBank/proptech-api/internal/platform/db"
 	"github.com/kittiBank/proptech-api/internal/platform/health"
 	"github.com/kittiBank/proptech-api/internal/platform/httpx"
 	"github.com/kittiBank/proptech-api/internal/platform/logger"
@@ -45,15 +46,35 @@ func main() {
 	}
 }
 
-// run serves HTTP until ctx is cancelled, then shuts down gracefully within cfg.HTTP.ShutdownTimeout.
+// run connects to the dependencies, then serves until ctx is cancelled. It fails fast when
+// Postgres is unreachable, so the container restarts instead of serving 500s.
 func run(ctx context.Context, cfg config.Config, log *slog.Logger) error {
+	g, err := db.Open(ctx, cfg.DB, "api", log)
+	if err != nil {
+		return fmt.Errorf("database: %w", err)
+	}
+	defer func() {
+		if err := db.Close(g); err != nil {
+			log.Error("close database", "error", err)
+		}
+	}()
+	pgCheck, err := db.HealthCheck(g)
+	if err != nil {
+		return fmt.Errorf("database: %w", err)
+	}
+	return serve(ctx, cfg, log, pgCheck)
+}
+
+// serve serves HTTP until ctx is cancelled, then shuts down gracefully within cfg.HTTP.ShutdownTimeout.
+// checks are the /readyz dependency checks.
+func serve(ctx context.Context, cfg config.Config, log *slog.Logger, checks ...health.Checker) error {
 	var lc net.ListenConfig
 	ln, err := lc.Listen(ctx, "tcp", cfg.HTTP.Addr)
 	if err != nil {
 		return fmt.Errorf("listen %s: %w", cfg.HTTP.Addr, err)
 	}
 
-	handler, err := newRouter(ctx, cfg, log)
+	handler, err := newRouter(ctx, cfg, log, checks...)
 	if err != nil {
 		_ = ln.Close()
 		return fmt.Errorf("router: %w", err)
@@ -99,7 +120,8 @@ func run(ctx context.Context, cfg config.Config, log *slog.Logger) error {
 // Logger sits outside Recover so a recovered panic is logged as a 500.
 // Rate limit, session, CSRF and RequireAuth/RequireRole are added with identity (BE-10).
 // Every api/openapi.yaml operation without a real handler answers 501 not_implemented.
-func newRouter(ctx context.Context, cfg config.Config, log *slog.Logger) (http.Handler, error) {
+// checks run on /readyz.
+func newRouter(ctx context.Context, cfg config.Config, log *slog.Logger, checks ...health.Checker) (http.Handler, error) {
 	spec, err := apispec.Load(ctx)
 	if err != nil {
 		return nil, err
@@ -124,8 +146,8 @@ func newRouter(ctx context.Context, cfg config.Config, log *slog.Logger) (http.H
 	r.NotFound(httpx.NotFound)
 	r.MethodNotAllowed(httpx.MethodNotAllowed)
 
-	// TODO(#7): add Postgres, Redis and MinIO readiness checks once their clients exist.
-	hh := health.NewHandler(log, cfg.ReadinessTimeout)
+	// TODO(#9): add the MinIO readiness check with its client; Redis comes with sessions (#10).
+	hh := health.NewHandler(log, cfg.ReadinessTimeout, checks...)
 	r.Get("/healthz", hh.Live)
 	r.Get("/readyz", hh.Ready)
 	apidocs.Register(r, cfg.DocsEnabled)

@@ -4,7 +4,7 @@ Rules for Claude (and any AI assistant) working in this repo. Read this first, e
 
 ## Before any work
 
-1. **Read the docs:** `docs/PROJECT_OVERVIEW.md`, `docs/ARCHITECTURE.md`, `docs/API_SPEC.md`, `docs/CODE_RULES.md`, and the latest entries in `docs/DEVLOG.md`.
+1. **Read the docs:** `docs/PROJECT_OVERVIEW.md`, `docs/ARCHITECTURE.md`, `docs/API_SPEC.md`, `docs/CODE_RULES.md`, `docs/DATA_MODEL.md` (tables of the module you touch), and the latest entries in `docs/DEVLOG.md`.
 2. **Read the related code in both repos:**
    - `proptech-api` (this repo): the module you will touch and `internal/platform`.
    - `proptech-web` (sibling folder `../proptech-web`): the matching DTOs in `src/types/api.ts`, the mock handler in `src/mocks/`, and the page that calls it. The FE contract is the source of truth for request and response shapes.

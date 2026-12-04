@@ -15,6 +15,8 @@ func clearEnv(t *testing.T) {
 		"APP_ENV", "HTTP_ADDR", "HTTP_READ_HEADER_TIMEOUT", "HTTP_READ_TIMEOUT",
 		"HTTP_WRITE_TIMEOUT", "HTTP_IDLE_TIMEOUT", "SHUTDOWN_TIMEOUT", "READINESS_TIMEOUT",
 		"LOG_LEVEL", "LOG_FORMAT", "HTTP_MAX_BODY_BYTES", "CORS_ALLOWED_ORIGINS", "CORS_MAX_AGE", "DOCS_ENABLED",
+		"DB_URL", "DB_MAX_OPEN_CONNS", "DB_MAX_IDLE_CONNS", "DB_CONN_MAX_LIFETIME", "DB_CONN_MAX_IDLE_TIME",
+		"DB_SLOW_QUERY",
 	} {
 		t.Setenv(k, "")
 	}
@@ -25,7 +27,10 @@ func setRequired(t *testing.T) {
 	t.Helper()
 	t.Setenv("APP_ENV", "local")
 	t.Setenv("CORS_ALLOWED_ORIGINS", "http://localhost:3000,http://admin.localhost:3000")
+	t.Setenv("DB_URL", testDBURL)
 }
+
+const testDBURL = "postgres://u:p@localhost:5432/db?sslmode=disable"
 
 func TestLoad_defaults(t *testing.T) {
 	clearEnv(t)
@@ -48,6 +53,14 @@ func TestLoad_defaults(t *testing.T) {
 	assert.Equal(t, []string{"http://localhost:3000", "http://admin.localhost:3000"}, cfg.CORS.AllowedOrigins)
 	assert.Equal(t, 10*time.Minute, cfg.CORS.MaxAge)
 	assert.False(t, cfg.DocsEnabled, "docs are opt-in")
+	assert.Equal(t, DB{
+		URL:             testDBURL,
+		MaxOpenConns:    20,
+		MaxIdleConns:    10,
+		ConnMaxLifetime: 30 * time.Minute,
+		ConnMaxIdleTime: 5 * time.Minute,
+		SlowQuery:       200 * time.Millisecond,
+	}, cfg.DB)
 }
 
 func TestLoad_docs(t *testing.T) {
@@ -103,6 +116,13 @@ func TestLoad_invalid(t *testing.T) {
 		{"missing CORS_ALLOWED_ORIGINS", map[string]string{"CORS_ALLOWED_ORIGINS": ""}},
 		{"non-positive body limit", map[string]string{"HTTP_MAX_BODY_BYTES": "0"}},
 		{"non-positive CORS_MAX_AGE", map[string]string{"CORS_MAX_AGE": "0s"}},
+		{"missing DB_URL", map[string]string{"DB_URL": ""}},
+		{"DB_URL not postgres", map[string]string{"DB_URL": "mysql://u:p@localhost/db"}},
+		{"non-positive DB_MAX_OPEN_CONNS", map[string]string{"DB_MAX_OPEN_CONNS": "0"}},
+		{"negative DB_MAX_IDLE_CONNS", map[string]string{"DB_MAX_IDLE_CONNS": "-1"}},
+		{"idle above open", map[string]string{"DB_MAX_OPEN_CONNS": "5", "DB_MAX_IDLE_CONNS": "6"}},
+		{"non-positive DB_CONN_MAX_LIFETIME", map[string]string{"DB_CONN_MAX_LIFETIME": "0s"}},
+		{"non-positive DB_SLOW_QUERY", map[string]string{"DB_SLOW_QUERY": "0s"}},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
@@ -112,6 +132,49 @@ func TestLoad_invalid(t *testing.T) {
 				t.Setenv(k, v)
 			}
 			_, err := Load()
+			assert.Error(t, err)
+		})
+	}
+}
+
+func TestLoad_dbURLAcceptsPostgresqlScheme(t *testing.T) {
+	clearEnv(t)
+	setRequired(t)
+	t.Setenv("DB_URL", "postgresql://u:p@db:5432/x")
+	cfg, err := Load()
+	require.NoError(t, err)
+	assert.Equal(t, "postgresql://u:p@db:5432/x", cfg.DB.URL)
+}
+
+// LoadTool serves cmd/migrate and cmd/seed: it needs only APP_ENV, LOG_* and DB_*, not the HTTP settings.
+func TestLoadTool(t *testing.T) {
+	clearEnv(t)
+	t.Setenv("APP_ENV", "local")
+	t.Setenv("DB_URL", testDBURL)
+
+	cfg, err := LoadTool()
+	require.NoError(t, err)
+	assert.Equal(t, EnvLocal, cfg.AppEnv)
+	assert.Equal(t, "info", cfg.Log.Level)
+	assert.Equal(t, testDBURL, cfg.DB.URL)
+	assert.Equal(t, 20, cfg.DB.MaxOpenConns)
+}
+
+func TestLoadTool_invalid(t *testing.T) {
+	for name, env := range map[string]map[string]string{
+		"missing APP_ENV": {"APP_ENV": ""},
+		"missing DB_URL":  {"DB_URL": ""},
+		"bad LOG_LEVEL":   {"LOG_LEVEL": "loud"},
+		"bad pool":        {"DB_MAX_OPEN_CONNS": "0"},
+	} {
+		t.Run(name, func(t *testing.T) {
+			clearEnv(t)
+			t.Setenv("APP_ENV", "local")
+			t.Setenv("DB_URL", testDBURL)
+			for k, v := range env {
+				t.Setenv(k, v)
+			}
+			_, err := LoadTool()
 			assert.Error(t, err)
 		})
 	}

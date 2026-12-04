@@ -1,0 +1,32 @@
+[
+  {
+    "type": "condo",
+    "label": "คอนโด",
+    "description": "ใกล้รถไฟฟ้า พร้อมส่วนกลาง",
+    "listingCount": 48216
+  },
+  {
+    "type": "house",
+    "label": "บ้านเดี่ยว",
+    "description": "พื้นที่สำหรับครอบครัว",
+    "listingCount": 21904
+  },
+  {
+    "type": "townhouse",
+    "label": "ทาวน์โฮม",
+    "description": "คุ้มค่าในเมือง",
+    "listingCount": 14377
+  },
+  {
+    "type": "land",
+    "label": "ที่ดิน",
+    "description": "ลงทุนหรือสร้างบ้านเอง",
+    "listingCount": 6852
+  },
+  {
+    "type": "commercial",
+    "label": "อาคารพาณิชย์",
+    "description": "ออฟฟิศ ร้านค้า โกดัง",
+    "listingCount": 5119
+  }
+]

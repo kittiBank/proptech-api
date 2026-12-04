@@ -8,11 +8,14 @@ One way to write code across the whole project. If a rule doesn't fit a case, as
 cmd/
   api/main.go             # wires config, db, modules, routes
   worker/main.go          # wires consumers, outbox relay, scheduler
-  migrate/main.go
+  migrate/main.go         # goose: up | down | status | reset | create <name>
+  seed/main.go            # loads FE mock fixtures; lists every module's seeder
 api/openapi.yaml          # contract (edit by hand); api/openapi.d.ts = generated TS types for the FE
 internal/
   platform/               # shared, no business logic
     config/  db/  httpx/  middleware/  apperr/  events/  mq/  crypto/  storage/  clock/  logger/  health/
+    ids/                  # UUIDv7 ids, stable seed ids, strict parsing
+    seed/                 # seed runner, fixtures, Upsert
     testinfra/            # testcontainers helpers, integration tests only
     apispec/  apidocs/    # contract loader + 501 for unbuilt operations; Swagger UI /docs
   gen/apitypes/           # generated Go types from api/openapi.yaml (`task gen`, never edit)
@@ -25,13 +28,15 @@ internal/
       dto.go              # request / response structs
       enum.go             # typed enums
       events.go           # event types + payload structs this module publishes
+      seed.go             # Seeder() for `task seed`, if the module owns tables
       consumers.go        # RabbitMQ handlers this module owns
       routes.go           # Register(r chi.Router, deps)
       *_test.go
   integrations/
     <provider>/ port.go  mock/  live/
-db/migrations/            # goose SQL: 20261201120000_create_listings.sql
-db/seed/
+db/migrations/            # goose SQL: 20261201120000_create_listings.sql (embedded into the binaries)
+db/schema.sql             # full schema after all migrations (`task db:schema`, never edit by hand)
+db/seed/fixtures/         # JSON exported from the FE mocks (`task seed:export`, never edit by hand)
 bruno/                    # Bruno collection: one folder per module + environments/local.bru
 ```
 
@@ -96,8 +101,17 @@ func (s *Service) Request(ctx context.Context, buyerID, threadID string, in Crea
 }
 ```
 
+- **Repositories** take the base `*gorm.DB` and run every query through `db.Conn(ctx, r.db)`: it uses the service's transaction when there is one, and binds `ctx`.
+- A `Do` inside another `Do` joins the outer transaction (no savepoints).
 - **Tables:** plural `snake_case`; columns `snake_case`; every table has `id uuid`, `created_at`, `updated_at`; soft delete only where retention needs it (`deleted_at`).
-- **IDs:** UUIDv7 generated in Go.
+- **Append-only tables** (rows never change: messages, ledgers, logs, consents) have no `updated_at` and no trigger. Mark them in `docs/DATA_MODEL.md`.
+- **Foreign keys only inside a module.** A column pointing to another module's table is a plain `uuid` with an index; that module's service or events keep it consistent.
+- Every table with `updated_at` gets the trigger from the baseline migration: `CREATE TRIGGER <table>_set_updated_at BEFORE UPDATE ON <table> FOR EACH ROW EXECUTE FUNCTION set_updated_at();`
+- **Design:** tables follow `docs/DATA_MODEL.md`. A module issue that changes its tables updates that file in the same PR.
+- **Migrations:** one file per change (`task migrate:create -- create_listings`), with a working `Down`; never edit a merged migration. Run with `task migrate`; `task up:app` runs them in the `migrate` container before the API starts.
+- **Schema file:** after adding a migration run `task db:schema` and commit `db/schema.sql` with it; review the schema change there. CI fails if it is out of date.
+- **IDs:** UUIDv7 generated in Go (`ids.New()`); parse path ids with `ids.Parse` (canonical form only).
+- **Seed data:** from the FE mocks only. Each module that owns tables adds `Seeder(g)` in its `seed.go` (read fixtures → map to rows with `ids.Seed("<kind>", feID)` → `seed.Upsert`) and registers it in `cmd/seed`, dependencies first. Seeds must be re-runnable. New datasets: add them to `scripts/seed_export.mts`, then `task seed:export`.
 - **Money:** `int64` satang. **Time:** `time.Time` in UTC, `timestamptz`.
 
 ## 4. Enums
@@ -221,7 +235,7 @@ return fmt.Errorf("load thread %s: %w", id, err)     // wrap unknown errors with
 
 - **Tests first:** write the failing test, then the code.
 - **Unit:** services with fake repositories and a fixed clock; table-driven; name `TestService_Request_slotTaken`.
-- **Integration:** repositories and endpoints with `testcontainers-go` (Postgres + PostGIS, Redis); build tag `//go:build integration`; run with `task test:int`.
+- **Integration:** repositories and endpoints with `testcontainers-go` (Postgres + PostGIS, Redis); build tag `//go:build integration`; run with `task test:int`. `testinfra.StartDB(t)` gives a migrated database.
 - **Contract:** endpoint responses validated against `api/openapi.yaml`.
 - Every bug fix gets a test that fails before the fix.
 
