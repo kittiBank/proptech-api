@@ -2,6 +2,7 @@ package main
 
 import (
 	"context"
+	"errors"
 	"io"
 	"log/slog"
 	"net"
@@ -14,6 +15,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/kittiBank/proptech-api/internal/platform/config"
+	"github.com/kittiBank/proptech-api/internal/platform/health"
 )
 
 func testConfig(addr string) config.Config {
@@ -32,6 +34,13 @@ func testConfig(addr string) config.Config {
 		CORS: config.CORS{
 			AllowedOrigins: []string{"http://localhost:3000"},
 			MaxAge:         time.Minute,
+		},
+		DB: config.DB{
+			MaxOpenConns:    2,
+			MaxIdleConns:    1,
+			ConnMaxLifetime: time.Minute,
+			ConnMaxIdleTime: time.Minute,
+			SlowQuery:       time.Second,
 		},
 		DocsEnabled: true,
 	}
@@ -127,7 +136,7 @@ func TestRouter_invalidCORSConfigFails(t *testing.T) {
 	assert.Error(t, err)
 }
 
-func TestRun_servesAndShutsDown(t *testing.T) {
+func TestServe_servesAndShutsDown(t *testing.T) {
 	ln, err := net.Listen("tcp", "127.0.0.1:0")
 	require.NoError(t, err)
 	addr := ln.Addr().String()
@@ -135,7 +144,7 @@ func TestRun_servesAndShutsDown(t *testing.T) {
 
 	ctx, cancel := context.WithCancel(context.Background())
 	done := make(chan error, 1)
-	go func() { done <- run(ctx, testConfig(addr), slog.New(slog.DiscardHandler)) }()
+	go func() { done <- serve(ctx, testConfig(addr), slog.New(slog.DiscardHandler)) }()
 
 	var resp *http.Response
 	require.Eventually(t, func() bool {
@@ -156,11 +165,32 @@ func TestRun_servesAndShutsDown(t *testing.T) {
 	}
 }
 
-func TestRun_listenError(t *testing.T) {
+func TestServe_listenError(t *testing.T) {
 	ln, err := net.Listen("tcp", "127.0.0.1:0")
 	require.NoError(t, err)
 	defer ln.Close()
 
-	err = run(context.Background(), testConfig(ln.Addr().String()), slog.New(slog.DiscardHandler))
+	err = serve(context.Background(), testConfig(ln.Addr().String()), slog.New(slog.DiscardHandler))
 	assert.Error(t, err, "port already in use")
+}
+
+func TestRun_databaseUnreachableFailsFast(t *testing.T) {
+	cfg := testConfig("127.0.0.1:0")
+	cfg.DB.URL = "postgres://u:s3cret@127.0.0.1:1/db?connect_timeout=1"
+
+	err := run(t.Context(), cfg, slog.New(slog.DiscardHandler))
+	require.Error(t, err)
+	assert.ErrorContains(t, err, "database")
+	assert.NotContains(t, err.Error(), "s3cret")
+}
+
+func TestRouter_readinessRunsChecks(t *testing.T) {
+	failing := health.CheckFunc("postgres", func(context.Context) error { return errors.New("down") })
+	r, err := newRouter(t.Context(), testConfig(":0"), slog.New(slog.DiscardHandler), failing)
+	require.NoError(t, err)
+
+	rec := httptest.NewRecorder()
+	r.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "/readyz", nil))
+	assert.Equal(t, http.StatusServiceUnavailable, rec.Code)
+	assert.Contains(t, rec.Body.String(), `"postgres":"fail"`)
 }

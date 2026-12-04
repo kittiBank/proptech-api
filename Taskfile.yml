@@ -69,15 +69,73 @@ tasks:
     cmds:
       - npx --yes @usebruno/cli@4.4.0 run --env local {{.CLI_ARGS}}
 
+  migrate:
+    desc: Apply pending DB migrations (stack must be up)
+    cmds: [go run ./cmd/migrate up]
+
+  migrate:down:
+    desc: Roll back the latest DB migration
+    cmds: [go run ./cmd/migrate down]
+
+  migrate:status:
+    desc: List DB migrations and whether they are applied
+    cmds: [go run ./cmd/migrate status]
+
+  migrate:create:
+    desc: "New migration file: task migrate:create -- create_listings"
+    cmds:
+      - go run ./cmd/migrate create {{.CLI_ARGS}}
+
+  migrate:reset:
+    desc: Roll back ALL migrations (APP_ENV=local only)
+    prompt: This drops every table the migrations created, with their data. Continue?
+    cmds: [go run ./cmd/migrate reset]
+
+  seed:
+    desc: "Fill the DB with the FE mock data (one module: task seed -- -only catalog)"
+    cmds:
+      - go run ./cmd/seed {{.CLI_ARGS}}
+
+  seed:export:
+    desc: Re-export db/seed/fixtures from the proptech-web mocks (FE_DIR, default ../proptech-web)
+    vars:
+      FE_DIR: '{{.FE_DIR | default "../proptech-web"}}'
+    preconditions:
+      - sh: test -f "{{.FE_DIR}}/src/mocks/db.ts"
+        msg: "proptech-web not found at {{.FE_DIR}}. Clone it there or run: FE_DIR=/path/to/proptech-web task seed:export"
+    cmds:
+      - npx --yes tsx@4.23.15 --tsconfig "{{.FE_DIR}}/tsconfig.json" scripts/seed_export.mts "{{.FE_DIR}}" db/seed/fixtures
+
+  db:schema:
+    desc: Write db/schema.sql (full schema after every migration, for review); commit it with the migration
+    cmds: [./scripts/db_schema.sh]
+
+  db:schema:check:
+    desc: Fail if db/schema.sql is out of date with the migrations (CI runs this)
+    cmds:
+      - ./scripts/db_schema.sh
+      - |
+        test -z "$(git status --porcelain -- db/schema.sql)" || { git status --short -- db/schema.sql; git diff -- db/schema.sql; echo "db/schema.sql is stale or not committed: run task db:schema and commit it"; exit 1; }
+
+  db:reset:
+    desc: Empty the schema, migrate and seed again (APP_ENV=local only)
+    prompt: This deletes all data in the local database. Continue?
+    cmds:
+      - go run ./cmd/migrate reset
+      - go run ./cmd/migrate up
+      - go run ./cmd/seed
+
   ci:
     desc: Run the CI checks locally (tidy, lint, unit + integration tests, image builds)
     cmds:
       - go mod tidy && git diff --exit-code -- go.mod go.sum
       - task: gen:check
+      - task: db:schema:check
       - task: lint
       - task: test
       - task: test:int
       - task: docker:build
+      - docker build -q -t {{.IMAGE}}-migrate:local --build-arg CMD=migrate .
       - docker build -q -t proptech-rabbitmq:ci deploy/rabbitmq
       - docker compose --env-file .env.example config --quiet
 

@@ -391,7 +391,7 @@ All **mocked** for now (`internal/integrations/<provider>/mock`). This table is 
 | Status | Method | Path | Auth | Mock | Note |
 | --- | --- | --- | --- | --- | --- |
 | ✅ | GET | `/healthz` | public | — | plain JSON `{status}` |
-| 🟡 | GET | `/readyz` | public | — | DB, Redis, MinIO; plain JSON `{status, checks}`, 503 if any fails. Endpoint built; checks added with their clients (BE-07, BE-09) |
+| 🟡 | GET | `/readyz` | public | — | DB, Redis, MinIO; plain JSON `{status, checks}`, 503 if any fails. Endpoint built; `postgres` check done (BE-07); Redis and MinIO checks come with their clients (BE-09/BE-10) |
 | ⬜ | GET | `/metrics` | internal | — | Prometheus |
 | ✅ | GET | `/openapi.yaml` | local/staging | — | OpenAPI spec (`DOCS_ENABLED`) |
 | ✅ | GET | `/docs` | local/staging | — | Swagger UI (`DOCS_ENABLED`, refused in production) |

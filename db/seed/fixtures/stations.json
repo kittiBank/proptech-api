@@ -1,0 +1,261 @@
+[
+  {
+    "id": "bts-sukhumvit",
+    "name": "BTS สายสุขุมวิท",
+    "shortName": "สุขุมวิท",
+    "stations": [
+      {
+        "id": "ari",
+        "name": "อารีย์",
+        "nameEn": "Ari",
+        "stationCode": "N5",
+        "point": {
+          "lat": 13.7795,
+          "lng": 100.5446
+        },
+        "image": {
+          "src": "https://images.unsplash.com/photo-1477959858617-67f85cf4f1df?auto=format&fit=crop&w=1600&q=80",
+          "alt": "ถนนในย่านอารีย์"
+        },
+        "listingCount": 1284,
+        "medianPricePerSqm": 128000,
+        "description": "คาเฟ่ ร้านอาหาร ย่านคนทำงานที่เงียบกว่าใจกลางเมือง"
+      },
+      {
+        "id": "asok",
+        "name": "อโศก",
+        "nameEn": "Asok",
+        "stationCode": "E4",
+        "point": {
+          "lat": 13.737,
+          "lng": 100.5603
+        },
+        "image": {
+          "src": "https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=1600&q=80",
+          "alt": "อาคารสูงย่านอโศก"
+        },
+        "listingCount": 2410,
+        "medianPricePerSqm": 196000,
+        "description": "จุดเปลี่ยนสาย BTS–MRT ใกล้ออฟฟิศและห้าง"
+      },
+      {
+        "id": "phrom-phong",
+        "name": "พร้อมพงษ์",
+        "nameEn": "Phrom Phong",
+        "stationCode": "E5",
+        "point": {
+          "lat": 13.7305,
+          "lng": 100.5697
+        },
+        "image": {
+          "src": "https://images.unsplash.com/photo-1519501025264-65ba15a82390?auto=format&fit=crop&w=1600&q=80",
+          "alt": "เส้นขอบฟ้ากรุงเทพยามเย็น"
+        },
+        "listingCount": 1962,
+        "medianPricePerSqm": 235000,
+        "description": "ใกล้สวนเบญจสิริ ห้างระดับบน และโรงเรียนนานาชาติ"
+      },
+      {
+        "id": "thonglor",
+        "name": "ทองหล่อ",
+        "nameEn": "Thong Lo",
+        "stationCode": "E6",
+        "point": {
+          "lat": 13.7244,
+          "lng": 100.5783
+        },
+        "image": {
+          "src": "https://images.unsplash.com/photo-1563492065599-3520f775eeed?auto=format&fit=crop&w=1600&q=80",
+          "alt": "ย่านทองหล่อยามค่ำคืน"
+        },
+        "listingCount": 2035,
+        "medianPricePerSqm": 248000,
+        "description": "ย่านไลฟ์สไตล์ คอนโดหรูและร้านอาหารแน่นที่สุด"
+      },
+      {
+        "id": "ekkamai",
+        "name": "เอกมัย",
+        "nameEn": "Ekkamai",
+        "stationCode": "E7",
+        "point": {
+          "lat": 13.7196,
+          "lng": 100.5851
+        },
+        "image": {
+          "src": "https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?auto=format&fit=crop&w=1600&q=80",
+          "alt": "อาคารคอนโดในย่านเอกมัย"
+        },
+        "listingCount": 1547,
+        "medianPricePerSqm": 212000,
+        "description": "บ้านเดี่ยวในซอยลึก ผสมคอนโดใกล้สถานี"
+      },
+      {
+        "id": "on-nut",
+        "name": "อ่อนนุช",
+        "nameEn": "On Nut",
+        "stationCode": "E9",
+        "point": {
+          "lat": 13.7056,
+          "lng": 100.6011
+        },
+        "image": {
+          "src": "https://images.unsplash.com/photo-1574362848149-11496d93a7c7?auto=format&fit=crop&w=1600&q=80",
+          "alt": "อาคารคอนโดย่านอ่อนนุช"
+        },
+        "listingCount": 1876,
+        "medianPricePerSqm": 112000,
+        "description": "ราคาเข้าถึงง่ายที่สุดในแนวสุขุมวิทชั้นใน"
+      }
+    ]
+  },
+  {
+    "id": "bts-silom",
+    "name": "BTS สายสีลม",
+    "shortName": "สีลม",
+    "stations": [
+      {
+        "id": "sala-daeng",
+        "name": "ศาลาแดง",
+        "nameEn": "Sala Daeng",
+        "stationCode": "S2",
+        "point": {
+          "lat": 13.7286,
+          "lng": 100.5343
+        },
+        "image": {
+          "src": "https://images.unsplash.com/photo-1477959858617-67f85cf4f1df?auto=format&fit=crop&w=1600&q=80",
+          "alt": "ถนนสีลม"
+        },
+        "listingCount": 984,
+        "medianPricePerSqm": 205000,
+        "description": "ย่านธุรกิจสีลม ต่อ MRT สีลมได้ทันที"
+      },
+      {
+        "id": "chong-nonsi",
+        "name": "ช่องนนทรี",
+        "nameEn": "Chong Nonsi",
+        "stationCode": "S3",
+        "point": {
+          "lat": 13.7238,
+          "lng": 100.5293
+        },
+        "image": {
+          "src": "https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=1600&q=80",
+          "alt": "อาคารสำนักงานย่านสาทร"
+        },
+        "listingCount": 1128,
+        "medianPricePerSqm": 198000,
+        "description": "สาทร–นราธิวาส ใจกลาง CBD ใหม่"
+      },
+      {
+        "id": "surasak",
+        "name": "สุรศักดิ์",
+        "nameEn": "Surasak",
+        "stationCode": "S5",
+        "point": {
+          "lat": 13.7194,
+          "lng": 100.5216
+        },
+        "image": {
+          "src": "https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?auto=format&fit=crop&w=1600&q=80",
+          "alt": "คอนโดย่านสุรศักดิ์"
+        },
+        "listingCount": 642,
+        "medianPricePerSqm": 156000,
+        "description": "เงียบกว่าสาทร เดินถึงถนนเจริญกรุง"
+      },
+      {
+        "id": "saphan-taksin",
+        "name": "สะพานตากสิน",
+        "nameEn": "Saphan Taksin",
+        "stationCode": "S6",
+        "point": {
+          "lat": 13.7187,
+          "lng": 100.5142
+        },
+        "image": {
+          "src": "https://images.unsplash.com/photo-1508009603885-50cf7c579365?auto=format&fit=crop&w=1600&q=80",
+          "alt": "แม่น้ำเจ้าพระยาและเส้นขอบฟ้า"
+        },
+        "listingCount": 817,
+        "medianPricePerSqm": 174000,
+        "description": "ริมแม่น้ำเจ้าพระยา ต่อเรือด่วนได้"
+      }
+    ]
+  },
+  {
+    "id": "mrt-blue",
+    "name": "MRT สายสีน้ำเงิน",
+    "shortName": "สีน้ำเงิน",
+    "stations": [
+      {
+        "id": "huai-khwang",
+        "name": "ห้วยขวาง",
+        "nameEn": "Huai Khwang",
+        "stationCode": "BL18",
+        "point": {
+          "lat": 13.7785,
+          "lng": 100.5736
+        },
+        "image": {
+          "src": "https://images.unsplash.com/photo-1477959858617-67f85cf4f1df?auto=format&fit=crop&w=1600&q=80",
+          "alt": "ถนนย่านห้วยขวาง"
+        },
+        "listingCount": 1340,
+        "medianPricePerSqm": 108000,
+        "description": "ทำเลคนเมือง ราคาจับต้องได้ ใกล้รัชดาฯ"
+      },
+      {
+        "id": "rama9",
+        "name": "พระราม 9",
+        "nameEn": "Rama 9",
+        "stationCode": "BL20",
+        "point": {
+          "lat": 13.7579,
+          "lng": 100.5654
+        },
+        "image": {
+          "src": "https://images.unsplash.com/photo-1519501025264-65ba15a82390?auto=format&fit=crop&w=1600&q=80",
+          "alt": "ย่านพระราม 9 ยามเย็น"
+        },
+        "listingCount": 1755,
+        "medianPricePerSqm": 142000,
+        "description": "ศูนย์กลางธุรกิจใหม่ ห้างและออฟฟิศเกรด A"
+      },
+      {
+        "id": "asok-mrt",
+        "name": "สุขุมวิท",
+        "nameEn": "Sukhumvit",
+        "stationCode": "BL22",
+        "point": {
+          "lat": 13.7379,
+          "lng": 100.5612
+        },
+        "image": {
+          "src": "https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=1600&q=80",
+          "alt": "สี่แยกอโศกมนตรี"
+        },
+        "listingCount": 1103,
+        "medianPricePerSqm": 190000,
+        "description": "เชื่อม BTS อโศก เดินทางได้ทุกทิศ"
+      },
+      {
+        "id": "lumphini",
+        "name": "ลุมพินี",
+        "nameEn": "Lumphini",
+        "stationCode": "BL25",
+        "point": {
+          "lat": 13.7255,
+          "lng": 100.5455
+        },
+        "image": {
+          "src": "https://images.unsplash.com/photo-1508009603885-50cf7c579365?auto=format&fit=crop&w=1600&q=80",
+          "alt": "สวนลุมพินีและอาคารสูง"
+        },
+        "listingCount": 721,
+        "medianPricePerSqm": 265000,
+        "description": "ติดสวนลุมพินี ห้องวิวสวนหายากที่สุดในเมือง"
+      }
+    ]
+  }
+]

@@ -18,6 +18,44 @@ What was built, per issue. Newest on top. Add an entry when an issue is done (se
 
 ---
 
+## 2026-12-04 · #7 DB foundation
+
+- **Branch:** feat/7-db-foundation
+- **Done:**
+  - `internal/platform/db`: `Open` (GORM over pgx; session `timezone=UTC`, `application_name=proptech-<app>`, pool from `DB_*`; SQL logged only when slow or failing, with placeholders, never values), `Close`, `HealthCheck` (`/readyz` → `postgres`), `TxManager.Do` + `Conn(ctx, base)` + `InTx`, `Migrator` (goose provider, Postgres advisory lock; `Up`/`Down`/`Reset`/`Status`/`HasPending`)
+  - `db/migrations` embedded into the binaries; baseline migration `20261202090000_baseline.sql`: `postgis`, `pg_trgm`, `set_updated_at()` trigger function
+  - `cmd/migrate` (`up | down | status | reset | create <name>`) and Taskfile `migrate`, `migrate:down`, `migrate:status`, `migrate:create -- <name>`, `migrate:reset`, `db:reset`; Compose `migrate` one-shot service (profile `app`), `api` waits for it
+  - `internal/platform/clock` (`System`, `Fake` with `Set`/`Advance`), `internal/platform/ids` (`New` UUIDv7, `Seed` stable UUIDv5 per kind + FE id, strict `Parse`)
+  - Seed: `internal/platform/seed` (runner: named seeders in order, one transaction, `-only`, refused in production; `Fixtures.Load`; generic `Upsert`), `cmd/seed` (refuses when migrations are pending), `task seed`. `scripts/seed_export.mts` + `task seed:export` write the FE mock data to `db/seed/fixtures/*.json` (committed): listings (176, detail DTOs incl. closed), pinned listings, projects, agents, stations, categories, ads, articles
+  - API connects to Postgres on start (fails fast if unreachable) and `/readyz` checks it
+  - Config: `DB_URL` (required), `DB_MAX_OPEN_CONNS`, `DB_MAX_IDLE_CONNS`, `DB_CONN_MAX_LIFETIME`, `DB_CONN_MAX_IDLE_TIME`, `DB_SLOW_QUERY`; `config.LoadTool()` for the CLI tools (no HTTP/CORS vars needed)
+  - `testinfra.StartDB(t)`: migrated PostGIS container for repository tests
+  - `db/schema.sql`: the whole schema in one file (like Prisma's schema view). `task db:schema` (`scripts/db_schema.sh`) migrates a throwaway database created from `template0` and `pg_dump --schema-only`s it, stripping per-run lines; `task db:schema:check` + a CI step fail when it is stale
+  - CI builds the migrate image too
+  - `docs/DATA_MODEL.md`: every table and field (68 tables, 12 modules + platform), from the FE types, with Mermaid diagrams and 12 design decisions, reviewed module by module with the developer on 2026-12-04 before any migration; docs only, each module issue migrates its part
+- **API:** `/readyz` stays 🟡 (`postgres` check done; Redis, MinIO to come)
+- **Tests:** unit: config (DB defaults, invalid values, `postgres`/`postgresql` scheme, `LoadTool`), clock, ids (v7, pinned seed id, strict parse), db (password never in errors, `Conn` with/without tx, nested `Do`), seed (order, `-only`, unknown name, production refused, first error stops, bad registrations, fixture loading and path checks), every fixture file is valid JSON with unique ids, migrate/seed arg parsing, `reset` refused outside local, API fails fast without DB, `/readyz` reports a failing check. Integration (testcontainers): session settings, health check, migrate up/idempotent/status/reset/down, 3 concurrent `Up` serialised by the lock, `TxManager` commit/rollback/panic/nested/duplicate key → `gorm.ErrDuplicatedKey`, `set_updated_at` bumps raw updates and keeps app-set values, seed re-run updates in place, fixture change applied, failing seeder rolls back the run, 1 000-row upsert, `migrate` and `seed` commands. By hand: `task migrate`, `migrate:status`, `seed` on the Compose stack; `/readyz` 200 → 503 with Postgres stopped → 200 again; `docker compose --profile app up` runs `migrate` (exit 0) then `api` (healthy); export runs twice with identical output; `task db:schema` twice gives the same file (~4 s)
+- **Decisions:**
+  - BE-07 is tooling only: no business tables. Each module issue adds its own tables + seeder from the FE DTOs
+  - Seed data = JSON exported from the FE mocks (DTO shapes = contract), committed; FE ids (`p-1001`) map to stable UUIDv5 via `ids.Seed`, so seeds are re-runnable
+  - `pgx` + `gorm.io/driver/postgres`, `pressly/goose/v3` (provider API, advisory lock), `google/uuid` now direct (all already chosen in PROJECT_OVERVIEW)
+  - Nested `TxManager.Do` joins the outer transaction instead of a savepoint: one service call = one unit
+  - GORM `SkipDefaultTransaction` (writes outside `Do` are single statements) and `TranslateError`
+  - GORM fills empty `created_at`/`updated_at` with UTC truncated to µs; services that need testable time set them from `clock.Clock`
+  - Down migration keeps the extensions: the PostGIS image installs `postgis` + `postgis_topology` on init, so they may predate us and can't be dropped
+  - `migrate reset` and `db:reset` only on `APP_ENV=local`; seeding refused in production
+  - Data model decisions (DATA_MODEL.md → Decisions): one listing row for sale + rent; no cross-module foreign keys; append-only tables without `updated_at`; enquiry = lead with channel `form`; no agency tables yet; `listing_search` read model; separate `admin_users`. From the 2026-12-04 review: rule values (limits, timers, retention, VAT, refund threshold) from env with defaults, DB settings only where an admin screen edits them (`promo_settings`); `listings.area` always m², `land_size` always ตร.ว.; `threads.buyer_id` + unique index against duplicate threads; `audit_log` UPDATE/DELETE blocked by a trigger; `402 insufficient_credit` confirmed
+  - Schema source of truth stays the goose migrations; `db/schema.sql` is generated from them for reading and review (no hand-written ERD that can drift, no switch to a declarative schema tool)
+  - The export script is `.mts` and runs with `npx tsx@4.23.15` (pinned): no package.json or new dependency in this repo
+- **Follow-ups:**
+  - proptech-web: add `form` to `LeadChannel` for enquiry-form leads (data model decision 4)
+  - `golangci-lint` config has no `build-tags: [integration]`, so `task lint` skips integration test files (checked by hand: 0 issues). Add it in a chore
+  - `seed:export` needs the FE repo next to this one, so CI can't check the fixtures are current; consider a check in proptech-web CI
+  - API image 15.5 → 34.1 MB (`docker images`, GORM + pgx); migrate image 24.4 MB
+  - API does not check for pending migrations on start; consider warning on `/readyz` once tables exist
+  - Each module issue adds the env vars its tables need (e.g. `LISTING_TTL_DAYS`, `REPORT_AUTO_HIDE`, `VAT_RATE_BPS`, retention days) to config + `.env.example`; full list in DATA_MODEL.md
+- **PR:** —
+
 ## 2026-12-01 · #6 Codegen, Swagger UI, Bruno
 
 - **Branch:** feat/6-codegen-docs (on top of feat/5-openapi)

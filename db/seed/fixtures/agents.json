@@ -1,0 +1,296 @@
+[
+  {
+    "slug": "kittipat-srisuk",
+    "name": "กิตติพัฒน์ ศรีสุข",
+    "company": "สุขุมวิท เรียลตี้",
+    "teamSize": 6,
+    "about": "ดูแลคอนโดและบ้านเดี่ยวย่านสุขุมวิทตอนกลาง ตั้งแต่อโศกถึงเอกมัยมา 7 ปี เน้นลูกค้าที่ซื้ออยู่เองและนักลงทุนต่างชาติ ช่วยประสานงานยื่นกู้ ตรวจรับห้อง และดูแลสัญญาเช่าหลังการขาย",
+    "yearsExperience": 7,
+    "memberSince": "2019-08-02",
+    "responseMinutes": 30,
+    "languages": [
+      "ไทย",
+      "English",
+      "中文"
+    ],
+    "phone": "02-000-1102",
+    "lineId": "kittipat.realty",
+    "phoneVerified": true,
+    "idVerified": true,
+    "workingHours": "จันทร์–เสาร์ 9:00–19:00",
+    "areas": [
+      {
+        "station": {
+          "line": "bts-sukhumvit",
+          "code": "E6",
+          "name": "ทองหล่อ"
+        },
+        "listingCount": 3
+      },
+      {
+        "station": {
+          "line": "bts-silom",
+          "code": "S2",
+          "name": "ศาลาแดง"
+        },
+        "listingCount": 2
+      },
+      {
+        "station": {
+          "line": "mrt-blue",
+          "code": "BL18",
+          "name": "ห้วยขวาง"
+        },
+        "listingCount": 1
+      },
+      {
+        "station": {
+          "line": "mrt-blue",
+          "code": "BL20",
+          "name": "พระราม 9"
+        },
+        "listingCount": 1
+      },
+      {
+        "station": {
+          "line": "mrt-blue",
+          "code": "BL25",
+          "name": "ลุมพินี"
+        },
+        "listingCount": 1
+      },
+      {
+        "station": {
+          "line": "bts-silom",
+          "code": "S3",
+          "name": "ช่องนนทรี"
+        },
+        "listingCount": 1
+      }
+    ],
+    "counts": {
+      "all": 13,
+      "buy": 11,
+      "rent": 2
+    }
+  },
+  {
+    "slug": "natcha-prasertwong",
+    "name": "ณัฐชา ประเสริฐวงศ์",
+    "company": "แลนด์มาร์ค พร็อพเพอร์ตี้ เอเจนซี่",
+    "teamSize": 3,
+    "about": "นายหน้าคอนโดแนวรถไฟฟ้าทั้ง BTS และ MRT ช่วยผู้เช่าหาห้องใกล้ที่ทำงาน และช่วยเจ้าของปล่อยเช่าพร้อมคัดกรองผู้เช่า ทำสัญญา และตรวจสภาพห้องก่อนส่งมอบ",
+    "yearsExperience": 5,
+    "memberSince": "2021-03-14",
+    "responseMinutes": 15,
+    "languages": [
+      "ไทย",
+      "English"
+    ],
+    "phone": "02-000-1101",
+    "lineId": "natcha.home",
+    "phoneVerified": true,
+    "idVerified": true,
+    "workingHours": "ทุกวัน 10:00–20:00",
+    "areas": [
+      {
+        "station": {
+          "line": "mrt-blue",
+          "code": "BL22",
+          "name": "สุขุมวิท"
+        },
+        "listingCount": 2
+      },
+      {
+        "station": {
+          "line": "mrt-blue",
+          "code": "BL25",
+          "name": "ลุมพินี"
+        },
+        "listingCount": 2
+      },
+      {
+        "station": {
+          "line": "bts-sukhumvit",
+          "code": "E6",
+          "name": "ทองหล่อ"
+        },
+        "listingCount": 2
+      },
+      {
+        "station": {
+          "line": "bts-sukhumvit",
+          "code": "N5",
+          "name": "อารีย์"
+        },
+        "listingCount": 2
+      },
+      {
+        "station": {
+          "line": "bts-silom",
+          "code": "S2",
+          "name": "ศาลาแดง"
+        },
+        "listingCount": 2
+      },
+      {
+        "station": {
+          "line": "mrt-blue",
+          "code": "BL18",
+          "name": "ห้วยขวาง"
+        },
+        "listingCount": 1
+      }
+    ],
+    "counts": {
+      "all": 20,
+      "buy": 9,
+      "rent": 11
+    }
+  },
+  {
+    "slug": "anan-thongdee",
+    "name": "อนันต์ ทองดี",
+    "company": "ทองดี แอสเซท",
+    "about": "เชี่ยวชาญบ้านเดี่ยวและทาวน์โฮมย่านพระราม 9 ห้วยขวาง และรัชดา ให้คำแนะนำเรื่องภาษีและค่าธรรมเนียมการโอน และพาดูทรัพย์ได้ทั้งวันธรรมดาและวันหยุด",
+    "yearsExperience": 4,
+    "memberSince": "2022-01-20",
+    "responseMinutes": 45,
+    "languages": [
+      "ไทย"
+    ],
+    "phone": "02-000-1103",
+    "lineId": "anan.td",
+    "phoneVerified": true,
+    "idVerified": false,
+    "workingHours": "จันทร์–ศุกร์ 9:00–18:00",
+    "areas": [
+      {
+        "station": {
+          "line": "mrt-blue",
+          "code": "BL20",
+          "name": "พระราม 9"
+        },
+        "listingCount": 3
+      },
+      {
+        "station": {
+          "line": "bts-sukhumvit",
+          "code": "E7",
+          "name": "เอกมัย"
+        },
+        "listingCount": 3
+      },
+      {
+        "station": {
+          "line": "bts-sukhumvit",
+          "code": "E9",
+          "name": "อ่อนนุช"
+        },
+        "listingCount": 3
+      },
+      {
+        "station": {
+          "line": "mrt-blue",
+          "code": "BL18",
+          "name": "ห้วยขวาง"
+        },
+        "listingCount": 1
+      },
+      {
+        "station": {
+          "line": "mrt-blue",
+          "code": "BL22",
+          "name": "สุขุมวิท"
+        },
+        "listingCount": 1
+      },
+      {
+        "station": {
+          "line": "bts-sukhumvit",
+          "code": "E6",
+          "name": "ทองหล่อ"
+        },
+        "listingCount": 1
+      }
+    ],
+    "counts": {
+      "all": 16,
+      "buy": 11,
+      "rent": 5
+    }
+  },
+  {
+    "slug": "baandee-property",
+    "name": "บ้านดี พร็อพเพอร์ตี้",
+    "teamSize": 18,
+    "about": "บริษัทนายหน้าอสังหาริมทรัพย์ที่มีทีมดูแลทั้งกรุงเทพฯ รับฝากขายและเช่าบ้าน คอนโด และที่ดิน พร้อมทีมสินเชื่อช่วยเตรียมเอกสารยื่นกู้",
+    "yearsExperience": 12,
+    "memberSince": "2018-05-07",
+    "responseMinutes": 20,
+    "languages": [
+      "ไทย",
+      "English"
+    ],
+    "phone": "02-000-1106",
+    "lineId": "baandee.property",
+    "phoneVerified": true,
+    "idVerified": true,
+    "workingHours": "ทุกวัน 9:00–18:00",
+    "areas": [
+      {
+        "station": {
+          "line": "mrt-blue",
+          "code": "BL20",
+          "name": "พระราม 9"
+        },
+        "listingCount": 3
+      },
+      {
+        "station": {
+          "line": "bts-silom",
+          "code": "S5",
+          "name": "สุรศักดิ์"
+        },
+        "listingCount": 3
+      },
+      {
+        "station": {
+          "line": "bts-silom",
+          "code": "S6",
+          "name": "สะพานตากสิน"
+        },
+        "listingCount": 3
+      },
+      {
+        "station": {
+          "line": "mrt-blue",
+          "code": "BL25",
+          "name": "ลุมพินี"
+        },
+        "listingCount": 2
+      },
+      {
+        "station": {
+          "line": "bts-sukhumvit",
+          "code": "E4",
+          "name": "อโศก"
+        },
+        "listingCount": 2
+      },
+      {
+        "station": {
+          "line": "bts-sukhumvit",
+          "code": "E7",
+          "name": "เอกมัย"
+        },
+        "listingCount": 2
+      }
+    ],
+    "counts": {
+      "all": 38,
+      "buy": 35,
+      "rent": 3
+    }
+  }
+]

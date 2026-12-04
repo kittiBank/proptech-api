@@ -1,0 +1,3544 @@
+[
+  {
+    "id": "np-01",
+    "slug": "aster-sathorn",
+    "name": "แอสเตอร์ สาทร",
+    "developer": "ศิริวัฒน์ ดีเวลลอปเมนต์",
+    "type": "condo",
+    "district": "สาทร, กรุงเทพฯ",
+    "startingPrice": 6890000,
+    "status": "under-construction",
+    "progress": 62,
+    "completionYear": 2028,
+    "units": 412,
+    "unitsLeft": 255,
+    "station": {
+      "line": "bts-silom",
+      "code": "S3",
+      "name": "ช่องนนทรี"
+    },
+    "stationDistance": 300,
+    "sizeRange": {
+      "min": 35,
+      "max": 98,
+      "unit": "sqm"
+    },
+    "launchedAt": "2025-03-01",
+    "image": {
+      "src": "https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?auto=format&fit=crop&w=1600&q=80",
+      "alt": "ภาพโครงการแอสเตอร์ สาทร"
+    },
+    "summary": "คอนโด 48 ชั้น 300 ม. จาก BTS ช่องนนทรี ห้องเริ่ม 35 ตร.ม.",
+    "isFeatured": true,
+    "gallery": [
+      {
+        "src": "https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?auto=format&fit=crop&w=1600&q=80",
+        "alt": "ภาพโครงการแอสเตอร์ สาทร"
+      },
+      {
+        "src": "https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=1600&q=80",
+        "alt": "ห้องนั่งเล่นคอนโด"
+      },
+      {
+        "src": "https://images.unsplash.com/photo-1600566753190-17f0baa2a6c3?auto=format&fit=crop&w=1600&q=80",
+        "alt": "ห้องนั่งเล่นเชื่อมห้องครัว"
+      },
+      {
+        "src": "https://images.unsplash.com/photo-1502672260266-1c1ef2d93688?auto=format&fit=crop&w=1600&q=80",
+        "alt": "ห้องสตูดิโอ"
+      },
+      {
+        "src": "https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?auto=format&fit=crop&w=1600&q=80",
+        "alt": "ห้องนั่งเล่นโทนสว่าง"
+      },
+      {
+        "src": "https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?auto=format&fit=crop&w=1600&q=80",
+        "alt": "ห้องนั่งเล่นสีขาว"
+      }
+    ],
+    "description": "แอสเตอร์ สาทร คอนโดมิเนียม 41 ชั้น บนที่ดิน 4 ไร่ ย่านสาทร เดินถึงสถานีช่องนนทรี 300 เมตร\n\nคอนโด 48 ชั้น 300 ม. จาก BTS ช่องนนทรี ห้องเริ่ม 35 ตร.ม.\n\nทุกห้องมีระเบียงและเพดานสูง ส่วนกลางบนชั้นดาดฟ้าและชั้นสโมสร ที่จอดรถพร้อมที่ชาร์จรถไฟฟ้า",
+    "address": "แอสเตอร์ สาทร, สาทร  กรุงเทพฯ",
+    "developerProjects": 6,
+    "buildings": 1,
+    "floors": 41,
+    "landSize": 1600,
+    "parkingRatio": 75,
+    "reservationFee": 50000,
+    "promotion": {
+      "title": "ส่วนลดพิเศษเดือนนี้",
+      "detail": "ลดสูงสุด ฿310,000 สำหรับผู้ลงทะเบียนก่อน 30 พ.ย. 2569"
+    },
+    "unitTypes": [
+      {
+        "id": "np-01-u1",
+        "name": "1 ห้องนอน",
+        "bedrooms": 1,
+        "area": 35,
+        "price": 6890000,
+        "unitsLeft": 102
+      },
+      {
+        "id": "np-01-u2",
+        "name": "1 ห้องนอน Plus",
+        "bedrooms": 1,
+        "area": 46,
+        "price": 8780000,
+        "unitsLeft": 77
+      },
+      {
+        "id": "np-01-u3",
+        "name": "2 ห้องนอน",
+        "bedrooms": 2,
+        "area": 67,
+        "price": 13060000,
+        "unitsLeft": 51
+      },
+      {
+        "id": "np-01-u4",
+        "name": "Duplex 2 ห้องนอน",
+        "bedrooms": 2,
+        "area": 98,
+        "price": 19870000,
+        "unitsLeft": 26
+      }
+    ],
+    "milestones": [
+      {
+        "title": "เปิดจองรอบแรก",
+        "detail": "ขายไปแล้ว 38% ของยูนิตทั้งหมด",
+        "date": "มี.ค. 2568",
+        "state": "done"
+      },
+      {
+        "title": "งานฐานรากและเสาเข็ม",
+        "detail": "เสาเข็ม ฐานราก และที่จอดรถชั้นใต้ดิน",
+        "date": "ไตรมาส 3 2569",
+        "state": "done"
+      },
+      {
+        "title": "งานโครงสร้างอาคาร",
+        "detail": "คืบหน้ารวม 62%",
+        "date": "กำลังดำเนินการ",
+        "state": "current"
+      },
+      {
+        "title": "งานระบบและตกแต่งภายใน",
+        "detail": "ห้องชุด ส่วนกลาง และงานระบบ",
+        "date": "ไตรมาส 2 2571",
+        "state": "upcoming"
+      },
+      {
+        "title": "ตรวจรับห้องและโอนกรรมสิทธิ์",
+        "detail": "นัดตรวจห้องก่อนโอน",
+        "date": "ไตรมาส 4 2571",
+        "state": "upcoming"
+      }
+    ],
+    "progressUpdatedAt": "2026-11-01",
+    "facilities": [
+      "pool",
+      "gym",
+      "sky-garden",
+      "coworking",
+      "sauna",
+      "ev",
+      "keycard",
+      "security",
+      "shuttle"
+    ],
+    "salesPhone": "02-884-2684",
+    "location": {
+      "address": "แอสเตอร์ สาทร, สาทร  กรุงเทพฯ",
+      "point": {
+        "lat": 13.722619,
+        "lng": 100.526807
+      },
+      "stations": [
+        {
+          "station": {
+            "line": "bts-silom",
+            "code": "S3",
+            "name": "ช่องนนทรี"
+          },
+          "distance": 300
+        },
+        {
+          "station": {
+            "line": "bts-silom",
+            "code": "S5",
+            "name": "สุรศักดิ์"
+          },
+          "distance": 834
+        },
+        {
+          "station": {
+            "line": "bts-silom",
+            "code": "S2",
+            "name": "ศาลาแดง"
+          },
+          "distance": 1310
+        }
+      ],
+      "places": [
+        {
+          "name": "มหานคร คิวบ์",
+          "category": "shopping",
+          "distance": 200
+        },
+        {
+          "name": "ย่านธุรกิจสาทร",
+          "category": "office",
+          "distance": 300
+        },
+        {
+          "name": "โรงพยาบาลบีเอ็นเอช",
+          "category": "hospital",
+          "distance": 1400
+        }
+      ]
+    },
+    "listingCount": 2
+  },
+  {
+    "id": "np-02",
+    "slug": "baan-rakna-ratchaphruek",
+    "name": "บ้านรักษ์นา ราชพฤกษ์",
+    "developer": "พฤกษ์ไพร โฮม",
+    "type": "house",
+    "district": "บางกรวย, นนทบุรี",
+    "startingPrice": 8490000,
+    "status": "ready",
+    "completionYear": 2026,
+    "units": 86,
+    "unitsLeft": 12,
+    "sizeRange": {
+      "min": 60,
+      "max": 95,
+      "unit": "sqwah"
+    },
+    "launchedAt": "2024-06-15",
+    "image": {
+      "src": "https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?auto=format&fit=crop&w=1600&q=80",
+      "alt": "ภาพโครงการบ้านรักษ์นา ราชพฤกษ์"
+    },
+    "summary": "บ้านเดี่ยว 2 ชั้น 4 ห้องนอน ที่ดินเริ่ม 60 ตร.ว. พร้อมโอน",
+    "gallery": [
+      {
+        "src": "https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?auto=format&fit=crop&w=1600&q=80",
+        "alt": "ภาพโครงการบ้านรักษ์นา ราชพฤกษ์"
+      },
+      {
+        "src": "https://images.unsplash.com/photo-1600047509807-ba8f99d2cdde?auto=format&fit=crop&w=1600&q=80",
+        "alt": "บ้านเดี่ยวยามเย็น"
+      },
+      {
+        "src": "https://images.unsplash.com/photo-1512917774080-9991f1c4c750?auto=format&fit=crop&w=1600&q=80",
+        "alt": "บ้านเดี่ยวหลังใหญ่"
+      },
+      {
+        "src": "https://images.unsplash.com/photo-1570129477492-45c003edd2be?auto=format&fit=crop&w=1600&q=80",
+        "alt": "บ้านเดี่ยวพร้อมสนามหญ้า"
+      },
+      {
+        "src": "https://images.unsplash.com/photo-1564013799919-ab600027ffc6?auto=format&fit=crop&w=1600&q=80",
+        "alt": "บ้านพร้อมสวน"
+      },
+      {
+        "src": "https://images.unsplash.com/photo-1580587771525-78b9dba3b914?auto=format&fit=crop&w=1600&q=80",
+        "alt": "บ้านเดี่ยวสีขาว"
+      }
+    ],
+    "description": "บ้านรักษ์นา ราชพฤกษ์ บ้านเดี่ยว 86 หลัง บนที่ดิน 13 ไร่ ย่านบางกรวย เข้าถึงถนนสายหลักและทางด่วนได้สะดวก\n\nบ้านเดี่ยว 2 ชั้น 4 ห้องนอน ที่ดินเริ่ม 60 ตร.ว. พร้อมโอน\n\nทุกหลังมีที่จอดรถ 2 คัน สวนหน้าบ้าน และระบบรักษาความปลอดภัย 24 ชั่วโมง",
+    "address": "บ้านรักษ์นา ราชพฤกษ์, บางกรวย  นนทบุรี",
+    "developerProjects": 7,
+    "buildings": 0,
+    "floors": 2,
+    "landSize": 5200,
+    "parkingRatio": 200,
+    "reservationFee": 100000,
+    "promotion": {
+      "title": "พร้อมโอน ฟรีค่าโอน",
+      "detail": "ฟรีค่าธรรมเนียมการโอนและค่าส่วนกลาง 1 ปี"
+    },
+    "unitTypes": [
+      {
+        "id": "np-02-u1",
+        "name": "แบบ A",
+        "bedrooms": 3,
+        "area": 140,
+        "price": 8490000,
+        "unitsLeft": 6
+      },
+      {
+        "id": "np-02-u2",
+        "name": "แบบ B",
+        "bedrooms": 3,
+        "area": 170,
+        "price": 10100000,
+        "unitsLeft": 4
+      },
+      {
+        "id": "np-02-u3",
+        "name": "แบบ C",
+        "bedrooms": 4,
+        "area": 210,
+        "price": 12990000,
+        "unitsLeft": 2
+      }
+    ],
+    "milestones": [
+      {
+        "title": "เปิดจองรอบแรก",
+        "detail": "ขายไปแล้ว 86% ของยูนิตทั้งหมด",
+        "date": "มิ.ย. 2567",
+        "state": "done"
+      },
+      {
+        "title": "งานฐานรากและเสาเข็ม",
+        "detail": "เสาเข็ม ฐานราก และที่จอดรถชั้นใต้ดิน",
+        "date": "ไตรมาส 3 2567",
+        "state": "done"
+      },
+      {
+        "title": "งานโครงสร้างบ้าน",
+        "detail": "โครงสร้างหลักและผนัง",
+        "date": "ไตรมาส 4 2568",
+        "state": "done"
+      },
+      {
+        "title": "งานระบบและตกแต่งภายใน",
+        "detail": "งานระบบ ภูมิทัศน์ และสโมสร",
+        "date": "ไตรมาส 2 2569",
+        "state": "done"
+      },
+      {
+        "title": "ตรวจรับห้องและโอนกรรมสิทธิ์",
+        "detail": "นัดตรวจห้องก่อนโอน",
+        "date": "ไตรมาส 4 2569",
+        "state": "done"
+      }
+    ],
+    "progressUpdatedAt": "2026-11-01",
+    "facilities": [
+      "clubhouse",
+      "pool",
+      "gym",
+      "park",
+      "playground",
+      "security",
+      "cctv",
+      "ev"
+    ],
+    "salesPhone": "02-885-2685",
+    "location": {
+      "address": "บ้านรักษ์นา ราชพฤกษ์, บางกรวย  นนทบุรี",
+      "point": {
+        "lat": 13.801181,
+        "lng": 100.463504
+      },
+      "stations": [],
+      "places": []
+    },
+    "listingCount": 3
+  },
+  {
+    "id": "np-03",
+    "slug": "vale-ekkamai",
+    "name": "เวล เอกมัย",
+    "developer": "อุดมสุข แอสเซท",
+    "type": "condo",
+    "district": "วัฒนา, กรุงเทพฯ",
+    "startingPrice": 9200000,
+    "status": "pre-sale",
+    "completionYear": 2029,
+    "units": 268,
+    "unitsLeft": 201,
+    "station": {
+      "line": "bts-sukhumvit",
+      "code": "E7",
+      "name": "เอกมัย"
+    },
+    "stationDistance": 450,
+    "sizeRange": {
+      "min": 34,
+      "max": 98,
+      "unit": "sqm"
+    },
+    "launchedAt": "2026-10-20",
+    "image": {
+      "src": "https://images.unsplash.com/photo-1574362848149-11496d93a7c7?auto=format&fit=crop&w=1600&q=80",
+      "alt": "ภาพโครงการเวล เอกมัย"
+    },
+    "summary": "โลว์ไรส์ 8 ชั้น ห้องเพดานสูง 3 เมตร เปิดจองรอบแรก",
+    "gallery": [
+      {
+        "src": "https://images.unsplash.com/photo-1574362848149-11496d93a7c7?auto=format&fit=crop&w=1600&q=80",
+        "alt": "ภาพโครงการเวล เอกมัย"
+      },
+      {
+        "src": "https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=1600&q=80",
+        "alt": "ห้องนั่งเล่นคอนโด"
+      },
+      {
+        "src": "https://images.unsplash.com/photo-1600566753190-17f0baa2a6c3?auto=format&fit=crop&w=1600&q=80",
+        "alt": "ห้องนั่งเล่นเชื่อมห้องครัว"
+      },
+      {
+        "src": "https://images.unsplash.com/photo-1502672260266-1c1ef2d93688?auto=format&fit=crop&w=1600&q=80",
+        "alt": "ห้องสตูดิโอ"
+      },
+      {
+        "src": "https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?auto=format&fit=crop&w=1600&q=80",
+        "alt": "ห้องนั่งเล่นโทนสว่าง"
+      },
+      {
+        "src": "https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?auto=format&fit=crop&w=1600&q=80",
+        "alt": "ห้องนั่งเล่นสีขาว"
+      }
+    ],
+    "description": "เวล เอกมัย คอนโดมิเนียม 43 ชั้น บนที่ดิน 3 ไร่ ย่านวัฒนา เดินถึงสถานีเอกมัย 450 เมตร\n\nโลว์ไรส์ 8 ชั้น ห้องเพดานสูง 3 เมตร เปิดจองรอบแรก\n\nทุกห้องมีระเบียงและเพดานสูง ส่วนกลางบนชั้นดาดฟ้าและชั้นสโมสร ที่จอดรถพร้อมที่ชาร์จรถไฟฟ้า",
+    "address": "เวล เอกมัย, วัฒนา  กรุงเทพฯ",
+    "developerProjects": 8,
+    "buildings": 1,
+    "floors": 43,
+    "landSize": 1000,
+    "parkingRatio": 45,
+    "reservationFee": 100000,
+    "promotion": {
+      "title": "ส่วนลดเปิดจองรอบแรก",
+      "detail": "ลดสูงสุด ฿410,000 สำหรับผู้ลงทะเบียนก่อน 30 พ.ย. 2569"
+    },
+    "unitTypes": [
+      {
+        "id": "np-03-u1",
+        "name": "1 ห้องนอน",
+        "bedrooms": 1,
+        "area": 34,
+        "price": 9200000,
+        "unitsLeft": 80
+      },
+      {
+        "id": "np-03-u2",
+        "name": "1 ห้องนอน Plus",
+        "bedrooms": 1,
+        "area": 44,
+        "price": 11550000,
+        "unitsLeft": 60
+      },
+      {
+        "id": "np-03-u3",
+        "name": "2 ห้องนอน",
+        "bedrooms": 2,
+        "area": 66,
+        "price": 17680000,
+        "unitsLeft": 40
+      },
+      {
+        "id": "np-03-u4",
+        "name": "Duplex 2 ห้องนอน",
+        "bedrooms": 2,
+        "area": 98,
+        "price": 27310000,
+        "unitsLeft": 20
+      }
+    ],
+    "milestones": [
+      {
+        "title": "เปิดจองรอบแรก",
+        "detail": "ขายไปแล้ว 25% ของยูนิตทั้งหมด",
+        "date": "ต.ค. 2569",
+        "state": "current"
+      },
+      {
+        "title": "งานฐานรากและเสาเข็ม",
+        "detail": "เสาเข็ม ฐานราก และที่จอดรถชั้นใต้ดิน",
+        "date": "ไตรมาส 3 2570",
+        "state": "upcoming"
+      },
+      {
+        "title": "งานโครงสร้างอาคาร",
+        "detail": "โครงสร้างหลักและผนัง",
+        "date": "ไตรมาส 4 2571",
+        "state": "upcoming"
+      },
+      {
+        "title": "งานระบบและตกแต่งภายใน",
+        "detail": "ห้องชุด ส่วนกลาง และงานระบบ",
+        "date": "ไตรมาส 2 2572",
+        "state": "upcoming"
+      },
+      {
+        "title": "ตรวจรับห้องและโอนกรรมสิทธิ์",
+        "detail": "นัดตรวจห้องก่อนโอน",
+        "date": "ไตรมาส 4 2572",
+        "state": "upcoming"
+      }
+    ],
+    "progressUpdatedAt": "2026-11-01",
+    "facilities": [
+      "pool",
+      "gym",
+      "sky-garden",
+      "coworking",
+      "sauna",
+      "ev",
+      "keycard",
+      "security",
+      "shuttle"
+    ],
+    "salesPhone": "02-886-2686",
+    "location": {
+      "address": "เวล เอกมัย, วัฒนา  กรุงเทพฯ",
+      "point": {
+        "lat": 13.717956,
+        "lng": 100.581299
+      },
+      "stations": [
+        {
+          "station": {
+            "line": "bts-sukhumvit",
+            "code": "E7",
+            "name": "เอกมัย"
+          },
+          "distance": 450
+        },
+        {
+          "station": {
+            "line": "bts-sukhumvit",
+            "code": "E6",
+            "name": "ทองหล่อ"
+          },
+          "distance": 983
+        },
+        {
+          "station": {
+            "line": "bts-sukhumvit",
+            "code": "E5",
+            "name": "พร้อมพงษ์"
+          },
+          "distance": 2344
+        }
+      ],
+      "places": [
+        {
+          "name": "เกตเวย์ เอกมัย",
+          "category": "shopping",
+          "distance": 100
+        },
+        {
+          "name": "สถานีขนส่งเอกมัย",
+          "category": "office",
+          "distance": 200
+        },
+        {
+          "name": "โรงเรียนเอกมัย",
+          "category": "education",
+          "distance": 1500
+        }
+      ]
+    },
+    "listingCount": 1
+  },
+  {
+    "id": "np-04",
+    "slug": "the-terrace-bangna",
+    "name": "เดอะ เทอร์เรส บางนา",
+    "developer": "พฤกษ์ไพร โฮม",
+    "type": "townhouse",
+    "district": "บางนา, กรุงเทพฯ",
+    "startingPrice": 4290000,
+    "status": "under-construction",
+    "progress": 35,
+    "completionYear": 2027,
+    "units": 154,
+    "unitsLeft": 61,
+    "sizeRange": {
+      "min": 18,
+      "max": 24,
+      "unit": "sqwah"
+    },
+    "launchedAt": "2025-09-01",
+    "image": {
+      "src": "https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1600&q=80",
+      "alt": "ภาพโครงการเดอะ เทอร์เรส บางนา"
+    },
+    "summary": "ทาวน์โฮม 3 ชั้น หน้ากว้าง 5.7 ม. ใกล้ทางด่วนบางนา",
+    "gallery": [
+      {
+        "src": "https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1600&q=80",
+        "alt": "ภาพโครงการเดอะ เทอร์เรส บางนา"
+      },
+      {
+        "src": "https://images.unsplash.com/photo-1605276374104-dee2a0ed3cd6?auto=format&fit=crop&w=1600&q=80",
+        "alt": "ทาวน์โฮมด้านหน้า"
+      },
+      {
+        "src": "https://images.unsplash.com/photo-1568605114967-8130f3a36994?auto=format&fit=crop&w=1600&q=80",
+        "alt": "ทาวน์โฮมสองชั้น"
+      }
+    ],
+    "description": "เดอะ เทอร์เรส บางนา ทาวน์โฮม 154 หลัง บนที่ดิน 23 ไร่ ย่านบางนา เข้าถึงถนนสายหลักและทางด่วนได้สะดวก\n\nทาวน์โฮม 3 ชั้น หน้ากว้าง 5.7 ม. ใกล้ทางด่วนบางนา\n\nทุกหลังมีที่จอดรถ 2 คัน สวนหน้าบ้าน และระบบรักษาความปลอดภัย 24 ชั่วโมง",
+    "address": "เดอะ เทอร์เรส บางนา, บางนา  กรุงเทพฯ",
+    "developerProjects": 9,
+    "buildings": 0,
+    "floors": 3,
+    "landSize": 9200,
+    "parkingRatio": 200,
+    "reservationFee": 50000,
+    "promotion": {
+      "title": "ส่วนลดพิเศษเดือนนี้",
+      "detail": "ลดสูงสุด ฿190,000 สำหรับผู้ลงทะเบียนก่อน 30 พ.ย. 2569"
+    },
+    "unitTypes": [
+      {
+        "id": "np-04-u1",
+        "name": "แบบ A",
+        "bedrooms": 3,
+        "area": 140,
+        "price": 4290000,
+        "unitsLeft": 31
+      },
+      {
+        "id": "np-04-u2",
+        "name": "แบบ B",
+        "bedrooms": 3,
+        "area": 170,
+        "price": 5110000,
+        "unitsLeft": 20
+      },
+      {
+        "id": "np-04-u3",
+        "name": "แบบ C",
+        "bedrooms": 4,
+        "area": 210,
+        "price": 6560000,
+        "unitsLeft": 10
+      }
+    ],
+    "milestones": [
+      {
+        "title": "เปิดจองรอบแรก",
+        "detail": "ขายไปแล้ว 60% ของยูนิตทั้งหมด",
+        "date": "ก.ย. 2568",
+        "state": "done"
+      },
+      {
+        "title": "งานฐานรากและเสาเข็ม",
+        "detail": "เสาเข็ม ฐานราก และที่จอดรถชั้นใต้ดิน",
+        "date": "ไตรมาส 3 2568",
+        "state": "done"
+      },
+      {
+        "title": "งานโครงสร้างบ้าน",
+        "detail": "คืบหน้ารวม 35%",
+        "date": "กำลังดำเนินการ",
+        "state": "current"
+      },
+      {
+        "title": "งานระบบและตกแต่งภายใน",
+        "detail": "งานระบบ ภูมิทัศน์ และสโมสร",
+        "date": "ไตรมาส 2 2570",
+        "state": "upcoming"
+      },
+      {
+        "title": "ตรวจรับห้องและโอนกรรมสิทธิ์",
+        "detail": "นัดตรวจห้องก่อนโอน",
+        "date": "ไตรมาส 4 2570",
+        "state": "upcoming"
+      }
+    ],
+    "progressUpdatedAt": "2026-11-01",
+    "facilities": [
+      "clubhouse",
+      "park",
+      "playground",
+      "security",
+      "cctv"
+    ],
+    "salesPhone": "02-887-2687",
+    "location": {
+      "address": "เดอะ เทอร์เรส บางนา, บางนา  กรุงเทพฯ",
+      "point": {
+        "lat": 13.664285,
+        "lng": 100.62505
+      },
+      "stations": [],
+      "places": []
+    },
+    "listingCount": 4
+  },
+  {
+    "id": "np-05",
+    "slug": "nine-square-rama9",
+    "name": "ไนน์ สแควร์ พระราม 9",
+    "developer": "ศิริวัฒน์ ดีเวลลอปเมนต์",
+    "type": "condo",
+    "district": "ห้วยขวาง, กรุงเทพฯ",
+    "startingPrice": 3990000,
+    "status": "under-construction",
+    "progress": 78,
+    "completionYear": 2027,
+    "units": 520,
+    "unitsLeft": 88,
+    "station": {
+      "line": "mrt-blue",
+      "code": "BL20",
+      "name": "พระราม 9"
+    },
+    "stationDistance": 250,
+    "sizeRange": {
+      "min": 28,
+      "max": 64,
+      "unit": "sqm"
+    },
+    "launchedAt": "2024-11-10",
+    "image": {
+      "src": "https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=1600&q=80",
+      "alt": "ภาพโครงการไนน์ สแควร์ พระราม 9"
+    },
+    "summary": "คอนโด 42 ชั้น ติด MRT พระราม 9 ห้องเริ่ม 28 ตร.ม.",
+    "gallery": [
+      {
+        "src": "https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=1600&q=80",
+        "alt": "ภาพโครงการไนน์ สแควร์ พระราม 9"
+      },
+      {
+        "src": "https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=1600&q=80",
+        "alt": "ห้องนั่งเล่นคอนโด"
+      },
+      {
+        "src": "https://images.unsplash.com/photo-1600566753190-17f0baa2a6c3?auto=format&fit=crop&w=1600&q=80",
+        "alt": "ห้องนั่งเล่นเชื่อมห้องครัว"
+      },
+      {
+        "src": "https://images.unsplash.com/photo-1502672260266-1c1ef2d93688?auto=format&fit=crop&w=1600&q=80",
+        "alt": "ห้องสตูดิโอ"
+      },
+      {
+        "src": "https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?auto=format&fit=crop&w=1600&q=80",
+        "alt": "ห้องนั่งเล่นโทนสว่าง"
+      },
+      {
+        "src": "https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?auto=format&fit=crop&w=1600&q=80",
+        "alt": "ห้องนั่งเล่นสีขาว"
+      }
+    ],
+    "description": "ไนน์ สแควร์ พระราม 9 คอนโดมิเนียม 45 ชั้น บนที่ดิน 4 ไร่ ย่านห้วยขวาง เดินถึงสถานีพระราม 9 250 เมตร\n\nคอนโด 42 ชั้น ติด MRT พระราม 9 ห้องเริ่ม 28 ตร.ม.\n\nทุกห้องมีระเบียงและเพดานสูง ส่วนกลางบนชั้นดาดฟ้าและชั้นสโมสร ที่จอดรถพร้อมที่ชาร์จรถไฟฟ้า",
+    "address": "ไนน์ สแควร์ พระราม 9, ห้วยขวาง  กรุงเทพฯ",
+    "developerProjects": 10,
+    "buildings": 1,
+    "floors": 45,
+    "landSize": 1400,
+    "parkingRatio": 65,
+    "reservationFee": 25000,
+    "promotion": {
+      "title": "ส่วนลดพิเศษเดือนนี้",
+      "detail": "ลดสูงสุด ฿180,000 สำหรับผู้ลงทะเบียนก่อน 30 พ.ย. 2569"
+    },
+    "unitTypes": [
+      {
+        "id": "np-05-u1",
+        "name": "1 ห้องนอน",
+        "bedrooms": 1,
+        "area": 28,
+        "price": 3990000,
+        "unitsLeft": 35
+      },
+      {
+        "id": "np-05-u2",
+        "name": "1 ห้องนอน Plus",
+        "bedrooms": 1,
+        "area": 36,
+        "price": 4980000,
+        "unitsLeft": 26
+      },
+      {
+        "id": "np-05-u3",
+        "name": "2 ห้องนอน",
+        "bedrooms": 2,
+        "area": 46,
+        "price": 6490000,
+        "unitsLeft": 18
+      },
+      {
+        "id": "np-05-u4",
+        "name": "2 ห้องนอน Plus",
+        "bedrooms": 2,
+        "area": 64,
+        "price": 9390000,
+        "unitsLeft": 9
+      }
+    ],
+    "milestones": [
+      {
+        "title": "เปิดจองรอบแรก",
+        "detail": "ขายไปแล้ว 83% ของยูนิตทั้งหมด",
+        "date": "พ.ย. 2567",
+        "state": "done"
+      },
+      {
+        "title": "งานฐานรากและเสาเข็ม",
+        "detail": "เสาเข็ม ฐานราก และที่จอดรถชั้นใต้ดิน",
+        "date": "ไตรมาส 3 2568",
+        "state": "done"
+      },
+      {
+        "title": "งานโครงสร้างอาคาร",
+        "detail": "คืบหน้ารวม 78%",
+        "date": "ไตรมาส 4 2569",
+        "state": "done"
+      },
+      {
+        "title": "งานระบบและตกแต่งภายใน",
+        "detail": "ห้องชุด ส่วนกลาง และงานระบบ",
+        "date": "กำลังดำเนินการ",
+        "state": "current"
+      },
+      {
+        "title": "ตรวจรับห้องและโอนกรรมสิทธิ์",
+        "detail": "นัดตรวจห้องก่อนโอน",
+        "date": "ไตรมาส 4 2570",
+        "state": "upcoming"
+      }
+    ],
+    "progressUpdatedAt": "2026-11-01",
+    "facilities": [
+      "pool",
+      "gym",
+      "sky-garden",
+      "coworking",
+      "sauna",
+      "ev",
+      "keycard",
+      "security",
+      "shuttle"
+    ],
+    "salesPhone": "02-888-2688",
+    "location": {
+      "address": "ไนน์ สแควร์ พระราม 9, ห้วยขวาง  กรุงเทพฯ",
+      "point": {
+        "lat": 13.757059,
+        "lng": 100.563256
+      },
+      "stations": [
+        {
+          "station": {
+            "line": "mrt-blue",
+            "code": "BL20",
+            "name": "พระราม 9"
+          },
+          "distance": 250
+        }
+      ],
+      "places": [
+        {
+          "name": "เซ็นทรัล พระราม 9",
+          "category": "shopping",
+          "distance": 100
+        },
+        {
+          "name": "โรงพยาบาลพระราม 9",
+          "category": "hospital",
+          "distance": 1100
+        },
+        {
+          "name": "อาคารสำนักงานย่านพระราม 9",
+          "category": "office",
+          "distance": 300
+        }
+      ]
+    },
+    "listingCount": 3
+  },
+  {
+    "id": "np-06",
+    "slug": "ari-garden-home",
+    "name": "อารีย์ การ์เด้น โฮม",
+    "developer": "ลอฟท์ไลน์ กรุ๊ป",
+    "type": "condo",
+    "district": "พญาไท, กรุงเทพฯ",
+    "startingPrice": 5500000,
+    "status": "under-construction",
+    "progress": 52,
+    "completionYear": 2028,
+    "units": 198,
+    "unitsLeft": 74,
+    "station": {
+      "line": "bts-sukhumvit",
+      "code": "N5",
+      "name": "อารีย์"
+    },
+    "stationDistance": 600,
+    "sizeRange": {
+      "min": 30,
+      "max": 72,
+      "unit": "sqm"
+    },
+    "launchedAt": "2025-05-20",
+    "image": {
+      "src": "https://images.unsplash.com/photo-1477959858617-67f85cf4f1df?auto=format&fit=crop&w=1600&q=80",
+      "alt": "ภาพโครงการอารีย์ การ์เด้น โฮม"
+    },
+    "summary": "โลว์ไรส์ในซอยอารีย์ สวนส่วนกลาง 1 ไร่",
+    "gallery": [
+      {
+        "src": "https://images.unsplash.com/photo-1477959858617-67f85cf4f1df?auto=format&fit=crop&w=1600&q=80",
+        "alt": "ภาพโครงการอารีย์ การ์เด้น โฮม"
+      },
+      {
+        "src": "https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=1600&q=80",
+        "alt": "ห้องนั่งเล่นคอนโด"
+      },
+      {
+        "src": "https://images.unsplash.com/photo-1600566753190-17f0baa2a6c3?auto=format&fit=crop&w=1600&q=80",
+        "alt": "ห้องนั่งเล่นเชื่อมห้องครัว"
+      },
+      {
+        "src": "https://images.unsplash.com/photo-1502672260266-1c1ef2d93688?auto=format&fit=crop&w=1600&q=80",
+        "alt": "ห้องสตูดิโอ"
+      },
+      {
+        "src": "https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?auto=format&fit=crop&w=1600&q=80",
+        "alt": "ห้องนั่งเล่นโทนสว่าง"
+      },
+      {
+        "src": "https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?auto=format&fit=crop&w=1600&q=80",
+        "alt": "ห้องนั่งเล่นสีขาว"
+      }
+    ],
+    "description": "อารีย์ การ์เด้น โฮม คอนโดมิเนียม 46 ชั้น บนที่ดิน 4 ไร่ ย่านพญาไท เดินถึงสถานีอารีย์ 600 เมตร\n\nโลว์ไรส์ในซอยอารีย์ สวนส่วนกลาง 1 ไร่\n\nทุกห้องมีระเบียงและเพดานสูง ส่วนกลางบนชั้นดาดฟ้าและชั้นสโมสร ที่จอดรถพร้อมที่ชาร์จรถไฟฟ้า",
+    "address": "อารีย์ การ์เด้น โฮม, พญาไท  กรุงเทพฯ",
+    "developerProjects": 11,
+    "buildings": 2,
+    "floors": 46,
+    "landSize": 1600,
+    "parkingRatio": 75,
+    "reservationFee": 50000,
+    "promotion": {
+      "title": "ส่วนลดพิเศษเดือนนี้",
+      "detail": "ลดสูงสุด ฿250,000 สำหรับผู้ลงทะเบียนก่อน 30 พ.ย. 2569"
+    },
+    "unitTypes": [
+      {
+        "id": "np-06-u1",
+        "name": "1 ห้องนอน",
+        "bedrooms": 1,
+        "area": 30,
+        "price": 5500000,
+        "unitsLeft": 30
+      },
+      {
+        "id": "np-06-u2",
+        "name": "1 ห้องนอน Plus",
+        "bedrooms": 1,
+        "area": 39,
+        "price": 6940000,
+        "unitsLeft": 22
+      },
+      {
+        "id": "np-06-u3",
+        "name": "2 ห้องนอน",
+        "bedrooms": 2,
+        "area": 51,
+        "price": 9260000,
+        "unitsLeft": 15
+      },
+      {
+        "id": "np-06-u4",
+        "name": "2 ห้องนอน Plus",
+        "bedrooms": 2,
+        "area": 72,
+        "price": 13600000,
+        "unitsLeft": 7
+      }
+    ],
+    "milestones": [
+      {
+        "title": "เปิดจองรอบแรก",
+        "detail": "ขายไปแล้ว 63% ของยูนิตทั้งหมด",
+        "date": "พ.ค. 2568",
+        "state": "done"
+      },
+      {
+        "title": "งานฐานรากและเสาเข็ม",
+        "detail": "เสาเข็ม ฐานราก และที่จอดรถชั้นใต้ดิน",
+        "date": "ไตรมาส 3 2569",
+        "state": "done"
+      },
+      {
+        "title": "งานโครงสร้างอาคาร",
+        "detail": "คืบหน้ารวม 52%",
+        "date": "กำลังดำเนินการ",
+        "state": "current"
+      },
+      {
+        "title": "งานระบบและตกแต่งภายใน",
+        "detail": "ห้องชุด ส่วนกลาง และงานระบบ",
+        "date": "ไตรมาส 2 2571",
+        "state": "upcoming"
+      },
+      {
+        "title": "ตรวจรับห้องและโอนกรรมสิทธิ์",
+        "detail": "นัดตรวจห้องก่อนโอน",
+        "date": "ไตรมาส 4 2571",
+        "state": "upcoming"
+      }
+    ],
+    "progressUpdatedAt": "2026-11-01",
+    "facilities": [
+      "pool",
+      "gym",
+      "sky-garden",
+      "coworking",
+      "sauna",
+      "ev",
+      "keycard",
+      "security",
+      "shuttle"
+    ],
+    "salesPhone": "02-889-2689",
+    "location": {
+      "address": "อารีย์ การ์เด้น โฮม, พญาไท  กรุงเทพฯ",
+      "point": {
+        "lat": 13.777568,
+        "lng": 100.539419
+      },
+      "stations": [
+        {
+          "station": {
+            "line": "bts-sukhumvit",
+            "code": "N5",
+            "name": "อารีย์"
+          },
+          "distance": 600
+        }
+      ],
+      "places": [
+        {
+          "name": "ลาวิลล่า อารีย์",
+          "category": "shopping",
+          "distance": 300
+        },
+        {
+          "name": "โรงพยาบาลพญาไท 2",
+          "category": "hospital",
+          "distance": 1200
+        },
+        {
+          "name": "สวนสมเด็จพระนางเจ้าสิริกิติ์",
+          "category": "park",
+          "distance": 2600
+        },
+        {
+          "name": "อาคารเอสเอ็ม ทาวเวอร์",
+          "category": "office",
+          "distance": 650
+        }
+      ]
+    },
+    "listingCount": 3
+  },
+  {
+    "id": "np-07",
+    "slug": "riverline-charoennakorn",
+    "name": "ริเวอร์ไลน์ เจริญนคร",
+    "developer": "อุดมสุข แอสเซท",
+    "type": "condo",
+    "district": "คลองสาน, กรุงเทพฯ",
+    "startingPrice": 7900000,
+    "status": "ready",
+    "completionYear": 2025,
+    "units": 340,
+    "unitsLeft": 27,
+    "station": {
+      "line": "bts-silom",
+      "code": "S6",
+      "name": "สะพานตากสิน"
+    },
+    "stationDistance": 700,
+    "sizeRange": {
+      "min": 45,
+      "max": 120,
+      "unit": "sqm"
+    },
+    "launchedAt": "2023-02-01",
+    "image": {
+      "src": "https://images.unsplash.com/photo-1508009603885-50cf7c579365?auto=format&fit=crop&w=1600&q=80",
+      "alt": "ภาพโครงการริเวอร์ไลน์ เจริญนคร"
+    },
+    "summary": "วิวแม่น้ำเจ้าพระยาทุกห้อง พร้อมโอน",
+    "gallery": [
+      {
+        "src": "https://images.unsplash.com/photo-1508009603885-50cf7c579365?auto=format&fit=crop&w=1600&q=80",
+        "alt": "ภาพโครงการริเวอร์ไลน์ เจริญนคร"
+      },
+      {
+        "src": "https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=1600&q=80",
+        "alt": "ห้องนั่งเล่นคอนโด"
+      },
+      {
+        "src": "https://images.unsplash.com/photo-1600566753190-17f0baa2a6c3?auto=format&fit=crop&w=1600&q=80",
+        "alt": "ห้องนั่งเล่นเชื่อมห้องครัว"
+      },
+      {
+        "src": "https://images.unsplash.com/photo-1502672260266-1c1ef2d93688?auto=format&fit=crop&w=1600&q=80",
+        "alt": "ห้องสตูดิโอ"
+      },
+      {
+        "src": "https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?auto=format&fit=crop&w=1600&q=80",
+        "alt": "ห้องนั่งเล่นโทนสว่าง"
+      },
+      {
+        "src": "https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?auto=format&fit=crop&w=1600&q=80",
+        "alt": "ห้องนั่งเล่นสีขาว"
+      }
+    ],
+    "description": "ริเวอร์ไลน์ เจริญนคร คอนโดมิเนียม 47 ชั้น บนที่ดิน 2 ไร่ ย่านคลองสาน เดินถึงสถานีสะพานตากสิน 700 เมตร\n\nวิวแม่น้ำเจ้าพระยาทุกห้อง พร้อมโอน\n\nทุกห้องมีระเบียงและเพดานสูง ส่วนกลางบนชั้นดาดฟ้าและชั้นสโมสร ที่จอดรถพร้อมที่ชาร์จรถไฟฟ้า",
+    "address": "ริเวอร์ไลน์ เจริญนคร, คลองสาน  กรุงเทพฯ",
+    "developerProjects": 12,
+    "buildings": 1,
+    "floors": 47,
+    "landSize": 800,
+    "parkingRatio": 35,
+    "reservationFee": 50000,
+    "promotion": {
+      "title": "พร้อมโอน ฟรีค่าโอน",
+      "detail": "ฟรีค่าธรรมเนียมการโอนและค่าส่วนกลาง 1 ปี"
+    },
+    "unitTypes": [
+      {
+        "id": "np-07-u1",
+        "name": "1 ห้องนอน",
+        "bedrooms": 1,
+        "area": 45,
+        "price": 7900000,
+        "unitsLeft": 11
+      },
+      {
+        "id": "np-07-u2",
+        "name": "1 ห้องนอน Plus",
+        "bedrooms": 1,
+        "area": 59,
+        "price": 10050000,
+        "unitsLeft": 8
+      },
+      {
+        "id": "np-07-u3",
+        "name": "2 ห้องนอน",
+        "bedrooms": 2,
+        "area": 83,
+        "price": 14430000,
+        "unitsLeft": 5
+      },
+      {
+        "id": "np-07-u4",
+        "name": "Duplex 2 ห้องนอน",
+        "bedrooms": 2,
+        "area": 120,
+        "price": 21700000,
+        "unitsLeft": 3
+      }
+    ],
+    "milestones": [
+      {
+        "title": "เปิดจองรอบแรก",
+        "detail": "ขายไปแล้ว 92% ของยูนิตทั้งหมด",
+        "date": "ก.พ. 2566",
+        "state": "done"
+      },
+      {
+        "title": "งานฐานรากและเสาเข็ม",
+        "detail": "เสาเข็ม ฐานราก และที่จอดรถชั้นใต้ดิน",
+        "date": "ไตรมาส 3 2566",
+        "state": "done"
+      },
+      {
+        "title": "งานโครงสร้างอาคาร",
+        "detail": "โครงสร้างหลักและผนัง",
+        "date": "ไตรมาส 4 2567",
+        "state": "done"
+      },
+      {
+        "title": "งานระบบและตกแต่งภายใน",
+        "detail": "ห้องชุด ส่วนกลาง และงานระบบ",
+        "date": "ไตรมาส 2 2568",
+        "state": "done"
+      },
+      {
+        "title": "ตรวจรับห้องและโอนกรรมสิทธิ์",
+        "detail": "นัดตรวจห้องก่อนโอน",
+        "date": "ไตรมาส 4 2568",
+        "state": "done"
+      }
+    ],
+    "progressUpdatedAt": "2026-11-01",
+    "facilities": [
+      "pool",
+      "gym",
+      "sky-garden",
+      "coworking",
+      "sauna",
+      "ev",
+      "keycard",
+      "security",
+      "shuttle"
+    ],
+    "salesPhone": "02-890-2690",
+    "location": {
+      "address": "ริเวอร์ไลน์ เจริญนคร, คลองสาน  กรุงเทพฯ",
+      "point": {
+        "lat": 13.716549,
+        "lng": 100.508118
+      },
+      "stations": [
+        {
+          "station": {
+            "line": "bts-silom",
+            "code": "S6",
+            "name": "สะพานตากสิน"
+          },
+          "distance": 700
+        },
+        {
+          "station": {
+            "line": "bts-silom",
+            "code": "S5",
+            "name": "สุรศักดิ์"
+          },
+          "distance": 1863
+        }
+      ],
+      "places": [
+        {
+          "name": "ท่าเรือสาทร",
+          "category": "shopping",
+          "distance": 150
+        },
+        {
+          "name": "ไอคอนสยาม",
+          "category": "shopping",
+          "distance": 1900
+        },
+        {
+          "name": "โรงพยาบาลเลิดสิน",
+          "category": "hospital",
+          "distance": 1500
+        }
+      ]
+    },
+    "listingCount": 4
+  },
+  {
+    "id": "np-08",
+    "slug": "asoke-central-residence",
+    "name": "อโศก เซ็นทรัล เรสซิเดนซ์",
+    "developer": "เมโทร แลนด์",
+    "type": "condo",
+    "district": "วัฒนา, กรุงเทพฯ",
+    "startingPrice": 7490000,
+    "status": "pre-sale",
+    "completionYear": 2030,
+    "units": 610,
+    "unitsLeft": 540,
+    "station": {
+      "line": "bts-sukhumvit",
+      "code": "E4",
+      "name": "อโศก"
+    },
+    "stationDistance": 180,
+    "sizeRange": {
+      "min": 26,
+      "max": 85,
+      "unit": "sqm"
+    },
+    "launchedAt": "2026-11-01",
+    "image": {
+      "src": "https://images.unsplash.com/photo-1519501025264-65ba15a82390?auto=format&fit=crop&w=1600&q=80",
+      "alt": "ภาพโครงการอโศก เซ็นทรัล เรสซิเดนซ์"
+    },
+    "summary": "ใจกลางอโศก 180 ม. จาก BTS เปิดจองราคาพิเศษ",
+    "gallery": [
+      {
+        "src": "https://images.unsplash.com/photo-1519501025264-65ba15a82390?auto=format&fit=crop&w=1600&q=80",
+        "alt": "ภาพโครงการอโศก เซ็นทรัล เรสซิเดนซ์"
+      },
+      {
+        "src": "https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=1600&q=80",
+        "alt": "ห้องนั่งเล่นคอนโด"
+      },
+      {
+        "src": "https://images.unsplash.com/photo-1600566753190-17f0baa2a6c3?auto=format&fit=crop&w=1600&q=80",
+        "alt": "ห้องนั่งเล่นเชื่อมห้องครัว"
+      },
+      {
+        "src": "https://images.unsplash.com/photo-1502672260266-1c1ef2d93688?auto=format&fit=crop&w=1600&q=80",
+        "alt": "ห้องสตูดิโอ"
+      },
+      {
+        "src": "https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?auto=format&fit=crop&w=1600&q=80",
+        "alt": "ห้องนั่งเล่นโทนสว่าง"
+      },
+      {
+        "src": "https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?auto=format&fit=crop&w=1600&q=80",
+        "alt": "ห้องนั่งเล่นสีขาว"
+      }
+    ],
+    "description": "อโศก เซ็นทรัล เรสซิเดนซ์ คอนโดมิเนียม 48 ชั้น บนที่ดิน 3 ไร่ ย่านวัฒนา เดินถึงสถานีอโศก 180 เมตร\n\nใจกลางอโศก 180 ม. จาก BTS เปิดจองราคาพิเศษ\n\nทุกห้องมีระเบียงและเพดานสูง ส่วนกลางบนชั้นดาดฟ้าและชั้นสโมสร ที่จอดรถพร้อมที่ชาร์จรถไฟฟ้า",
+    "address": "อโศก เซ็นทรัล เรสซิเดนซ์, วัฒนา  กรุงเทพฯ",
+    "developerProjects": 13,
+    "buildings": 2,
+    "floors": 48,
+    "landSize": 1000,
+    "parkingRatio": 45,
+    "reservationFee": 50000,
+    "promotion": {
+      "title": "ส่วนลดเปิดจองรอบแรก",
+      "detail": "ลดสูงสุด ฿340,000 สำหรับผู้ลงทะเบียนก่อน 30 พ.ย. 2569"
+    },
+    "unitTypes": [
+      {
+        "id": "np-08-u1",
+        "name": "1 ห้องนอน",
+        "bedrooms": 1,
+        "area": 26,
+        "price": 7490000,
+        "unitsLeft": 216
+      },
+      {
+        "id": "np-08-u2",
+        "name": "1 ห้องนอน Plus",
+        "bedrooms": 1,
+        "area": 34,
+        "price": 9500000,
+        "unitsLeft": 162
+      },
+      {
+        "id": "np-08-u3",
+        "name": "2 ห้องนอน",
+        "bedrooms": 2,
+        "area": 56,
+        "price": 15970000,
+        "unitsLeft": 108
+      },
+      {
+        "id": "np-08-u4",
+        "name": "2 ห้องนอน Plus",
+        "bedrooms": 2,
+        "area": 85,
+        "price": 25220000,
+        "unitsLeft": 54
+      }
+    ],
+    "milestones": [
+      {
+        "title": "เปิดจองรอบแรก",
+        "detail": "ขายไปแล้ว 11% ของยูนิตทั้งหมด",
+        "date": "พ.ย. 2569",
+        "state": "current"
+      },
+      {
+        "title": "งานฐานรากและเสาเข็ม",
+        "detail": "เสาเข็ม ฐานราก และที่จอดรถชั้นใต้ดิน",
+        "date": "ไตรมาส 3 2571",
+        "state": "upcoming"
+      },
+      {
+        "title": "งานโครงสร้างอาคาร",
+        "detail": "โครงสร้างหลักและผนัง",
+        "date": "ไตรมาส 4 2572",
+        "state": "upcoming"
+      },
+      {
+        "title": "งานระบบและตกแต่งภายใน",
+        "detail": "ห้องชุด ส่วนกลาง และงานระบบ",
+        "date": "ไตรมาส 2 2573",
+        "state": "upcoming"
+      },
+      {
+        "title": "ตรวจรับห้องและโอนกรรมสิทธิ์",
+        "detail": "นัดตรวจห้องก่อนโอน",
+        "date": "ไตรมาส 4 2573",
+        "state": "upcoming"
+      }
+    ],
+    "progressUpdatedAt": "2026-11-01",
+    "facilities": [
+      "pool",
+      "gym",
+      "sky-garden",
+      "coworking",
+      "sauna",
+      "ev",
+      "keycard",
+      "security",
+      "shuttle"
+    ],
+    "salesPhone": "02-891-2691",
+    "location": {
+      "address": "อโศก เซ็นทรัล เรสซิเดนซ์, วัฒนา  กรุงเทพฯ",
+      "point": {
+        "lat": 13.736474,
+        "lng": 100.558726
+      },
+      "stations": [
+        {
+          "station": {
+            "line": "bts-sukhumvit",
+            "code": "E4",
+            "name": "อโศก"
+          },
+          "distance": 180
+        },
+        {
+          "station": {
+            "line": "mrt-blue",
+            "code": "BL22",
+            "name": "สุขุมวิท"
+          },
+          "distance": 389
+        },
+        {
+          "station": {
+            "line": "bts-sukhumvit",
+            "code": "E5",
+            "name": "พร้อมพงษ์"
+          },
+          "distance": 1699
+        }
+      ],
+      "places": [
+        {
+          "name": "เทอร์มินอล 21",
+          "category": "shopping",
+          "distance": 150
+        },
+        {
+          "name": "มหาวิทยาลัยศรีนครินทรวิโรฒ",
+          "category": "education",
+          "distance": 700
+        },
+        {
+          "name": "สวนเบญจกิติ",
+          "category": "park",
+          "distance": 1100
+        },
+        {
+          "name": "โรงพยาบาลบำรุงราษฎร์",
+          "category": "hospital",
+          "distance": 1500
+        }
+      ]
+    },
+    "listingCount": 1
+  },
+  {
+    "id": "np-09",
+    "slug": "thonglor-signature",
+    "name": "ทองหล่อ ซิกเนเจอร์",
+    "developer": "ลอฟท์ไลน์ กรุ๊ป",
+    "type": "condo",
+    "district": "วัฒนา, กรุงเทพฯ",
+    "startingPrice": 12900000,
+    "status": "under-construction",
+    "progress": 24,
+    "completionYear": 2029,
+    "units": 156,
+    "unitsLeft": 110,
+    "station": {
+      "line": "bts-sukhumvit",
+      "code": "E6",
+      "name": "ทองหล่อ"
+    },
+    "stationDistance": 400,
+    "sizeRange": {
+      "min": 48,
+      "max": 160,
+      "unit": "sqm"
+    },
+    "launchedAt": "2026-02-14",
+    "image": {
+      "src": "https://images.unsplash.com/photo-1563492065599-3520f775eeed?auto=format&fit=crop&w=1600&q=80",
+      "alt": "ภาพโครงการทองหล่อ ซิกเนเจอร์"
+    },
+    "summary": "คอนโดหรู 2 ห้องนอนขึ้นไป ใจกลางทองหล่อ",
+    "gallery": [
+      {
+        "src": "https://images.unsplash.com/photo-1563492065599-3520f775eeed?auto=format&fit=crop&w=1600&q=80",
+        "alt": "ภาพโครงการทองหล่อ ซิกเนเจอร์"
+      },
+      {
+        "src": "https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=1600&q=80",
+        "alt": "ห้องนั่งเล่นคอนโด"
+      },
+      {
+        "src": "https://images.unsplash.com/photo-1600566753190-17f0baa2a6c3?auto=format&fit=crop&w=1600&q=80",
+        "alt": "ห้องนั่งเล่นเชื่อมห้องครัว"
+      },
+      {
+        "src": "https://images.unsplash.com/photo-1502672260266-1c1ef2d93688?auto=format&fit=crop&w=1600&q=80",
+        "alt": "ห้องสตูดิโอ"
+      },
+      {
+        "src": "https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?auto=format&fit=crop&w=1600&q=80",
+        "alt": "ห้องนั่งเล่นโทนสว่าง"
+      },
+      {
+        "src": "https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?auto=format&fit=crop&w=1600&q=80",
+        "alt": "ห้องนั่งเล่นสีขาว"
+      }
+    ],
+    "description": "ทองหล่อ ซิกเนเจอร์ คอนโดมิเนียม 8 ชั้น บนที่ดิน 3 ไร่ ย่านวัฒนา เดินถึงสถานีทองหล่อ 400 เมตร\n\nคอนโดหรู 2 ห้องนอนขึ้นไป ใจกลางทองหล่อ\n\nทุกห้องมีระเบียงและเพดานสูง ส่วนกลางบนชั้นดาดฟ้าและชั้นสโมสร ที่จอดรถพร้อมที่ชาร์จรถไฟฟ้า",
+    "address": "ทองหล่อ ซิกเนเจอร์, วัฒนา  กรุงเทพฯ",
+    "developerProjects": 14,
+    "buildings": 1,
+    "floors": 8,
+    "landSize": 1200,
+    "parkingRatio": 55,
+    "reservationFee": 100000,
+    "promotion": {
+      "title": "ส่วนลดพิเศษเดือนนี้",
+      "detail": "ลดสูงสุด ฿580,000 สำหรับผู้ลงทะเบียนก่อน 30 พ.ย. 2569"
+    },
+    "unitTypes": [
+      {
+        "id": "np-09-u1",
+        "name": "1 ห้องนอน",
+        "bedrooms": 1,
+        "area": 48,
+        "price": 12900000,
+        "unitsLeft": 44
+      },
+      {
+        "id": "np-09-u2",
+        "name": "1 ห้องนอน Plus",
+        "bedrooms": 1,
+        "area": 62,
+        "price": 16160000,
+        "unitsLeft": 33
+      },
+      {
+        "id": "np-09-u3",
+        "name": "2 ห้องนอน",
+        "bedrooms": 2,
+        "area": 104,
+        "price": 27670000,
+        "unitsLeft": 22
+      },
+      {
+        "id": "np-09-u4",
+        "name": "Duplex 2 ห้องนอน",
+        "bedrooms": 2,
+        "area": 160,
+        "price": 44290000,
+        "unitsLeft": 11
+      }
+    ],
+    "milestones": [
+      {
+        "title": "เปิดจองรอบแรก",
+        "detail": "ขายไปแล้ว 29% ของยูนิตทั้งหมด",
+        "date": "ก.พ. 2569",
+        "state": "done"
+      },
+      {
+        "title": "งานฐานรากและเสาเข็ม",
+        "detail": "เสาเข็ม ฐานราก และที่จอดรถชั้นใต้ดิน",
+        "date": "กำลังดำเนินการ",
+        "state": "current"
+      },
+      {
+        "title": "งานโครงสร้างอาคาร",
+        "detail": "คืบหน้ารวม 24%",
+        "date": "ไตรมาส 4 2571",
+        "state": "upcoming"
+      },
+      {
+        "title": "งานระบบและตกแต่งภายใน",
+        "detail": "ห้องชุด ส่วนกลาง และงานระบบ",
+        "date": "ไตรมาส 2 2572",
+        "state": "upcoming"
+      },
+      {
+        "title": "ตรวจรับห้องและโอนกรรมสิทธิ์",
+        "detail": "นัดตรวจห้องก่อนโอน",
+        "date": "ไตรมาส 4 2572",
+        "state": "upcoming"
+      }
+    ],
+    "progressUpdatedAt": "2026-11-01",
+    "facilities": [
+      "pool",
+      "gym",
+      "sky-garden",
+      "coworking",
+      "sauna",
+      "ev",
+      "keycard",
+      "security",
+      "shuttle"
+    ],
+    "salesPhone": "02-892-2692",
+    "location": {
+      "address": "ทองหล่อ ซิกเนเจอร์, วัฒนา  กรุงเทพฯ",
+      "point": {
+        "lat": 13.72329,
+        "lng": 100.574782
+      },
+      "stations": [
+        {
+          "station": {
+            "line": "bts-sukhumvit",
+            "code": "E6",
+            "name": "ทองหล่อ"
+          },
+          "distance": 400
+        },
+        {
+          "station": {
+            "line": "bts-sukhumvit",
+            "code": "E5",
+            "name": "พร้อมพงษ์"
+          },
+          "distance": 1215
+        },
+        {
+          "station": {
+            "line": "bts-sukhumvit",
+            "code": "E7",
+            "name": "เอกมัย"
+          },
+          "distance": 1485
+        }
+      ],
+      "places": [
+        {
+          "name": "ทองหล่อ ซอย 10 คอมมูนิตี้มอลล์",
+          "category": "shopping",
+          "distance": 800
+        },
+        {
+          "name": "โรงพยาบาลคามิลเลียน",
+          "category": "hospital",
+          "distance": 1300
+        },
+        {
+          "name": "สวนเบญจสิริ",
+          "category": "park",
+          "distance": 1600
+        }
+      ]
+    },
+    "listingCount": 2
+  },
+  {
+    "id": "np-10",
+    "slug": "phrom-phong-park",
+    "name": "พร้อมพงษ์ พาร์ค",
+    "developer": "เมโทร แลนด์",
+    "type": "condo",
+    "district": "วัฒนา, กรุงเทพฯ",
+    "startingPrice": 10500000,
+    "status": "ready",
+    "completionYear": 2026,
+    "units": 220,
+    "unitsLeft": 19,
+    "station": {
+      "line": "bts-sukhumvit",
+      "code": "E5",
+      "name": "พร้อมพงษ์"
+    },
+    "stationDistance": 350,
+    "sizeRange": {
+      "min": 40,
+      "max": 110,
+      "unit": "sqm"
+    },
+    "launchedAt": "2023-08-01",
+    "image": {
+      "src": "https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?auto=format&fit=crop&w=1600&q=80",
+      "alt": "ภาพโครงการพร้อมพงษ์ พาร์ค"
+    },
+    "summary": "ตรงข้ามสวนเบญจสิริ ห้องพร้อมโอน",
+    "gallery": [
+      {
+        "src": "https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?auto=format&fit=crop&w=1600&q=80",
+        "alt": "ภาพโครงการพร้อมพงษ์ พาร์ค"
+      },
+      {
+        "src": "https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=1600&q=80",
+        "alt": "ห้องนั่งเล่นคอนโด"
+      },
+      {
+        "src": "https://images.unsplash.com/photo-1600566753190-17f0baa2a6c3?auto=format&fit=crop&w=1600&q=80",
+        "alt": "ห้องนั่งเล่นเชื่อมห้องครัว"
+      },
+      {
+        "src": "https://images.unsplash.com/photo-1502672260266-1c1ef2d93688?auto=format&fit=crop&w=1600&q=80",
+        "alt": "ห้องสตูดิโอ"
+      },
+      {
+        "src": "https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?auto=format&fit=crop&w=1600&q=80",
+        "alt": "ห้องนั่งเล่นโทนสว่าง"
+      },
+      {
+        "src": "https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?auto=format&fit=crop&w=1600&q=80",
+        "alt": "ห้องนั่งเล่นสีขาว"
+      }
+    ],
+    "description": "พร้อมพงษ์ พาร์ค คอนโดมิเนียม 30 ชั้น บนที่ดิน 4 ไร่ ย่านวัฒนา เดินถึงสถานีพร้อมพงษ์ 350 เมตร\n\nตรงข้ามสวนเบญจสิริ ห้องพร้อมโอน\n\nทุกห้องมีระเบียงและเพดานสูง ส่วนกลางบนชั้นดาดฟ้าและชั้นสโมสร ที่จอดรถพร้อมที่ชาร์จรถไฟฟ้า",
+    "address": "พร้อมพงษ์ พาร์ค, วัฒนา  กรุงเทพฯ",
+    "developerProjects": 8,
+    "buildings": 1,
+    "floors": 30,
+    "landSize": 1600,
+    "parkingRatio": 75,
+    "reservationFee": 100000,
+    "promotion": {
+      "title": "พร้อมโอน ฟรีค่าโอน",
+      "detail": "ฟรีค่าธรรมเนียมการโอนและค่าส่วนกลาง 1 ปี"
+    },
+    "unitTypes": [
+      {
+        "id": "np-10-u1",
+        "name": "1 ห้องนอน",
+        "bedrooms": 1,
+        "area": 40,
+        "price": 10500000,
+        "unitsLeft": 8
+      },
+      {
+        "id": "np-10-u2",
+        "name": "1 ห้องนอน Plus",
+        "bedrooms": 1,
+        "area": 52,
+        "price": 13240000,
+        "unitsLeft": 6
+      },
+      {
+        "id": "np-10-u3",
+        "name": "2 ห้องนอน",
+        "bedrooms": 2,
+        "area": 75,
+        "price": 19490000,
+        "unitsLeft": 4
+      },
+      {
+        "id": "np-10-u4",
+        "name": "Duplex 2 ห้องนอน",
+        "bedrooms": 2,
+        "area": 110,
+        "price": 29740000,
+        "unitsLeft": 2
+      }
+    ],
+    "milestones": [
+      {
+        "title": "เปิดจองรอบแรก",
+        "detail": "ขายไปแล้ว 91% ของยูนิตทั้งหมด",
+        "date": "ส.ค. 2566",
+        "state": "done"
+      },
+      {
+        "title": "งานฐานรากและเสาเข็ม",
+        "detail": "เสาเข็ม ฐานราก และที่จอดรถชั้นใต้ดิน",
+        "date": "ไตรมาส 3 2567",
+        "state": "done"
+      },
+      {
+        "title": "งานโครงสร้างอาคาร",
+        "detail": "โครงสร้างหลักและผนัง",
+        "date": "ไตรมาส 4 2568",
+        "state": "done"
+      },
+      {
+        "title": "งานระบบและตกแต่งภายใน",
+        "detail": "ห้องชุด ส่วนกลาง และงานระบบ",
+        "date": "ไตรมาส 2 2569",
+        "state": "done"
+      },
+      {
+        "title": "ตรวจรับห้องและโอนกรรมสิทธิ์",
+        "detail": "นัดตรวจห้องก่อนโอน",
+        "date": "ไตรมาส 4 2569",
+        "state": "done"
+      }
+    ],
+    "progressUpdatedAt": "2026-11-01",
+    "facilities": [
+      "pool",
+      "gym",
+      "sky-garden",
+      "coworking",
+      "shuttle",
+      "pet"
+    ],
+    "salesPhone": "02-914-2714",
+    "location": {
+      "address": "พร้อมพงษ์ พาร์ค, วัฒนา  กรุงเทพฯ",
+      "point": {
+        "lat": 13.730719,
+        "lng": 100.566471
+      },
+      "stations": [
+        {
+          "station": {
+            "line": "bts-sukhumvit",
+            "code": "E5",
+            "name": "พร้อมพงษ์"
+          },
+          "distance": 350
+        },
+        {
+          "station": {
+            "line": "bts-sukhumvit",
+            "code": "E4",
+            "name": "อโศก"
+          },
+          "distance": 1206
+        },
+        {
+          "station": {
+            "line": "mrt-blue",
+            "code": "BL22",
+            "name": "สุขุมวิท"
+          },
+          "distance": 1226
+        }
+      ],
+      "places": [
+        {
+          "name": "เอ็มโพเรียม และ เอ็มควอเทียร์",
+          "category": "shopping",
+          "distance": 100
+        },
+        {
+          "name": "สวนเบญจสิริ",
+          "category": "park",
+          "distance": 150
+        },
+        {
+          "name": "โรงพยาบาลสมิติเวช สุขุมวิท",
+          "category": "hospital",
+          "distance": 1400
+        },
+        {
+          "name": "โรงเรียนนานาชาติในย่านสุขุมวิท 39",
+          "category": "education",
+          "distance": 900
+        }
+      ]
+    },
+    "listingCount": 2
+  },
+  {
+    "id": "np-11",
+    "slug": "on-nut-urban",
+    "name": "อ่อนนุช เออร์เบิน",
+    "developer": "ซิตี้ลิงก์ พร็อพเพอร์ตี้",
+    "type": "condo",
+    "district": "พระโขนง, กรุงเทพฯ",
+    "startingPrice": 2590000,
+    "status": "under-construction",
+    "progress": 68,
+    "completionYear": 2027,
+    "units": 720,
+    "unitsLeft": 150,
+    "station": {
+      "line": "bts-sukhumvit",
+      "code": "E9",
+      "name": "อ่อนนุช"
+    },
+    "stationDistance": 220,
+    "sizeRange": {
+      "min": 24,
+      "max": 45,
+      "unit": "sqm"
+    },
+    "launchedAt": "2025-01-15",
+    "image": {
+      "src": "https://images.unsplash.com/photo-1574362848149-11496d93a7c7?auto=format&fit=crop&w=1600&q=80",
+      "alt": "ภาพโครงการอ่อนนุช เออร์เบิน"
+    },
+    "summary": "ราคาเริ่ม 2.59 ล้าน ใกล้ BTS อ่อนนุช",
+    "gallery": [
+      {
+        "src": "https://images.unsplash.com/photo-1574362848149-11496d93a7c7?auto=format&fit=crop&w=1600&q=80",
+        "alt": "ภาพโครงการอ่อนนุช เออร์เบิน"
+      },
+      {
+        "src": "https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=1600&q=80",
+        "alt": "ห้องนั่งเล่นคอนโด"
+      },
+      {
+        "src": "https://images.unsplash.com/photo-1600566753190-17f0baa2a6c3?auto=format&fit=crop&w=1600&q=80",
+        "alt": "ห้องนั่งเล่นเชื่อมห้องครัว"
+      },
+      {
+        "src": "https://images.unsplash.com/photo-1502672260266-1c1ef2d93688?auto=format&fit=crop&w=1600&q=80",
+        "alt": "ห้องสตูดิโอ"
+      },
+      {
+        "src": "https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?auto=format&fit=crop&w=1600&q=80",
+        "alt": "ห้องนั่งเล่นโทนสว่าง"
+      },
+      {
+        "src": "https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?auto=format&fit=crop&w=1600&q=80",
+        "alt": "ห้องนั่งเล่นสีขาว"
+      }
+    ],
+    "description": "อ่อนนุช เออร์เบิน คอนโดมิเนียม 31 ชั้น บนที่ดิน 2 ไร่ ย่านพระโขนง เดินถึงสถานีอ่อนนุช 220 เมตร\n\nราคาเริ่ม 2.59 ล้าน ใกล้ BTS อ่อนนุช\n\nทุกห้องมีระเบียงและเพดานสูง ส่วนกลางบนชั้นดาดฟ้าและชั้นสโมสร ที่จอดรถพร้อมที่ชาร์จรถไฟฟ้า",
+    "address": "อ่อนนุช เออร์เบิน, พระโขนง  กรุงเทพฯ",
+    "developerProjects": 9,
+    "buildings": 2,
+    "floors": 31,
+    "landSize": 800,
+    "parkingRatio": 35,
+    "reservationFee": 25000,
+    "promotion": {
+      "title": "ส่วนลดพิเศษเดือนนี้",
+      "detail": "ลดสูงสุด ฿120,000 สำหรับผู้ลงทะเบียนก่อน 30 พ.ย. 2569"
+    },
+    "unitTypes": [
+      {
+        "id": "np-11-u1",
+        "name": "1 ห้องนอน",
+        "bedrooms": 1,
+        "area": 24,
+        "price": 2590000,
+        "unitsLeft": 60
+      },
+      {
+        "id": "np-11-u2",
+        "name": "1 ห้องนอน Plus",
+        "bedrooms": 1,
+        "area": 31,
+        "price": 3250000,
+        "unitsLeft": 45
+      },
+      {
+        "id": "np-11-u3",
+        "name": "2 ห้องนอน",
+        "bedrooms": 2,
+        "area": 35,
+        "price": 3740000,
+        "unitsLeft": 30
+      },
+      {
+        "id": "np-11-u4",
+        "name": "2 ห้องนอน Plus",
+        "bedrooms": 2,
+        "area": 45,
+        "price": 5000000,
+        "unitsLeft": 15
+      }
+    ],
+    "milestones": [
+      {
+        "title": "เปิดจองรอบแรก",
+        "detail": "ขายไปแล้ว 79% ของยูนิตทั้งหมด",
+        "date": "ม.ค. 2568",
+        "state": "done"
+      },
+      {
+        "title": "งานฐานรากและเสาเข็ม",
+        "detail": "เสาเข็ม ฐานราก และที่จอดรถชั้นใต้ดิน",
+        "date": "ไตรมาส 3 2568",
+        "state": "done"
+      },
+      {
+        "title": "งานโครงสร้างอาคาร",
+        "detail": "คืบหน้ารวม 68%",
+        "date": "กำลังดำเนินการ",
+        "state": "current"
+      },
+      {
+        "title": "งานระบบและตกแต่งภายใน",
+        "detail": "ห้องชุด ส่วนกลาง และงานระบบ",
+        "date": "ไตรมาส 2 2570",
+        "state": "upcoming"
+      },
+      {
+        "title": "ตรวจรับห้องและโอนกรรมสิทธิ์",
+        "detail": "นัดตรวจห้องก่อนโอน",
+        "date": "ไตรมาส 4 2570",
+        "state": "upcoming"
+      }
+    ],
+    "progressUpdatedAt": "2026-11-01",
+    "facilities": [
+      "pool",
+      "gym",
+      "sky-garden",
+      "coworking",
+      "shuttle",
+      "pet"
+    ],
+    "salesPhone": "02-915-2715",
+    "location": {
+      "address": "อ่อนนุช เออร์เบิน, พระโขนง  กรุงเทพฯ",
+      "point": {
+        "lat": 13.705772,
+        "lng": 100.599074
+      },
+      "stations": [
+        {
+          "station": {
+            "line": "bts-sukhumvit",
+            "code": "E9",
+            "name": "อ่อนนุช"
+          },
+          "distance": 220
+        }
+      ],
+      "places": [
+        {
+          "name": "ตลาดอ่อนนุช",
+          "category": "shopping",
+          "distance": 300
+        },
+        {
+          "name": "โรงพยาบาลสุขุมวิท",
+          "category": "hospital",
+          "distance": 1200
+        },
+        {
+          "name": "สวนหลวง ร.9",
+          "category": "park",
+          "distance": 6000
+        }
+      ]
+    },
+    "listingCount": 2
+  },
+  {
+    "id": "np-12",
+    "slug": "lumphini-park-view",
+    "name": "ลุมพินี พาร์ค วิว",
+    "developer": "ศิริวัฒน์ ดีเวลลอปเมนต์",
+    "type": "condo",
+    "district": "ปทุมวัน, กรุงเทพฯ",
+    "startingPrice": 11500000,
+    "status": "under-construction",
+    "progress": 40,
+    "completionYear": 2028,
+    "units": 288,
+    "unitsLeft": 140,
+    "station": {
+      "line": "mrt-blue",
+      "code": "BL25",
+      "name": "ลุมพินี"
+    },
+    "stationDistance": 500,
+    "sizeRange": {
+      "min": 42,
+      "max": 140,
+      "unit": "sqm"
+    },
+    "launchedAt": "2025-07-01",
+    "image": {
+      "src": "https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=1600&q=80",
+      "alt": "ภาพโครงการลุมพินี พาร์ค วิว"
+    },
+    "summary": "วิวสวนลุมพินี ห้องเพดานสูง 3 เมตร",
+    "gallery": [
+      {
+        "src": "https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=1600&q=80",
+        "alt": "ภาพโครงการลุมพินี พาร์ค วิว"
+      },
+      {
+        "src": "https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=1600&q=80",
+        "alt": "ห้องนั่งเล่นคอนโด"
+      },
+      {
+        "src": "https://images.unsplash.com/photo-1600566753190-17f0baa2a6c3?auto=format&fit=crop&w=1600&q=80",
+        "alt": "ห้องนั่งเล่นเชื่อมห้องครัว"
+      },
+      {
+        "src": "https://images.unsplash.com/photo-1502672260266-1c1ef2d93688?auto=format&fit=crop&w=1600&q=80",
+        "alt": "ห้องสตูดิโอ"
+      },
+      {
+        "src": "https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?auto=format&fit=crop&w=1600&q=80",
+        "alt": "ห้องนั่งเล่นโทนสว่าง"
+      },
+      {
+        "src": "https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?auto=format&fit=crop&w=1600&q=80",
+        "alt": "ห้องนั่งเล่นสีขาว"
+      }
+    ],
+    "description": "ลุมพินี พาร์ค วิว คอนโดมิเนียม 32 ชั้น บนที่ดิน 3 ไร่ ย่านปทุมวัน เดินถึงสถานีลุมพินี 500 เมตร\n\nวิวสวนลุมพินี ห้องเพดานสูง 3 เมตร\n\nทุกห้องมีระเบียงและเพดานสูง ส่วนกลางบนชั้นดาดฟ้าและชั้นสโมสร ที่จอดรถพร้อมที่ชาร์จรถไฟฟ้า",
+    "address": "ลุมพินี พาร์ค วิว, ปทุมวัน  กรุงเทพฯ",
+    "developerProjects": 10,
+    "buildings": 1,
+    "floors": 32,
+    "landSize": 1000,
+    "parkingRatio": 45,
+    "reservationFee": 100000,
+    "promotion": {
+      "title": "ส่วนลดพิเศษเดือนนี้",
+      "detail": "ลดสูงสุด ฿520,000 สำหรับผู้ลงทะเบียนก่อน 30 พ.ย. 2569"
+    },
+    "unitTypes": [
+      {
+        "id": "np-12-u1",
+        "name": "1 ห้องนอน",
+        "bedrooms": 1,
+        "area": 42,
+        "price": 11500000,
+        "unitsLeft": 56
+      },
+      {
+        "id": "np-12-u2",
+        "name": "1 ห้องนอน Plus",
+        "bedrooms": 1,
+        "area": 55,
+        "price": 14610000,
+        "unitsLeft": 42
+      },
+      {
+        "id": "np-12-u3",
+        "name": "2 ห้องนอน",
+        "bedrooms": 2,
+        "area": 91,
+        "price": 24670000,
+        "unitsLeft": 28
+      },
+      {
+        "id": "np-12-u4",
+        "name": "Duplex 2 ห้องนอน",
+        "bedrooms": 2,
+        "area": 140,
+        "price": 39480000,
+        "unitsLeft": 14
+      }
+    ],
+    "milestones": [
+      {
+        "title": "เปิดจองรอบแรก",
+        "detail": "ขายไปแล้ว 51% ของยูนิตทั้งหมด",
+        "date": "ก.ค. 2568",
+        "state": "done"
+      },
+      {
+        "title": "งานฐานรากและเสาเข็ม",
+        "detail": "เสาเข็ม ฐานราก และที่จอดรถชั้นใต้ดิน",
+        "date": "ไตรมาส 3 2569",
+        "state": "done"
+      },
+      {
+        "title": "งานโครงสร้างอาคาร",
+        "detail": "คืบหน้ารวม 40%",
+        "date": "กำลังดำเนินการ",
+        "state": "current"
+      },
+      {
+        "title": "งานระบบและตกแต่งภายใน",
+        "detail": "ห้องชุด ส่วนกลาง และงานระบบ",
+        "date": "ไตรมาส 2 2571",
+        "state": "upcoming"
+      },
+      {
+        "title": "ตรวจรับห้องและโอนกรรมสิทธิ์",
+        "detail": "นัดตรวจห้องก่อนโอน",
+        "date": "ไตรมาส 4 2571",
+        "state": "upcoming"
+      }
+    ],
+    "progressUpdatedAt": "2026-11-01",
+    "facilities": [
+      "pool",
+      "gym",
+      "sky-garden",
+      "coworking",
+      "shuttle",
+      "pet"
+    ],
+    "salesPhone": "02-916-2716",
+    "location": {
+      "address": "ลุมพินี พาร์ค วิว, ปทุมวัน  กรุงเทพฯ",
+      "point": {
+        "lat": 13.725969,
+        "lng": 100.540902
+      },
+      "stations": [
+        {
+          "station": {
+            "line": "mrt-blue",
+            "code": "BL25",
+            "name": "ลุมพินี"
+          },
+          "distance": 500
+        },
+        {
+          "station": {
+            "line": "bts-silom",
+            "code": "S2",
+            "name": "ศาลาแดง"
+          },
+          "distance": 964
+        },
+        {
+          "station": {
+            "line": "bts-silom",
+            "code": "S3",
+            "name": "ช่องนนทรี"
+          },
+          "distance": 1595
+        }
+      ],
+      "places": [
+        {
+          "name": "สวนลุมพินี",
+          "category": "park",
+          "distance": 100
+        },
+        {
+          "name": "วัน แบงค็อก",
+          "category": "shopping",
+          "distance": 600
+        },
+        {
+          "name": "โรงพยาบาลจุฬาลงกรณ์",
+          "category": "hospital",
+          "distance": 1000
+        }
+      ]
+    },
+    "listingCount": 5
+  },
+  {
+    "id": "np-13",
+    "slug": "sathorn-garden-heights",
+    "name": "สาทร การ์เด้น ไฮทส์",
+    "developer": "อุดมสุข แอสเซท",
+    "type": "condo",
+    "district": "สาทร, กรุงเทพฯ",
+    "startingPrice": 7400000,
+    "status": "ready",
+    "completionYear": 2025,
+    "units": 260,
+    "unitsLeft": 22,
+    "station": {
+      "line": "bts-silom",
+      "code": "S5",
+      "name": "สุรศักดิ์"
+    },
+    "stationDistance": 280,
+    "sizeRange": {
+      "min": 38,
+      "max": 96,
+      "unit": "sqm"
+    },
+    "launchedAt": "2022-10-01",
+    "image": {
+      "src": "https://images.unsplash.com/photo-1519501025264-65ba15a82390?auto=format&fit=crop&w=1600&q=80",
+      "alt": "ภาพโครงการสาทร การ์เด้น ไฮทส์"
+    },
+    "summary": "สวนลอยฟ้าชั้น 30 พร้อมเข้าอยู่",
+    "gallery": [
+      {
+        "src": "https://images.unsplash.com/photo-1519501025264-65ba15a82390?auto=format&fit=crop&w=1600&q=80",
+        "alt": "ภาพโครงการสาทร การ์เด้น ไฮทส์"
+      },
+      {
+        "src": "https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=1600&q=80",
+        "alt": "ห้องนั่งเล่นคอนโด"
+      },
+      {
+        "src": "https://images.unsplash.com/photo-1600566753190-17f0baa2a6c3?auto=format&fit=crop&w=1600&q=80",
+        "alt": "ห้องนั่งเล่นเชื่อมห้องครัว"
+      },
+      {
+        "src": "https://images.unsplash.com/photo-1502672260266-1c1ef2d93688?auto=format&fit=crop&w=1600&q=80",
+        "alt": "ห้องสตูดิโอ"
+      },
+      {
+        "src": "https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?auto=format&fit=crop&w=1600&q=80",
+        "alt": "ห้องนั่งเล่นโทนสว่าง"
+      },
+      {
+        "src": "https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?auto=format&fit=crop&w=1600&q=80",
+        "alt": "ห้องนั่งเล่นสีขาว"
+      }
+    ],
+    "description": "สาทร การ์เด้น ไฮทส์ คอนโดมิเนียม 33 ชั้น บนที่ดิน 3 ไร่ ย่านสาทร เดินถึงสถานีสุรศักดิ์ 280 เมตร\n\nสวนลอยฟ้าชั้น 30 พร้อมเข้าอยู่\n\nทุกห้องมีระเบียงและเพดานสูง ส่วนกลางบนชั้นดาดฟ้าและชั้นสโมสร ที่จอดรถพร้อมที่ชาร์จรถไฟฟ้า",
+    "address": "สาทร การ์เด้น ไฮทส์, สาทร  กรุงเทพฯ",
+    "developerProjects": 11,
+    "buildings": 2,
+    "floors": 33,
+    "landSize": 1200,
+    "parkingRatio": 55,
+    "reservationFee": 50000,
+    "promotion": {
+      "title": "พร้อมโอน ฟรีค่าโอน",
+      "detail": "ฟรีค่าธรรมเนียมการโอนและค่าส่วนกลาง 1 ปี"
+    },
+    "unitTypes": [
+      {
+        "id": "np-13-u1",
+        "name": "1 ห้องนอน",
+        "bedrooms": 1,
+        "area": 38,
+        "price": 7400000,
+        "unitsLeft": 9
+      },
+      {
+        "id": "np-13-u2",
+        "name": "1 ห้องนอน Plus",
+        "bedrooms": 1,
+        "area": 49,
+        "price": 9260000,
+        "unitsLeft": 7
+      },
+      {
+        "id": "np-13-u3",
+        "name": "2 ห้องนอน",
+        "bedrooms": 2,
+        "area": 67,
+        "price": 12920000,
+        "unitsLeft": 4
+      },
+      {
+        "id": "np-13-u4",
+        "name": "Duplex 2 ห้องนอน",
+        "bedrooms": 2,
+        "area": 96,
+        "price": 19260000,
+        "unitsLeft": 2
+      }
+    ],
+    "milestones": [
+      {
+        "title": "เปิดจองรอบแรก",
+        "detail": "ขายไปแล้ว 92% ของยูนิตทั้งหมด",
+        "date": "ต.ค. 2565",
+        "state": "done"
+      },
+      {
+        "title": "งานฐานรากและเสาเข็ม",
+        "detail": "เสาเข็ม ฐานราก และที่จอดรถชั้นใต้ดิน",
+        "date": "ไตรมาส 3 2566",
+        "state": "done"
+      },
+      {
+        "title": "งานโครงสร้างอาคาร",
+        "detail": "โครงสร้างหลักและผนัง",
+        "date": "ไตรมาส 4 2567",
+        "state": "done"
+      },
+      {
+        "title": "งานระบบและตกแต่งภายใน",
+        "detail": "ห้องชุด ส่วนกลาง และงานระบบ",
+        "date": "ไตรมาส 2 2568",
+        "state": "done"
+      },
+      {
+        "title": "ตรวจรับห้องและโอนกรรมสิทธิ์",
+        "detail": "นัดตรวจห้องก่อนโอน",
+        "date": "ไตรมาส 4 2568",
+        "state": "done"
+      }
+    ],
+    "progressUpdatedAt": "2026-11-01",
+    "facilities": [
+      "pool",
+      "gym",
+      "sky-garden",
+      "coworking",
+      "shuttle",
+      "pet"
+    ],
+    "salesPhone": "02-917-2717",
+    "location": {
+      "address": "สาทร การ์เด้น ไฮทส์, สาทร  กรุงเทพฯ",
+      "point": {
+        "lat": 13.719707,
+        "lng": 100.51903
+      },
+      "stations": [
+        {
+          "station": {
+            "line": "bts-silom",
+            "code": "S5",
+            "name": "สุรศักดิ์"
+          },
+          "distance": 280
+        },
+        {
+          "station": {
+            "line": "bts-silom",
+            "code": "S6",
+            "name": "สะพานตากสิน"
+          },
+          "distance": 668
+        },
+        {
+          "station": {
+            "line": "bts-silom",
+            "code": "S3",
+            "name": "ช่องนนทรี"
+          },
+          "distance": 1499
+        }
+      ],
+      "places": [
+        {
+          "name": "โรงเรียนอัสสัมชัญ",
+          "category": "education",
+          "distance": 900
+        },
+        {
+          "name": "โรงพยาบาลเซนต์หลุยส์",
+          "category": "hospital",
+          "distance": 700
+        },
+        {
+          "name": "ถนนเจริญกรุง",
+          "category": "shopping",
+          "distance": 600
+        }
+      ]
+    },
+    "listingCount": 5
+  },
+  {
+    "id": "np-14",
+    "slug": "huai-khwang-loft",
+    "name": "ห้วยขวาง ลอฟท์",
+    "developer": "ซิตี้ลิงก์ พร็อพเพอร์ตี้",
+    "type": "condo",
+    "district": "ห้วยขวาง, กรุงเทพฯ",
+    "startingPrice": 2890000,
+    "status": "pre-sale",
+    "completionYear": 2029,
+    "units": 480,
+    "unitsLeft": 460,
+    "station": {
+      "line": "mrt-blue",
+      "code": "BL18",
+      "name": "ห้วยขวาง"
+    },
+    "stationDistance": 150,
+    "sizeRange": {
+      "min": 25,
+      "max": 50,
+      "unit": "sqm"
+    },
+    "launchedAt": "2026-09-15",
+    "image": {
+      "src": "https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?auto=format&fit=crop&w=1600&q=80",
+      "alt": "ภาพโครงการห้วยขวาง ลอฟท์"
+    },
+    "summary": "ห้องลอฟท์เพดานสูงติด MRT ห้วยขวาง",
+    "gallery": [
+      {
+        "src": "https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?auto=format&fit=crop&w=1600&q=80",
+        "alt": "ภาพโครงการห้วยขวาง ลอฟท์"
+      },
+      {
+        "src": "https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=1600&q=80",
+        "alt": "ห้องนั่งเล่นคอนโด"
+      },
+      {
+        "src": "https://images.unsplash.com/photo-1600566753190-17f0baa2a6c3?auto=format&fit=crop&w=1600&q=80",
+        "alt": "ห้องนั่งเล่นเชื่อมห้องครัว"
+      },
+      {
+        "src": "https://images.unsplash.com/photo-1502672260266-1c1ef2d93688?auto=format&fit=crop&w=1600&q=80",
+        "alt": "ห้องสตูดิโอ"
+      },
+      {
+        "src": "https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?auto=format&fit=crop&w=1600&q=80",
+        "alt": "ห้องนั่งเล่นสีขาว"
+      },
+      {
+        "src": "https://images.unsplash.com/photo-1493809842364-78817add7ffb?auto=format&fit=crop&w=1600&q=80",
+        "alt": "มุมนั่งเล่นพร้อมโซฟา"
+      }
+    ],
+    "description": "ห้วยขวาง ลอฟท์ คอนโดมิเนียม 34 ชั้น บนที่ดิน 4 ไร่ ย่านห้วยขวาง เดินถึงสถานีห้วยขวาง 150 เมตร\n\nห้องลอฟท์เพดานสูงติด MRT ห้วยขวาง\n\nทุกห้องมีระเบียงและเพดานสูง ส่วนกลางบนชั้นดาดฟ้าและชั้นสโมสร ที่จอดรถพร้อมที่ชาร์จรถไฟฟ้า",
+    "address": "ห้วยขวาง ลอฟท์, ห้วยขวาง  กรุงเทพฯ",
+    "developerProjects": 12,
+    "buildings": 1,
+    "floors": 34,
+    "landSize": 1400,
+    "parkingRatio": 65,
+    "reservationFee": 25000,
+    "promotion": {
+      "title": "ส่วนลดเปิดจองรอบแรก",
+      "detail": "ลดสูงสุด ฿130,000 สำหรับผู้ลงทะเบียนก่อน 30 พ.ย. 2569"
+    },
+    "unitTypes": [
+      {
+        "id": "np-14-u1",
+        "name": "1 ห้องนอน",
+        "bedrooms": 1,
+        "area": 25,
+        "price": 2890000,
+        "unitsLeft": 184
+      },
+      {
+        "id": "np-14-u2",
+        "name": "1 ห้องนอน Plus",
+        "bedrooms": 1,
+        "area": 33,
+        "price": 3700000,
+        "unitsLeft": 138
+      },
+      {
+        "id": "np-14-u3",
+        "name": "2 ห้องนอน",
+        "bedrooms": 2,
+        "area": 38,
+        "price": 4350000,
+        "unitsLeft": 92
+      },
+      {
+        "id": "np-14-u4",
+        "name": "2 ห้องนอน Plus",
+        "bedrooms": 2,
+        "area": 50,
+        "price": 5950000,
+        "unitsLeft": 46
+      }
+    ],
+    "milestones": [
+      {
+        "title": "เปิดจองรอบแรก",
+        "detail": "ขายไปแล้ว 4% ของยูนิตทั้งหมด",
+        "date": "ก.ย. 2569",
+        "state": "current"
+      },
+      {
+        "title": "งานฐานรากและเสาเข็ม",
+        "detail": "เสาเข็ม ฐานราก และที่จอดรถชั้นใต้ดิน",
+        "date": "ไตรมาส 3 2570",
+        "state": "upcoming"
+      },
+      {
+        "title": "งานโครงสร้างอาคาร",
+        "detail": "โครงสร้างหลักและผนัง",
+        "date": "ไตรมาส 4 2571",
+        "state": "upcoming"
+      },
+      {
+        "title": "งานระบบและตกแต่งภายใน",
+        "detail": "ห้องชุด ส่วนกลาง และงานระบบ",
+        "date": "ไตรมาส 2 2572",
+        "state": "upcoming"
+      },
+      {
+        "title": "ตรวจรับห้องและโอนกรรมสิทธิ์",
+        "detail": "นัดตรวจห้องก่อนโอน",
+        "date": "ไตรมาส 4 2572",
+        "state": "upcoming"
+      }
+    ],
+    "progressUpdatedAt": "2026-11-01",
+    "facilities": [
+      "pool",
+      "gym",
+      "sky-garden",
+      "coworking",
+      "shuttle",
+      "pet"
+    ],
+    "salesPhone": "02-918-2718",
+    "location": {
+      "address": "ห้วยขวาง ลอฟท์, ห้วยขวาง  กรุงเทพฯ",
+      "point": {
+        "lat": 13.778688,
+        "lng": 100.572226
+      },
+      "stations": [
+        {
+          "station": {
+            "line": "mrt-blue",
+            "code": "BL18",
+            "name": "ห้วยขวาง"
+          },
+          "distance": 150
+        }
+      ],
+      "places": [
+        {
+          "name": "ตลาดห้วยขวาง",
+          "category": "shopping",
+          "distance": 200
+        },
+        {
+          "name": "โรงพยาบาลพระราม 9",
+          "category": "hospital",
+          "distance": 1700
+        },
+        {
+          "name": "อาคารสำนักงานย่านรัชดาภิเษก",
+          "category": "office",
+          "distance": 600
+        }
+      ]
+    },
+    "listingCount": 1
+  },
+  {
+    "id": "np-15",
+    "slug": "sala-daeng-one",
+    "name": "ศาลาแดง วัน",
+    "developer": "เมโทร แลนด์",
+    "type": "condo",
+    "district": "บางรัก, กรุงเทพฯ",
+    "startingPrice": 14900000,
+    "status": "pre-sale",
+    "completionYear": 2030,
+    "units": 120,
+    "unitsLeft": 104,
+    "station": {
+      "line": "bts-silom",
+      "code": "S2",
+      "name": "ศาลาแดง"
+    },
+    "stationDistance": 200,
+    "sizeRange": {
+      "min": 55,
+      "max": 180,
+      "unit": "sqm"
+    },
+    "launchedAt": "2026-08-01",
+    "image": {
+      "src": "https://images.unsplash.com/photo-1508009603885-50cf7c579365?auto=format&fit=crop&w=1600&q=80",
+      "alt": "ภาพโครงการศาลาแดง วัน"
+    },
+    "summary": "คอนโดหรู 120 ยูนิต ติดสีลม",
+    "gallery": [
+      {
+        "src": "https://images.unsplash.com/photo-1508009603885-50cf7c579365?auto=format&fit=crop&w=1600&q=80",
+        "alt": "ภาพโครงการศาลาแดง วัน"
+      },
+      {
+        "src": "https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=1600&q=80",
+        "alt": "ห้องนั่งเล่นคอนโด"
+      },
+      {
+        "src": "https://images.unsplash.com/photo-1600566753190-17f0baa2a6c3?auto=format&fit=crop&w=1600&q=80",
+        "alt": "ห้องนั่งเล่นเชื่อมห้องครัว"
+      },
+      {
+        "src": "https://images.unsplash.com/photo-1502672260266-1c1ef2d93688?auto=format&fit=crop&w=1600&q=80",
+        "alt": "ห้องสตูดิโอ"
+      },
+      {
+        "src": "https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?auto=format&fit=crop&w=1600&q=80",
+        "alt": "ห้องนั่งเล่นโทนสว่าง"
+      },
+      {
+        "src": "https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?auto=format&fit=crop&w=1600&q=80",
+        "alt": "ห้องนั่งเล่นสีขาว"
+      }
+    ],
+    "description": "ศาลาแดง วัน คอนโดมิเนียม 35 ชั้น บนที่ดิน 4 ไร่ ย่านบางรัก เดินถึงสถานีศาลาแดง 200 เมตร\n\nคอนโดหรู 120 ยูนิต ติดสีลม\n\nทุกห้องมีระเบียงและเพดานสูง ส่วนกลางบนชั้นดาดฟ้าและชั้นสโมสร ที่จอดรถพร้อมที่ชาร์จรถไฟฟ้า",
+    "address": "ศาลาแดง วัน, บางรัก  กรุงเทพฯ",
+    "developerProjects": 13,
+    "buildings": 2,
+    "floors": 35,
+    "landSize": 1600,
+    "parkingRatio": 75,
+    "reservationFee": 100000,
+    "promotion": {
+      "title": "ส่วนลดเปิดจองรอบแรก",
+      "detail": "ลดสูงสุด ฿670,000 สำหรับผู้ลงทะเบียนก่อน 30 พ.ย. 2569"
+    },
+    "unitTypes": [
+      {
+        "id": "np-15-u1",
+        "name": "1 ห้องนอน",
+        "bedrooms": 1,
+        "area": 55,
+        "price": 14900000,
+        "unitsLeft": 42
+      },
+      {
+        "id": "np-15-u2",
+        "name": "1 ห้องนอน Plus",
+        "bedrooms": 1,
+        "area": 72,
+        "price": 18920000,
+        "unitsLeft": 31
+      },
+      {
+        "id": "np-15-u3",
+        "name": "2 ห้องนอน",
+        "bedrooms": 2,
+        "area": 118,
+        "price": 31650000,
+        "unitsLeft": 21
+      },
+      {
+        "id": "np-15-u4",
+        "name": "Duplex 2 ห้องนอน",
+        "bedrooms": 2,
+        "area": 180,
+        "price": 50230000,
+        "unitsLeft": 10
+      }
+    ],
+    "milestones": [
+      {
+        "title": "เปิดจองรอบแรก",
+        "detail": "ขายไปแล้ว 13% ของยูนิตทั้งหมด",
+        "date": "ส.ค. 2569",
+        "state": "current"
+      },
+      {
+        "title": "งานฐานรากและเสาเข็ม",
+        "detail": "เสาเข็ม ฐานราก และที่จอดรถชั้นใต้ดิน",
+        "date": "ไตรมาส 3 2571",
+        "state": "upcoming"
+      },
+      {
+        "title": "งานโครงสร้างอาคาร",
+        "detail": "โครงสร้างหลักและผนัง",
+        "date": "ไตรมาส 4 2572",
+        "state": "upcoming"
+      },
+      {
+        "title": "งานระบบและตกแต่งภายใน",
+        "detail": "ห้องชุด ส่วนกลาง และงานระบบ",
+        "date": "ไตรมาส 2 2573",
+        "state": "upcoming"
+      },
+      {
+        "title": "ตรวจรับห้องและโอนกรรมสิทธิ์",
+        "detail": "นัดตรวจห้องก่อนโอน",
+        "date": "ไตรมาส 4 2573",
+        "state": "upcoming"
+      }
+    ],
+    "progressUpdatedAt": "2026-11-01",
+    "facilities": [
+      "pool",
+      "gym",
+      "sky-garden",
+      "coworking",
+      "shuttle",
+      "pet"
+    ],
+    "salesPhone": "02-919-2719",
+    "location": {
+      "address": "ศาลาแดง วัน, บางรัก  กรุงเทพฯ",
+      "point": {
+        "lat": 13.728881,
+        "lng": 100.532473
+      },
+      "stations": [
+        {
+          "station": {
+            "line": "bts-silom",
+            "code": "S2",
+            "name": "ศาลาแดง"
+          },
+          "distance": 200
+        },
+        {
+          "station": {
+            "line": "bts-silom",
+            "code": "S3",
+            "name": "ช่องนนทรี"
+          },
+          "distance": 826
+        },
+        {
+          "station": {
+            "line": "mrt-blue",
+            "code": "BL25",
+            "name": "ลุมพินี"
+          },
+          "distance": 1821
+        }
+      ],
+      "places": [
+        {
+          "name": "สีลม คอมเพล็กซ์",
+          "category": "shopping",
+          "distance": 100
+        },
+        {
+          "name": "สวนลุมพินี",
+          "category": "park",
+          "distance": 500
+        },
+        {
+          "name": "โรงพยาบาลจุฬาลงกรณ์",
+          "category": "hospital",
+          "distance": 600
+        },
+        {
+          "name": "ย่านธุรกิจสีลม",
+          "category": "office",
+          "distance": 300
+        }
+      ]
+    },
+    "listingCount": 1
+  },
+  {
+    "id": "np-16",
+    "slug": "ratchaphruek-villa",
+    "name": "ราชพฤกษ์ วิลล่า",
+    "developer": "พฤกษ์ไพร โฮม",
+    "type": "house",
+    "district": "ตลิ่งชัน, กรุงเทพฯ",
+    "startingPrice": 12500000,
+    "status": "under-construction",
+    "progress": 45,
+    "completionYear": 2027,
+    "units": 64,
+    "unitsLeft": 30,
+    "sizeRange": {
+      "min": 80,
+      "max": 140,
+      "unit": "sqwah"
+    },
+    "launchedAt": "2025-04-01",
+    "image": {
+      "src": "https://images.unsplash.com/photo-1613490493576-7fde63acd811?auto=format&fit=crop&w=1600&q=80",
+      "alt": "ภาพโครงการราชพฤกษ์ วิลล่า"
+    },
+    "summary": "บ้านเดี่ยวพูลวิลล่า 4 ห้องนอน",
+    "gallery": [
+      {
+        "src": "https://images.unsplash.com/photo-1613490493576-7fde63acd811?auto=format&fit=crop&w=1600&q=80",
+        "alt": "ภาพโครงการราชพฤกษ์ วิลล่า"
+      },
+      {
+        "src": "https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?auto=format&fit=crop&w=1600&q=80",
+        "alt": "บ้านเดี่ยวสมัยใหม่"
+      },
+      {
+        "src": "https://images.unsplash.com/photo-1600047509807-ba8f99d2cdde?auto=format&fit=crop&w=1600&q=80",
+        "alt": "บ้านเดี่ยวยามเย็น"
+      },
+      {
+        "src": "https://images.unsplash.com/photo-1512917774080-9991f1c4c750?auto=format&fit=crop&w=1600&q=80",
+        "alt": "บ้านเดี่ยวหลังใหญ่"
+      },
+      {
+        "src": "https://images.unsplash.com/photo-1570129477492-45c003edd2be?auto=format&fit=crop&w=1600&q=80",
+        "alt": "บ้านเดี่ยวพร้อมสนามหญ้า"
+      },
+      {
+        "src": "https://images.unsplash.com/photo-1564013799919-ab600027ffc6?auto=format&fit=crop&w=1600&q=80",
+        "alt": "บ้านพร้อมสวน"
+      }
+    ],
+    "description": "ราชพฤกษ์ วิลล่า บ้านเดี่ยว 64 หลัง บนที่ดิน 10 ไร่ ย่านตลิ่งชัน เข้าถึงถนนสายหลักและทางด่วนได้สะดวก\n\nบ้านเดี่ยวพูลวิลล่า 4 ห้องนอน\n\nทุกหลังมีที่จอดรถ 2 คัน สวนหน้าบ้าน และระบบรักษาความปลอดภัย 24 ชั่วโมง",
+    "address": "ราชพฤกษ์ วิลล่า, ตลิ่งชัน  กรุงเทพฯ",
+    "developerProjects": 14,
+    "buildings": 0,
+    "floors": 2,
+    "landSize": 3800,
+    "parkingRatio": 200,
+    "reservationFee": 100000,
+    "promotion": {
+      "title": "ส่วนลดพิเศษเดือนนี้",
+      "detail": "ลดสูงสุด ฿560,000 สำหรับผู้ลงทะเบียนก่อน 30 พ.ย. 2569"
+    },
+    "unitTypes": [
+      {
+        "id": "np-16-u1",
+        "name": "แบบ A",
+        "bedrooms": 3,
+        "area": 140,
+        "price": 12500000,
+        "unitsLeft": 15
+      },
+      {
+        "id": "np-16-u2",
+        "name": "แบบ B",
+        "bedrooms": 3,
+        "area": 170,
+        "price": 14880000,
+        "unitsLeft": 10
+      },
+      {
+        "id": "np-16-u3",
+        "name": "แบบ C",
+        "bedrooms": 4,
+        "area": 210,
+        "price": 19130000,
+        "unitsLeft": 5
+      }
+    ],
+    "milestones": [
+      {
+        "title": "เปิดจองรอบแรก",
+        "detail": "ขายไปแล้ว 53% ของยูนิตทั้งหมด",
+        "date": "เม.ย. 2568",
+        "state": "done"
+      },
+      {
+        "title": "งานฐานรากและเสาเข็ม",
+        "detail": "เสาเข็ม ฐานราก และที่จอดรถชั้นใต้ดิน",
+        "date": "ไตรมาส 3 2568",
+        "state": "done"
+      },
+      {
+        "title": "งานโครงสร้างบ้าน",
+        "detail": "คืบหน้ารวม 45%",
+        "date": "กำลังดำเนินการ",
+        "state": "current"
+      },
+      {
+        "title": "งานระบบและตกแต่งภายใน",
+        "detail": "งานระบบ ภูมิทัศน์ และสโมสร",
+        "date": "ไตรมาส 2 2570",
+        "state": "upcoming"
+      },
+      {
+        "title": "ตรวจรับห้องและโอนกรรมสิทธิ์",
+        "detail": "นัดตรวจห้องก่อนโอน",
+        "date": "ไตรมาส 4 2570",
+        "state": "upcoming"
+      }
+    ],
+    "progressUpdatedAt": "2026-11-01",
+    "facilities": [
+      "clubhouse",
+      "pool",
+      "gym",
+      "park",
+      "playground"
+    ],
+    "salesPhone": "02-920-2720",
+    "location": {
+      "address": "ราชพฤกษ์ วิลล่า, ตลิ่งชัน  กรุงเทพฯ",
+      "point": {
+        "lat": 13.778547,
+        "lng": 100.446098
+      },
+      "stations": [],
+      "places": []
+    },
+    "listingCount": 3
+  },
+  {
+    "id": "np-17",
+    "slug": "bangna-greenery",
+    "name": "บางนา กรีนเนอรี่",
+    "developer": "กรีนโฮม ดีเวลลอปเมนต์",
+    "type": "house",
+    "district": "บางพลี, สมุทรปราการ",
+    "startingPrice": 5290000,
+    "status": "ready",
+    "completionYear": 2026,
+    "units": 210,
+    "unitsLeft": 48,
+    "sizeRange": {
+      "min": 50,
+      "max": 80,
+      "unit": "sqwah"
+    },
+    "launchedAt": "2024-03-01",
+    "image": {
+      "src": "https://images.unsplash.com/photo-1570129477492-45c003edd2be?auto=format&fit=crop&w=1600&q=80",
+      "alt": "ภาพโครงการบางนา กรีนเนอรี่"
+    },
+    "summary": "บ้านเดี่ยว 3 ห้องนอน ใกล้เมกาบางนา",
+    "gallery": [
+      {
+        "src": "https://images.unsplash.com/photo-1570129477492-45c003edd2be?auto=format&fit=crop&w=1600&q=80",
+        "alt": "ภาพโครงการบางนา กรีนเนอรี่"
+      },
+      {
+        "src": "https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?auto=format&fit=crop&w=1600&q=80",
+        "alt": "บ้านเดี่ยวสมัยใหม่"
+      },
+      {
+        "src": "https://images.unsplash.com/photo-1600047509807-ba8f99d2cdde?auto=format&fit=crop&w=1600&q=80",
+        "alt": "บ้านเดี่ยวยามเย็น"
+      },
+      {
+        "src": "https://images.unsplash.com/photo-1512917774080-9991f1c4c750?auto=format&fit=crop&w=1600&q=80",
+        "alt": "บ้านเดี่ยวหลังใหญ่"
+      },
+      {
+        "src": "https://images.unsplash.com/photo-1564013799919-ab600027ffc6?auto=format&fit=crop&w=1600&q=80",
+        "alt": "บ้านพร้อมสวน"
+      },
+      {
+        "src": "https://images.unsplash.com/photo-1580587771525-78b9dba3b914?auto=format&fit=crop&w=1600&q=80",
+        "alt": "บ้านเดี่ยวสีขาว"
+      }
+    ],
+    "description": "บางนา กรีนเนอรี่ บ้านเดี่ยว 210 หลัง บนที่ดิน 32 ไร่ ย่านบางพลี เข้าถึงถนนสายหลักและทางด่วนได้สะดวก\n\nบ้านเดี่ยว 3 ห้องนอน ใกล้เมกาบางนา\n\nทุกหลังมีที่จอดรถ 2 คัน สวนหน้าบ้าน และระบบรักษาความปลอดภัย 24 ชั่วโมง",
+    "address": "บางนา กรีนเนอรี่, บางพลี  สมุทรปราการ",
+    "developerProjects": 15,
+    "buildings": 0,
+    "floors": 2,
+    "landSize": 12600,
+    "parkingRatio": 200,
+    "reservationFee": 50000,
+    "promotion": {
+      "title": "พร้อมโอน ฟรีค่าโอน",
+      "detail": "ฟรีค่าธรรมเนียมการโอนและค่าส่วนกลาง 1 ปี"
+    },
+    "unitTypes": [
+      {
+        "id": "np-17-u1",
+        "name": "แบบ A",
+        "bedrooms": 3,
+        "area": 140,
+        "price": 5290000,
+        "unitsLeft": 24
+      },
+      {
+        "id": "np-17-u2",
+        "name": "แบบ B",
+        "bedrooms": 3,
+        "area": 170,
+        "price": 6300000,
+        "unitsLeft": 16
+      },
+      {
+        "id": "np-17-u3",
+        "name": "แบบ C",
+        "bedrooms": 4,
+        "area": 210,
+        "price": 8090000,
+        "unitsLeft": 8
+      }
+    ],
+    "milestones": [
+      {
+        "title": "เปิดจองรอบแรก",
+        "detail": "ขายไปแล้ว 77% ของยูนิตทั้งหมด",
+        "date": "มี.ค. 2567",
+        "state": "done"
+      },
+      {
+        "title": "งานฐานรากและเสาเข็ม",
+        "detail": "เสาเข็ม ฐานราก และที่จอดรถชั้นใต้ดิน",
+        "date": "ไตรมาส 3 2567",
+        "state": "done"
+      },
+      {
+        "title": "งานโครงสร้างบ้าน",
+        "detail": "โครงสร้างหลักและผนัง",
+        "date": "ไตรมาส 4 2568",
+        "state": "done"
+      },
+      {
+        "title": "งานระบบและตกแต่งภายใน",
+        "detail": "งานระบบ ภูมิทัศน์ และสโมสร",
+        "date": "ไตรมาส 2 2569",
+        "state": "done"
+      },
+      {
+        "title": "ตรวจรับห้องและโอนกรรมสิทธิ์",
+        "detail": "นัดตรวจห้องก่อนโอน",
+        "date": "ไตรมาส 4 2569",
+        "state": "done"
+      }
+    ],
+    "progressUpdatedAt": "2026-11-01",
+    "facilities": [
+      "clubhouse",
+      "pool",
+      "gym",
+      "park",
+      "playground"
+    ],
+    "salesPhone": "02-921-2721",
+    "location": {
+      "address": "บางนา กรีนเนอรี่, บางพลี  สมุทรปราการ",
+      "point": {
+        "lat": 13.612421,
+        "lng": 100.696629
+      },
+      "stations": [],
+      "places": []
+    },
+    "listingCount": 2
+  },
+  {
+    "id": "np-18",
+    "slug": "rama9-townhome",
+    "name": "พระราม 9 ทาวน์โฮม",
+    "developer": "กรีนโฮม ดีเวลลอปเมนต์",
+    "type": "townhouse",
+    "district": "สวนหลวง, กรุงเทพฯ",
+    "startingPrice": 5990000,
+    "status": "under-construction",
+    "progress": 60,
+    "completionYear": 2027,
+    "units": 96,
+    "unitsLeft": 34,
+    "station": {
+      "line": "mrt-blue",
+      "code": "BL20",
+      "name": "พระราม 9"
+    },
+    "stationDistance": 2100,
+    "sizeRange": {
+      "min": 20,
+      "max": 28,
+      "unit": "sqwah"
+    },
+    "launchedAt": "2025-06-01",
+    "image": {
+      "src": "https://images.unsplash.com/photo-1605276374104-dee2a0ed3cd6?auto=format&fit=crop&w=1600&q=80",
+      "alt": "ภาพโครงการพระราม 9 ทาวน์โฮม"
+    },
+    "summary": "ทาวน์โฮม 3 ชั้น ใกล้ทางด่วนพระราม 9",
+    "gallery": [
+      {
+        "src": "https://images.unsplash.com/photo-1605276374104-dee2a0ed3cd6?auto=format&fit=crop&w=1600&q=80",
+        "alt": "ภาพโครงการพระราม 9 ทาวน์โฮม"
+      },
+      {
+        "src": "https://images.unsplash.com/photo-1568605114967-8130f3a36994?auto=format&fit=crop&w=1600&q=80",
+        "alt": "ทาวน์โฮมสองชั้น"
+      },
+      {
+        "src": "https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1600&q=80",
+        "alt": "ทาวน์โฮมดีไซน์โมเดิร์น"
+      }
+    ],
+    "description": "พระราม 9 ทาวน์โฮม ทาวน์โฮม 96 หลัง บนที่ดิน 15 ไร่ ย่านสวนหลวง เดินถึงสถานีพระราม 9 2100 เมตร\n\nทาวน์โฮม 3 ชั้น ใกล้ทางด่วนพระราม 9\n\nทุกหลังมีที่จอดรถ 2 คัน สวนหน้าบ้าน และระบบรักษาความปลอดภัย 24 ชั่วโมง",
+    "address": "พระราม 9 ทาวน์โฮม, สวนหลวง  กรุงเทพฯ",
+    "developerProjects": 16,
+    "buildings": 0,
+    "floors": 3,
+    "landSize": 5800,
+    "parkingRatio": 200,
+    "reservationFee": 50000,
+    "promotion": {
+      "title": "ส่วนลดพิเศษเดือนนี้",
+      "detail": "ลดสูงสุด ฿270,000 สำหรับผู้ลงทะเบียนก่อน 30 พ.ย. 2569"
+    },
+    "unitTypes": [
+      {
+        "id": "np-18-u1",
+        "name": "แบบ A",
+        "bedrooms": 3,
+        "area": 140,
+        "price": 5990000,
+        "unitsLeft": 17
+      },
+      {
+        "id": "np-18-u2",
+        "name": "แบบ B",
+        "bedrooms": 3,
+        "area": 170,
+        "price": 7130000,
+        "unitsLeft": 11
+      },
+      {
+        "id": "np-18-u3",
+        "name": "แบบ C",
+        "bedrooms": 4,
+        "area": 210,
+        "price": 9160000,
+        "unitsLeft": 6
+      }
+    ],
+    "milestones": [
+      {
+        "title": "เปิดจองรอบแรก",
+        "detail": "ขายไปแล้ว 65% ของยูนิตทั้งหมด",
+        "date": "มิ.ย. 2568",
+        "state": "done"
+      },
+      {
+        "title": "งานฐานรากและเสาเข็ม",
+        "detail": "เสาเข็ม ฐานราก และที่จอดรถชั้นใต้ดิน",
+        "date": "ไตรมาส 3 2568",
+        "state": "done"
+      },
+      {
+        "title": "งานโครงสร้างบ้าน",
+        "detail": "คืบหน้ารวม 60%",
+        "date": "กำลังดำเนินการ",
+        "state": "current"
+      },
+      {
+        "title": "งานระบบและตกแต่งภายใน",
+        "detail": "งานระบบ ภูมิทัศน์ และสโมสร",
+        "date": "ไตรมาส 2 2570",
+        "state": "upcoming"
+      },
+      {
+        "title": "ตรวจรับห้องและโอนกรรมสิทธิ์",
+        "detail": "นัดตรวจห้องก่อนโอน",
+        "date": "ไตรมาส 4 2570",
+        "state": "upcoming"
+      }
+    ],
+    "progressUpdatedAt": "2026-11-01",
+    "facilities": [
+      "clubhouse",
+      "park",
+      "playground",
+      "security",
+      "cctv"
+    ],
+    "salesPhone": "02-922-2722",
+    "location": {
+      "address": "พระราม 9 ทาวน์โฮม, สวนหลวง  กรุงเทพฯ",
+      "point": {
+        "lat": 13.761822,
+        "lng": 100.546403
+      },
+      "stations": [
+        {
+          "station": {
+            "line": "mrt-blue",
+            "code": "BL20",
+            "name": "พระราม 9"
+          },
+          "distance": 2100
+        },
+        {
+          "station": {
+            "line": "bts-sukhumvit",
+            "code": "N5",
+            "name": "อารีย์"
+          },
+          "distance": 2469
+        }
+      ],
+      "places": [
+        {
+          "name": "เซ็นทรัล พระราม 9",
+          "category": "shopping",
+          "distance": 100
+        },
+        {
+          "name": "โรงพยาบาลพระราม 9",
+          "category": "hospital",
+          "distance": 1100
+        },
+        {
+          "name": "อาคารสำนักงานย่านพระราม 9",
+          "category": "office",
+          "distance": 300
+        }
+      ]
+    },
+    "listingCount": 3
+  },
+  {
+    "id": "np-19",
+    "slug": "ekkamai-townhome",
+    "name": "เอกมัย ทาวน์โฮม",
+    "developer": "ลอฟท์ไลน์ กรุ๊ป",
+    "type": "townhouse",
+    "district": "วัฒนา, กรุงเทพฯ",
+    "startingPrice": 15900000,
+    "status": "pre-sale",
+    "completionYear": 2028,
+    "units": 28,
+    "unitsLeft": 25,
+    "station": {
+      "line": "bts-sukhumvit",
+      "code": "E7",
+      "name": "เอกมัย"
+    },
+    "stationDistance": 900,
+    "sizeRange": {
+      "min": 24,
+      "max": 32,
+      "unit": "sqwah"
+    },
+    "launchedAt": "2026-06-01",
+    "image": {
+      "src": "https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1600&q=80",
+      "alt": "ภาพโครงการเอกมัย ทาวน์โฮม"
+    },
+    "summary": "ทาวน์โฮมหรู 4 ชั้น ในซอยเอกมัย",
+    "gallery": [
+      {
+        "src": "https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1600&q=80",
+        "alt": "ภาพโครงการเอกมัย ทาวน์โฮม"
+      },
+      {
+        "src": "https://images.unsplash.com/photo-1605276374104-dee2a0ed3cd6?auto=format&fit=crop&w=1600&q=80",
+        "alt": "ทาวน์โฮมด้านหน้า"
+      },
+      {
+        "src": "https://images.unsplash.com/photo-1568605114967-8130f3a36994?auto=format&fit=crop&w=1600&q=80",
+        "alt": "ทาวน์โฮมสองชั้น"
+      }
+    ],
+    "description": "เอกมัย ทาวน์โฮม ทาวน์โฮม 28 หลัง บนที่ดิน 4 ไร่ ย่านวัฒนา เดินถึงสถานีเอกมัย 900 เมตร\n\nทาวน์โฮมหรู 4 ชั้น ในซอยเอกมัย\n\nทุกหลังมีที่จอดรถ 2 คัน สวนหน้าบ้าน และระบบรักษาความปลอดภัย 24 ชั่วโมง",
+    "address": "เอกมัย ทาวน์โฮม, วัฒนา  กรุงเทพฯ",
+    "developerProjects": 17,
+    "buildings": 0,
+    "floors": 3,
+    "landSize": 1700,
+    "parkingRatio": 200,
+    "reservationFee": 100000,
+    "promotion": {
+      "title": "ส่วนลดเปิดจองรอบแรก",
+      "detail": "ลดสูงสุด ฿720,000 สำหรับผู้ลงทะเบียนก่อน 30 พ.ย. 2569"
+    },
+    "unitTypes": [
+      {
+        "id": "np-19-u1",
+        "name": "แบบ A",
+        "bedrooms": 3,
+        "area": 140,
+        "price": 15900000,
+        "unitsLeft": 13
+      },
+      {
+        "id": "np-19-u2",
+        "name": "แบบ B",
+        "bedrooms": 3,
+        "area": 170,
+        "price": 18920000,
+        "unitsLeft": 8
+      },
+      {
+        "id": "np-19-u3",
+        "name": "แบบ C",
+        "bedrooms": 4,
+        "area": 210,
+        "price": 24330000,
+        "unitsLeft": 4
+      }
+    ],
+    "milestones": [
+      {
+        "title": "เปิดจองรอบแรก",
+        "detail": "ขายไปแล้ว 11% ของยูนิตทั้งหมด",
+        "date": "มิ.ย. 2569",
+        "state": "current"
+      },
+      {
+        "title": "งานฐานรากและเสาเข็ม",
+        "detail": "เสาเข็ม ฐานราก และที่จอดรถชั้นใต้ดิน",
+        "date": "ไตรมาส 3 2569",
+        "state": "upcoming"
+      },
+      {
+        "title": "งานโครงสร้างบ้าน",
+        "detail": "โครงสร้างหลักและผนัง",
+        "date": "ไตรมาส 4 2570",
+        "state": "upcoming"
+      },
+      {
+        "title": "งานระบบและตกแต่งภายใน",
+        "detail": "งานระบบ ภูมิทัศน์ และสโมสร",
+        "date": "ไตรมาส 2 2571",
+        "state": "upcoming"
+      },
+      {
+        "title": "ตรวจรับห้องและโอนกรรมสิทธิ์",
+        "detail": "นัดตรวจห้องก่อนโอน",
+        "date": "ไตรมาส 4 2571",
+        "state": "upcoming"
+      }
+    ],
+    "progressUpdatedAt": "2026-11-01",
+    "facilities": [
+      "clubhouse",
+      "park",
+      "playground",
+      "security",
+      "cctv"
+    ],
+    "salesPhone": "02-923-2723",
+    "location": {
+      "address": "เอกมัย ทาวน์โฮม, วัฒนา  กรุงเทพฯ",
+      "point": {
+        "lat": 13.721419,
+        "lng": 100.576991
+      },
+      "stations": [
+        {
+          "station": {
+            "line": "bts-sukhumvit",
+            "code": "E7",
+            "name": "เอกมัย"
+          },
+          "distance": 900
+        },
+        {
+          "station": {
+            "line": "bts-sukhumvit",
+            "code": "E6",
+            "name": "ทองหล่อ"
+          },
+          "distance": 450
+        },
+        {
+          "station": {
+            "line": "bts-sukhumvit",
+            "code": "E5",
+            "name": "พร้อมพงษ์"
+          },
+          "distance": 1601
+        }
+      ],
+      "places": [
+        {
+          "name": "เกตเวย์ เอกมัย",
+          "category": "shopping",
+          "distance": 100
+        },
+        {
+          "name": "สถานีขนส่งเอกมัย",
+          "category": "office",
+          "distance": 200
+        },
+        {
+          "name": "โรงเรียนเอกมัย",
+          "category": "education",
+          "distance": 1500
+        }
+      ]
+    },
+    "listingCount": 1
+  },
+  {
+    "id": "np-20",
+    "slug": "chaeng-wattana-home",
+    "name": "แจ้งวัฒนะ โฮม",
+    "developer": "กรีนโฮม ดีเวลลอปเมนต์",
+    "type": "house",
+    "district": "ปากเกร็ด, นนทบุรี",
+    "startingPrice": 6790000,
+    "status": "under-construction",
+    "progress": 20,
+    "completionYear": 2028,
+    "units": 140,
+    "unitsLeft": 102,
+    "sizeRange": {
+      "min": 55,
+      "max": 90,
+      "unit": "sqwah"
+    },
+    "launchedAt": "2026-01-10",
+    "image": {
+      "src": "https://images.unsplash.com/photo-1564013799919-ab600027ffc6?auto=format&fit=crop&w=1600&q=80",
+      "alt": "ภาพโครงการแจ้งวัฒนะ โฮม"
+    },
+    "summary": "บ้านเดี่ยวใกล้ศูนย์ราชการแจ้งวัฒนะ",
+    "gallery": [
+      {
+        "src": "https://images.unsplash.com/photo-1564013799919-ab600027ffc6?auto=format&fit=crop&w=1600&q=80",
+        "alt": "ภาพโครงการแจ้งวัฒนะ โฮม"
+      },
+      {
+        "src": "https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?auto=format&fit=crop&w=1600&q=80",
+        "alt": "บ้านเดี่ยวสมัยใหม่"
+      },
+      {
+        "src": "https://images.unsplash.com/photo-1600047509807-ba8f99d2cdde?auto=format&fit=crop&w=1600&q=80",
+        "alt": "บ้านเดี่ยวยามเย็น"
+      },
+      {
+        "src": "https://images.unsplash.com/photo-1512917774080-9991f1c4c750?auto=format&fit=crop&w=1600&q=80",
+        "alt": "บ้านเดี่ยวหลังใหญ่"
+      },
+      {
+        "src": "https://images.unsplash.com/photo-1570129477492-45c003edd2be?auto=format&fit=crop&w=1600&q=80",
+        "alt": "บ้านเดี่ยวพร้อมสนามหญ้า"
+      },
+      {
+        "src": "https://images.unsplash.com/photo-1580587771525-78b9dba3b914?auto=format&fit=crop&w=1600&q=80",
+        "alt": "บ้านเดี่ยวสีขาว"
+      }
+    ],
+    "description": "แจ้งวัฒนะ โฮม บ้านเดี่ยว 140 หลัง บนที่ดิน 21 ไร่ ย่านปากเกร็ด เข้าถึงถนนสายหลักและทางด่วนได้สะดวก\n\nบ้านเดี่ยวใกล้ศูนย์ราชการแจ้งวัฒนะ\n\nทุกหลังมีที่จอดรถ 2 คัน สวนหน้าบ้าน และระบบรักษาความปลอดภัย 24 ชั่วโมง",
+    "address": "แจ้งวัฒนะ โฮม, ปากเกร็ด  นนทบุรี",
+    "developerProjects": 11,
+    "buildings": 0,
+    "floors": 2,
+    "landSize": 8400,
+    "parkingRatio": 200,
+    "reservationFee": 50000,
+    "promotion": {
+      "title": "ส่วนลดพิเศษเดือนนี้",
+      "detail": "ลดสูงสุด ฿310,000 สำหรับผู้ลงทะเบียนก่อน 30 พ.ย. 2569"
+    },
+    "unitTypes": [
+      {
+        "id": "np-20-u1",
+        "name": "แบบ A",
+        "bedrooms": 3,
+        "area": 140,
+        "price": 6790000,
+        "unitsLeft": 51
+      },
+      {
+        "id": "np-20-u2",
+        "name": "แบบ B",
+        "bedrooms": 3,
+        "area": 170,
+        "price": 8080000,
+        "unitsLeft": 34
+      },
+      {
+        "id": "np-20-u3",
+        "name": "แบบ C",
+        "bedrooms": 4,
+        "area": 210,
+        "price": 10390000,
+        "unitsLeft": 17
+      }
+    ],
+    "milestones": [
+      {
+        "title": "เปิดจองรอบแรก",
+        "detail": "ขายไปแล้ว 27% ของยูนิตทั้งหมด",
+        "date": "ม.ค. 2569",
+        "state": "done"
+      },
+      {
+        "title": "งานฐานรากและเสาเข็ม",
+        "detail": "เสาเข็ม ฐานราก และที่จอดรถชั้นใต้ดิน",
+        "date": "กำลังดำเนินการ",
+        "state": "current"
+      },
+      {
+        "title": "งานโครงสร้างบ้าน",
+        "detail": "คืบหน้ารวม 20%",
+        "date": "ไตรมาส 4 2570",
+        "state": "upcoming"
+      },
+      {
+        "title": "งานระบบและตกแต่งภายใน",
+        "detail": "งานระบบ ภูมิทัศน์ และสโมสร",
+        "date": "ไตรมาส 2 2571",
+        "state": "upcoming"
+      },
+      {
+        "title": "ตรวจรับห้องและโอนกรรมสิทธิ์",
+        "detail": "นัดตรวจห้องก่อนโอน",
+        "date": "ไตรมาส 4 2571",
+        "state": "upcoming"
+      }
+    ],
+    "progressUpdatedAt": "2026-11-01",
+    "facilities": [
+      "clubhouse",
+      "pool",
+      "gym",
+      "park",
+      "playground",
+      "security"
+    ],
+    "salesPhone": "02-945-2745",
+    "location": {
+      "address": "แจ้งวัฒนะ โฮม, ปากเกร็ด  นนทบุรี",
+      "point": {
+        "lat": 13.919,
+        "lng": 100.49002
+      },
+      "stations": [],
+      "places": []
+    },
+    "listingCount": 4
+  }
+]

@@ -74,6 +74,10 @@ jobs:
           password: ${{ secrets.DOCKERHUB_TOKEN }}
       - name: go test (integration)
         run: go test -race -count=1 -tags integration ./...
+      - name: db/schema.sql matches the migrations
+        run: |
+          ./scripts/db_schema.sh
+          test -z "$(git status --porcelain -- db/schema.sql)" || { git status --short -- db/schema.sql; git diff -- db/schema.sql; echo "db/schema.sql is stale or not committed: run task db:schema and commit it"; exit 1; }
 
   docker:
     name: Docker build
@@ -91,6 +95,15 @@ jobs:
           push: false
           cache-from: type=gha,scope=api
           cache-to: type=gha,mode=max,scope=api
+      - name: Build migrate image
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: .
+          build-args: CMD=migrate
+          tags: proptech-migrate:ci
+          push: false
+          cache-from: type=gha,scope=migrate
+          cache-to: type=gha,mode=max,scope=migrate
       - name: Build RabbitMQ image (delayed-message plugin, checksum verified)
         uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         with:

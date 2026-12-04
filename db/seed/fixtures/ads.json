@@ -1,0 +1,40 @@
+{
+  "home-feed": [
+    {
+      "id": "ad-01",
+      "sponsor": "ธนาคารบ้านดี",
+      "title": "สินเชื่อบ้านดอกเบี้ยเริ่ม 2.89% ปีแรก",
+      "description": "อนุมัติเบื้องต้นออนไลน์ใน 1 วัน ผ่อนนานสูงสุด 40 ปี ไม่มีค่าธรรมเนียมประเมินราคา",
+      "ctaLabel": "เช็กวงเงินกู้",
+      "href": "/tools/mortgage",
+      "image": {
+        "src": "https://images.unsplash.com/photo-1570129477492-45c003edd2be?auto=format&fit=crop&w=1600&q=80",
+        "alt": "บ้านเดี่ยวพร้อมสนามหญ้าหน้าบ้าน"
+      }
+    },
+    {
+      "id": "ad-02",
+      "sponsor": "ศิริวัฒน์ ดีเวลลอปเมนต์",
+      "title": "แอสเตอร์ สาทร ลงทะเบียนรับสิทธิ์ราคาพิเศษ",
+      "description": "คอนโด 48 ชั้น 300 ม. จาก BTS ช่องนนทรี ห้องเริ่ม 6.89 ล้าน จำนวนจำกัด",
+      "ctaLabel": "ลงทะเบียน",
+      "href": "/projects/aster-sathorn",
+      "image": {
+        "src": "https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?auto=format&fit=crop&w=1600&q=80",
+        "alt": "ภาพอาคารคอนโดสูงด้านหน้า"
+      }
+    },
+    {
+      "id": "ad-03",
+      "sponsor": "สเปซเมคเกอร์ อินทีเรีย",
+      "title": "แต่งคอนโดครบทั้งห้อง เริ่ม 199,000 บาท",
+      "description": "ออกแบบฟรีภายใน 7 วัน รับประกันงานบิลต์อิน 2 ปี",
+      "ctaLabel": "ดูผลงาน",
+      "href": "/guides",
+      "image": {
+        "src": "https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?auto=format&fit=crop&w=1600&q=80",
+        "alt": "ห้องนั่งเล่นสีขาวตกแต่งครบ"
+      }
+    }
+  ]
+}
