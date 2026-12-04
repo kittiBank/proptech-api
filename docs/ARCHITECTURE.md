@@ -158,7 +158,8 @@ sequenceDiagram
 ```
 
 - RabbitMQ never reads the database; the relay pushes to it.
-- Sent rows older than 7 days are deleted by a cleanup job.
+- Sent rows older than `OUTBOX_RETENTION_DAYS` (7) are deleted by the `outbox.cleanup` job; unsent rows are never deleted.
+- A publish failure is recorded on the row (`attempts`, `last_error`) and retried on the next poll.
 
 ### When to use the outbox
 
@@ -177,8 +178,8 @@ All direct publishes wait for publisher confirms.
 | --- | --- | --- | --- |
 | `proptech.events` | topic | domain events (fan-out to every interested module) | event type, e.g. `listing.submitted` |
 | `proptech.jobs` | direct | background tasks (one consumer group per job) | job name, e.g. `photo.process` |
-| `proptech.delayed` | `x-delayed-message` (plugin) | run later: `viewing.expire` (+24 h), retries with backoff | job name |
-| `proptech.dlx` | topic | dead letters after max retries | original routing key |
+| `proptech.delayed` | `x-delayed-message` (plugin, `x-delayed-type: direct`) | run later: `viewing.expire` (+24 h), retries with backoff | job name; retries `retry.<queue>` |
+| `proptech.dlx` | topic | dead letters after the last retry | the queue name (`notification.events`) |
 
 | Queue | Bound to | Consumer |
 | --- | --- | --- |
@@ -186,12 +187,14 @@ All direct publishes wait for publisher confirms.
 | `search.events` | `proptech.events`: `listing.*` | update the search read model |
 | `trust.events` | `proptech.events`: `listing.submitted`, `report.opened` | moderation queue, auto-hide |
 | `billing.events` | `proptech.events`: `listing.approved`, `listing.rejected` | start promotion / refund |
-| `jobs.<name>` | `proptech.jobs` and `proptech.delayed` | one queue per job (table below) |
-| `<queue>.dlq` | `proptech.dlx` | inspect and replay manually |
+| `jobs.<name>` | `proptech.jobs` and `proptech.delayed` (key = job name) | one queue per job (table below) |
+| `<queue>.dlq` | `proptech.dlx` (key = `<queue>`) | inspect and replay manually |
 
 - **Queues:** durable, quorum type. **Messages:** persistent.
 - **Ack:** after the handler commits. **Prefetch:** 10 per consumer (configurable).
-- **Retry:** on failure, republish to `proptech.delayed` with backoff 5 s → 1 min → 10 min; after 3 attempts → DLQ.
+- **Every queue** is also bound to `proptech.delayed` with key `retry.<queue>`, and its `<queue>.dlq` to `proptech.dlx` with key `<queue>`. Retries and dead letters are routed by **queue name**, not by the message type, so they reach only the consumer that failed (an event with several consumers is not handled again by the ones that succeeded).
+- **Retry:** on failure, republish to `proptech.delayed` (key `retry.<queue>`) with backoff 5 s → 1 min → 10 min (`RABBITMQ_RETRY_DELAYS`): 3 retries, 4 tries in all; the 4th failure → `proptech.dlx` → `<queue>.dlq`. A malformed body goes to the DLQ at once.
+- **Safety net:** each queue also has `x-dead-letter-exchange: proptech.dlx` (key `<queue>`), so a message RabbitMQ gives up on (quorum delivery limit, e.g. a worker that crashes on it) still lands in the DLQ.
 - **Idempotency:** consumers store `(consumer, message_id)` in `processed_messages`; a duplicate is acked and skipped.
 - **Library:** `rabbitmq/amqp091-go`.
 
@@ -253,11 +256,22 @@ The consumer checks the request is still `requested`; if it was already confirme
   "data": { "orderId": "01JDX5A…", "userId": "01JDV4A5…" } }
 ```
 
-**Retry** — same body and `id`, republished to `proptech.delayed` with headers `x-attempt: 2`, `x-delay: 60000`, `x-last-error: "smtp timeout"`. Backoff 5 s → 1 min → 10 min, then `proptech.dlx` → `<queue>.dlq` (inspect and replay in the management UI, port 15672).
+**Retry** — same body and `id`, republished to `proptech.delayed` with key `retry.notification.events` and headers `x-attempt: 3`, `x-delay: 60000`, `x-last-error: "smtp timeout"` (the second retry). Backoff 5 s → 1 min → 10 min, then `proptech.dlx` (key `notification.events`) → `notification.events.dlq` (inspect and replay in the management UI, port 15672).
 
 ### Scheduled jobs
 
-Periodic jobs (daily expiry, digests, reconciliation) run from a scheduler in the worker (`go-co-op/gocron`). A Redis lock makes sure only one worker instance fires each run; the scheduler just publishes a job message, so the work itself goes through the normal queue, retries and DLQ.
+Periodic jobs (daily expiry, digests, reconciliation) run from a scheduler in the worker (`go-co-op/gocron`, cron times in `SCHEDULER_TIMEZONE`, Asia/Bangkok). A Redis lock (`SET NX`, key `scheduler:lock:<job>`) makes sure only one worker instance fires each run; the key is left to expire (`SCHEDULER_LOCK_TTL`) instead of being deleted, so an instance whose timer fires a moment later can't take the same run. The scheduler just publishes a job message, so the work itself goes through the normal queue, retries and DLQ.
+
+| Platform job | Schedule (env) | Does |
+| --- | --- | --- |
+| `outbox.cleanup` | `OUTBOX_CLEANUP_CRON` (03:00) | delete sent outbox rows older than `OUTBOX_RETENTION_DAYS` (7) |
+| `processed_messages.cleanup` | `PROCESSED_MESSAGES_CLEANUP_CRON` (03:30) | delete idempotency records older than `PROCESSED_MESSAGES_RETENTION_DAYS` (30) |
+
+### Worker process
+
+`cmd/worker` runs the relay, the consumers and the scheduler. On start it declares the whole topology (idempotent). It fails fast when Postgres, RabbitMQ or Redis is unreachable or the RabbitMQ connection drops; the container restarts and reconnects. `/healthz` and `/readyz` (Postgres, RabbitMQ, Redis) are served on `WORKER_HTTP_ADDR` (`:8081`, inside the Compose network only; `worker healthcheck` is the container healthcheck). On SIGTERM it stops taking messages, requeues the buffered ones and lets in-flight handlers finish (`RABBITMQ_HANDLER_TIMEOUT`).
+
+- **Consumer = queue + handler.** A handler runs inside one transaction with its `processed_messages` record (`outbox.Inbox`), so its writes and follow-up outbox messages commit together with "handled", then the message is acked.
 
 ---
 

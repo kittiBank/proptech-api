@@ -72,6 +72,9 @@ jobs:
         with:
           username: ${{ env.DOCKERHUB_USERNAME }}
           password: ${{ secrets.DOCKERHUB_TOKEN }}
+      # Local image with the delayed-message plugin; testinfra.StartRabbitMQ uses it, never pulls it.
+      - name: Build RabbitMQ image
+        run: docker build -q -t proptech-rabbitmq:4.2.9-delayed-4.2.0 deploy/rabbitmq
       - name: go test (integration)
         run: go test -race -count=1 -tags integration ./...
       - name: db/schema.sql matches the migrations
@@ -104,6 +107,15 @@ jobs:
           push: false
           cache-from: type=gha,scope=migrate
           cache-to: type=gha,mode=max,scope=migrate
+      - name: Build worker image
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: .
+          build-args: CMD=worker
+          tags: proptech-worker:ci
+          push: false
+          cache-from: type=gha,scope=worker
+          cache-to: type=gha,mode=max,scope=worker
       - name: Build RabbitMQ image (delayed-message plugin, checksum verified)
         uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         with:

@@ -213,6 +213,35 @@ services:
       rabbitmq: { condition: service_healthy }
       minio: { condition: service_healthy }
 
+  # Outbox relay, RabbitMQ consumers and scheduler. /healthz and /readyz on :8081 inside the network only.
+  worker:
+    profiles: [app]
+    <<: *restart
+    build:
+      context: .
+      args:
+        CMD: worker
+    image: proptech-worker:local
+    pull_policy: build
+    env_file: .env
+    environment:
+      <<: *app-db
+      RABBITMQ_URL: amqp://${RABBITMQ_USER}:${RABBITMQ_PASSWORD}@rabbitmq:5672/
+      REDIS_URL: redis://:${REDIS_PASSWORD}@redis:6379/0
+      WORKER_HTTP_ADDR: ":8081"
+    healthcheck:
+      test: ["CMD", "/app", "healthcheck"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    # In-flight handlers finish on SIGTERM, bounded by RABBITMQ_HANDLER_TIMEOUT (30s).
+    stop_grace_period: 40s
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+      postgres: { condition: service_healthy }
+      redis: { condition: service_healthy }
+      rabbitmq: { condition: service_healthy }
+
 volumes:
   pgdata:
   redisdata:

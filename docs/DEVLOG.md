@@ -18,6 +18,39 @@ What was built, per issue. Newest on top. Add an entry when an issue is done (se
 
 ---
 
+## 2026-12-04 · #8 Outbox, RabbitMQ consumers, scheduler, worker
+
+- **Branch:** feat/8-outbox-worker (on top of feat/7-db-foundation)
+- **Done:**
+  - Migration `20261204090000_create_outbox.sql`: `outbox` (exchange `CHECK`, `delay_ms` only for `proptech.delayed`, partial index on unsent rows, index on `published_at`) and `processed_messages` (PK `(consumer, message_id)`), with `COMMENT ON`
+  - `internal/platform/mq`: lean JSON `Message` (`id`, `type`, `occurredAt`, `data`) + `Payload` (`MessageType()`), type naming check, AMQP properties/headers; topology `Declare` (4 exchanges, durable quorum queues, per-queue retry binding `retry.<queue>` on `proptech.delayed`, `<queue>.dlq` on `proptech.dlx` with key `<queue>`, `x-dead-letter-exchange` safety net), `EventConsumer` / `JobConsumer`, `Validate`; `Dial` (named connection), `HealthCheck`; `Publisher` with publisher confirms; `Runner`: prefetch-many handlers per queue, idempotency through a `Processor`, handler timeout, panic → error, retry 5 s / 1 m / 10 m then DLQ, malformed body → DLQ, `x-request-id` carried into the handler's ctx and logs, graceful stop (buffered deliveries requeued, in-flight finish)
+  - `internal/platform/outbox`: `Writer.Event / Job / Delayed` (refuses outside `TxManager.Do`: `ErrNoTx`; copies the request id), `Relay` (`FOR UPDATE SKIP LOCKED`, oldest first, confirmed publish, failure recorded on the row, next batch at once when full), `Inbox` (`processed_messages` insert + handler in one transaction), `Cleaner` + job consumers `outbox.cleanup`, `processed_messages.cleanup` (batched deletes)
+  - `internal/platform/scheduler`: gocron wrapper (`Add` with 5- or 6-field cron, singleton runs, time zone), `RedisLocker` (`SET NX` + TTL, not released early), `PublishJob` (ticks publish directly, confirmed)
+  - `internal/platform/redisx`: `Open` (password never in errors), `HealthCheck`
+  - `cmd/worker`: config → Postgres + RabbitMQ + Redis (fail fast) → declare topology → relay + consumers + scheduler + health server (`WORKER_HTTP_ADDR`, `/healthz`, `/readyz` with postgres/rabbitmq/redis); exits when the RabbitMQ connection drops (container restarts); `worker healthcheck` subcommand for the distroless image; `time/tzdata` embedded
+  - Config `config.LoadWorker()`: `WORKER_HTTP_ADDR`, `RABBITMQ_URL|PREFETCH|HANDLER_TIMEOUT|RETRY_DELAYS`, `REDIS_URL`, `OUTBOX_RELAY_INTERVAL|BATCH_SIZE|RETENTION_DAYS|CLEANUP_CRON`, `PROCESSED_MESSAGES_RETENTION_DAYS|CLEANUP_CRON`, `SCHEDULER_TIMEZONE|LOCK_TTL` (all in `.env.example`)
+  - Compose `worker` service (profile `app`, healthcheck, `stop_grace_period: 40s`); Taskfile `worker`, `rabbitmq:image`, `build` builds both binaries, `test:int` builds the RabbitMQ image first; CI builds the worker image and the RabbitMQ image before the integration tests
+  - `testinfra.StartRabbitMQ` (local plugin image), `StartRedis`; image names checked against `compose.yaml`
+  - Docs: ARCHITECTURE (retry/DLQ routing by queue, 4 tries, safety net, platform jobs, worker process), CODE_RULES (§1 folders, §13 writing/consuming/scheduling), DATA_MODEL (`outbox`, `processed_messages` ✅)
+- **API:** no endpoints
+- **Tests:** unit: message encode/parse/type names, topology builders + validation, retry steps/headers/attempt parsing, writer needs a tx and a delay ≥ 1 ms, worker config defaults/overrides/invalid (no secrets in errors), scheduler add validation + `PublishJob`, worker fail-fast without DB, health server, healthcheck subcommand, cleanup jobs registered. Integration (testcontainers): RabbitMQ: event fan-out, duplicate id handled once, retry reaches only the failing queue, DLQ after 4 tries with `x-attempt`/`x-last-error`/request id, malformed body → DLQ, delayed job waits; Postgres: writer rolls back with the data and stores headers/delay, relay records a failure then publishes oldest first with properties, 3 concurrent relays send 300 rows once each, inbox once per consumer and rollback on error, handler outbox writes roll back with it, cleaner keeps unsent/recent rows; end to end writer → relay → RabbitMQ → runner + inbox; Redis lock one-per-run and expiry, two schedulers fire each tick once; worker binary with all three containers (`/readyz` ready, job consumed, clean stop). By hand: `task migrate` on the local DB, `docker compose --profile app up worker` healthy, queues/exchanges listed in RabbitMQ, an outbox row inserted with psql relayed and consumed (test rows removed)
+- **Decisions:**
+  - 3 retries (5 s, 1 m, 10 m) = 4 tries, then DLQ (docs said both "3 attempts" and three delays)
+  - Retries and dead letters routed by queue name (`retry.<queue>`, dlx key `<queue>`), not by the original routing key, so an event's other consumers never see the retry (developer decision 2026-12-04)
+  - Consumers run the handler inside the `processed_messages` transaction: exactly-once effects for DB work; handlers that call slow external services keep the transaction open for that time (fine for now; revisit for `photo.process`)
+  - No reconnect loop: the worker exits on connection loss and Docker restarts it (same fail-fast rule as the API)
+  - Scheduler lock is not released after the run: it expires after `SCHEDULER_LOCK_TTL` (30 s) so a second instance can't take the same tick
+  - Message body parsing tolerates unknown fields (a new body field must not dead-letter messages); type is checked
+  - New deps (developer-approved): `rabbitmq/amqp091-go`, `go-co-op/gocron/v2`, `redis/go-redis/v9`, testcontainers `modules/redis`; `golang.org/x/sync` (errgroup) is now direct
+  - `events/` package from the CODE_RULES folder list replaced by `mq/` + `outbox/` + `scheduler/` + `redisx/`
+  - API still needs no RabbitMQ or Redis: it only writes outbox rows
+- **Follow-ups:**
+  - OpenTelemetry `traceparent` header: not set yet (no tracer wired); add with tracing
+  - Worker metrics (queue lag, outbox backlog, DLQ size) for Prometheus/Grafana
+  - `golangci-lint` config still lacks `build-tags: [integration]` (lint run by hand with the tag: 0 issues)
+  - A DLQ replay tool (`task dlq:replay -- <queue>`) instead of the management UI
+- **PR:** —
+
 ## 2026-12-04 · #7 DB foundation
 
 - **Branch:** feat/7-db-foundation

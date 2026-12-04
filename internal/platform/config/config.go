@@ -84,6 +84,64 @@ type Tool struct {
 	DB     DB  `envPrefix:"DB_"`
 }
 
+// Worker is the config for cmd/worker: consumers, outbox relay, scheduler and a small health server.
+type Worker struct {
+	AppEnv Env `env:"APP_ENV,required,notEmpty"`
+	Log    Log `envPrefix:"LOG_"`
+	DB     DB  `envPrefix:"DB_"`
+	// HTTPAddr serves /healthz and /readyz only (Compose healthcheck); never exposed outside.
+	HTTPAddr          string            `env:"WORKER_HTTP_ADDR" envDefault:":8081"`
+	ShutdownTimeout   time.Duration     `env:"SHUTDOWN_TIMEOUT" envDefault:"15s"`
+	ReadinessTimeout  time.Duration     `env:"READINESS_TIMEOUT" envDefault:"2s"`
+	RabbitMQ          RabbitMQ          `envPrefix:"RABBITMQ_"`
+	Redis             Redis             `envPrefix:"REDIS_"`
+	Outbox            Outbox            `envPrefix:"OUTBOX_"`
+	ProcessedMessages ProcessedMessages `envPrefix:"PROCESSED_MESSAGES_"`
+	Scheduler         Scheduler         `envPrefix:"SCHEDULER_"`
+}
+
+// RabbitMQ holds the broker connection and consumer settings.
+type RabbitMQ struct {
+	// URL is an amqp:// URL; it carries the password, so it is never logged.
+	URL string `env:"URL,required,notEmpty"`
+	// Prefetch is how many unacked messages each queue holds, and how many it handles at once.
+	Prefetch       int           `env:"PREFETCH" envDefault:"10"`
+	HandlerTimeout time.Duration `env:"HANDLER_TIMEOUT" envDefault:"30s"`
+	// RetryDelays: one retry per delay, then the DLQ (3 delays = 4 tries).
+	RetryDelays []time.Duration `env:"RETRY_DELAYS" envDefault:"5s,1m,10m" envSeparator:","`
+}
+
+// Redis holds the Redis connection.
+type Redis struct {
+	// URL is a redis:// URL; it carries the password, so it is never logged.
+	URL string `env:"URL,required,notEmpty"`
+}
+
+// Outbox holds the relay and cleanup settings.
+type Outbox struct {
+	RelayInterval time.Duration `env:"RELAY_INTERVAL" envDefault:"1s"`
+	BatchSize     int           `env:"BATCH_SIZE" envDefault:"100"`
+	// RetentionDays keeps sent rows this long (debugging); unsent rows are never deleted.
+	RetentionDays int    `env:"RETENTION_DAYS" envDefault:"7"`
+	CleanupCron   string `env:"CLEANUP_CRON" envDefault:"0 3 * * *"`
+}
+
+// ProcessedMessages holds the idempotency record cleanup settings.
+type ProcessedMessages struct {
+	RetentionDays int    `env:"RETENTION_DAYS" envDefault:"30"`
+	CleanupCron   string `env:"CLEANUP_CRON" envDefault:"30 3 * * *"`
+}
+
+// Scheduler holds the periodic job settings.
+type Scheduler struct {
+	// Timezone the cron times are read in (IANA name).
+	Timezone string `env:"TIMEZONE" envDefault:"Asia/Bangkok"`
+	// LockTTL: how long a run's Redis lock lives; longer than clock drift, shorter than the most frequent job.
+	LockTTL time.Duration `env:"LOCK_TTL" envDefault:"30s"`
+	// Location is Timezone, loaded by LoadWorker.
+	Location *time.Location `env:"-"`
+}
+
 // Log holds the logger settings.
 type Log struct {
 	Level  string `env:"LEVEL" envDefault:"info"`
@@ -113,6 +171,72 @@ func LoadTool() (Tool, error) {
 		return Tool{}, fmt.Errorf("invalid config: %w", err)
 	}
 	return cfg, nil
+}
+
+// LoadWorker reads the worker config and fails fast on missing or invalid values.
+func LoadWorker() (Worker, error) {
+	cfg, err := env.ParseAs[Worker]()
+	if err != nil {
+		return Worker{}, fmt.Errorf("parse env: %w", err)
+	}
+	loc, locErr := time.LoadLocation(cfg.Scheduler.Timezone)
+	if locErr != nil {
+		locErr = fmt.Errorf("SCHEDULER_TIMEZONE %q: want an IANA zone like Asia/Bangkok", cfg.Scheduler.Timezone)
+	}
+	cfg.Scheduler.Location = loc
+	if err := errors.Join(locErr, cfg.validate()); err != nil {
+		return Worker{}, fmt.Errorf("invalid config: %w", err)
+	}
+	return cfg, nil
+}
+
+func (w Worker) validate() error {
+	errs := []error{validateEnv(w.AppEnv), w.Log.validate(), w.DB.validate()}
+	if strings.TrimSpace(w.HTTPAddr) == "" {
+		errs = append(errs, errors.New("WORKER_HTTP_ADDR must not be empty"))
+	}
+	// Only the scheme is reported: the URLs hold passwords.
+	if u, err := url.Parse(w.RabbitMQ.URL); err != nil || (u.Scheme != "amqp" && u.Scheme != "amqps") {
+		errs = append(errs, errors.New("RABBITMQ_URL must be an amqp:// URL"))
+	}
+	if u, err := url.Parse(w.Redis.URL); err != nil || (u.Scheme != "redis" && u.Scheme != "rediss") {
+		errs = append(errs, errors.New("REDIS_URL must be a redis:// URL"))
+	}
+	if w.RabbitMQ.Prefetch < 1 || w.RabbitMQ.Prefetch > 1000 {
+		errs = append(errs, errors.New("RABBITMQ_PREFETCH must be between 1 and 1000"))
+	}
+	if len(w.RabbitMQ.RetryDelays) == 0 {
+		errs = append(errs, errors.New("RABBITMQ_RETRY_DELAYS needs at least one delay"))
+	}
+	for _, d := range w.RabbitMQ.RetryDelays {
+		if d <= 0 {
+			errs = append(errs, errors.New("RABBITMQ_RETRY_DELAYS must all be > 0"))
+			break
+		}
+	}
+	if w.Outbox.BatchSize < 1 || w.Outbox.BatchSize > 1000 {
+		errs = append(errs, errors.New("OUTBOX_BATCH_SIZE must be between 1 and 1000"))
+	}
+	for name, n := range map[string]int{
+		"OUTBOX_RETENTION_DAYS":             w.Outbox.RetentionDays,
+		"PROCESSED_MESSAGES_RETENTION_DAYS": w.ProcessedMessages.RetentionDays,
+	} {
+		if n < 1 {
+			errs = append(errs, fmt.Errorf("%s must be >= 1", name))
+		}
+	}
+	for name, d := range map[string]time.Duration{
+		"RABBITMQ_HANDLER_TIMEOUT": w.RabbitMQ.HandlerTimeout,
+		"OUTBOX_RELAY_INTERVAL":    w.Outbox.RelayInterval,
+		"SCHEDULER_LOCK_TTL":       w.Scheduler.LockTTL,
+		"SHUTDOWN_TIMEOUT":         w.ShutdownTimeout,
+		"READINESS_TIMEOUT":        w.ReadinessTimeout,
+	} {
+		if d <= 0 {
+			errs = append(errs, fmt.Errorf("%s must be > 0", name))
+		}
+	}
+	return errors.Join(errs...)
 }
 
 // validate checks values the env parser cannot (enums, ranges).
