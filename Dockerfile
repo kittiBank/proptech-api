@@ -1,6 +1,6 @@
 # syntax=docker/dockerfile:1
 
-# Build stage. CMD picks the binary: api (default), migrate, seed, or worker once it exists.
+# Build stage. CMD picks the binary: api (default), worker, migrate or seed.
 FROM golang:1.27-alpine AS build
 ARG CMD=api
 WORKDIR /src

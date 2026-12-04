@@ -9,10 +9,12 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
-// TestPostgresImage_matchesCompose keeps integration tests on the same image as the local stack.
-func TestPostgresImage_matchesCompose(t *testing.T) {
+// TestImages_matchCompose keeps integration tests on the same images as the local stack.
+func TestImages_matchCompose(t *testing.T) {
 	compose, err := os.ReadFile("../../../compose.yaml")
 	require.NoError(t, err)
-	assert.True(t, strings.Contains(string(compose), "image: "+PostgresImage+"\n"),
-		"compose.yaml postgres image differs from testinfra.PostgresImage (%s)", PostgresImage)
+	for _, img := range []string{PostgresImage, RabbitMQImage, RedisImage} {
+		assert.True(t, strings.Contains(string(compose), "image: "+img+"\n"),
+			"compose.yaml has no service with testinfra image %s", img)
+	}
 }

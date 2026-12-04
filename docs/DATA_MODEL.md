@@ -1031,15 +1031,28 @@ Only rows that differ from the defaults. Defaults per topic × channel are in th
 
 ## platform
 
-### `outbox` ⬜ (BE-08)
-As in `ARCHITECTURE.md` → Outbox: `exchange`, `routing_key`, `payload jsonb`, `headers jsonb`, `delay_ms`, `created_at`, `published_at`, `attempts`, `last_error`.
-
-### `processed_messages` ⬜ (BE-08, append-only)
+### `outbox` ✅ (BE-08)
+Written by services in their transaction (`outbox.Writer`), published by the worker relay. No `updated_at`: only `published_at` / `attempts` / `last_error` change.
 | Column | Type | Notes |
 | --- | --- | --- |
-| consumer | text NOT NULL | PK with `message_id` (no uuid id) |
+| id | uuid PK | = message id (AMQP `message_id`) |
+| exchange | text NOT NULL | `proptech.events` \| `proptech.jobs` \| `proptech.delayed` |
+| routing_key | text NOT NULL | message type |
+| payload | jsonb NOT NULL | the JSON body (`id`, `type`, `occurredAt`, `data`) |
+| headers | jsonb NOT NULL | `x-request-id` |
+| delay_ms | bigint | `proptech.delayed` only (`CHECK`) |
+| created_at | timestamptz NOT NULL | relay order |
+| published_at | timestamptz | NULL = waiting; partial index on unsent rows |
+| attempts, last_error | int, text | failed publishes |
+
+Sent rows deleted after `OUTBOX_RETENTION_DAYS` (env, default 7); unsent rows never.
+
+### `processed_messages` ✅ (BE-08, append-only)
+| Column | Type | Notes |
+| --- | --- | --- |
+| consumer | text NOT NULL | queue name; PK with `message_id` (no uuid id) |
 | message_id | uuid NOT NULL | |
-| processed_at | timestamptz NOT NULL | cleaned after `PROCESSED_MESSAGES_RETENTION_DAYS` (env, default 30) |
+| processed_at | timestamptz NOT NULL | written in the handler's transaction; cleaned after `PROCESSED_MESSAGES_RETENTION_DAYS` (env, default 30) |
 
 ---
 

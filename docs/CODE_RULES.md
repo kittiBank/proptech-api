@@ -13,7 +13,10 @@ cmd/
 api/openapi.yaml          # contract (edit by hand); api/openapi.d.ts = generated TS types for the FE
 internal/
   platform/               # shared, no business logic
-    config/  db/  httpx/  middleware/  apperr/  events/  mq/  crypto/  storage/  clock/  logger/  health/
+    config/  db/  httpx/  middleware/  apperr/  crypto/  storage/  clock/  logger/  health/  redisx/
+    mq/                   # RabbitMQ: message format, topology, confirmed publisher, consumer runner
+    outbox/               # outbox Writer (Event/Job/Delayed), Relay, Inbox (processed_messages), cleanup jobs
+    scheduler/            # gocron + Redis lock; ticks publish job messages
     ids/                  # UUIDv7 ids, stable seed ids, strict parsing
     seed/                 # seed runner, fixtures, Upsert
     testinfra/            # testcontainers helpers, integration tests only
@@ -214,7 +217,10 @@ return fmt.Errorf("load thread %s: %w", id, err)     // wrap unknown errors with
 - **Lean JSON body** for every message: `id`, `type`, `occurredAt`, `data` (`ARCHITECTURE.md` → Message format). Request id, trace and retry info go in AMQP headers. Payload structs live in the module's `events.go`, with `json` tags in `camelCase`.
 - **Names:** events `<entity>.<past verb>` (`order.paid`); jobs `<entity>.<action>` (`photo.process`). Queues `<module>.events`, `jobs.<name>`.
 - **Thin `data`:** ids and only the fields consumers need; consumers load the rest through the owning module's service. No secrets, card data, ID numbers, chat text.
-- **Consumers are idempotent** (`processed_messages`), short, and ack only after commit. Return an error to retry; after 3 attempts the message goes to the DLQ.
+- **Consumers are idempotent** (`processed_messages`), short, and ack only after commit. Return an error to retry; after 3 retries (4 tries) the message goes to `<queue>.dlq`. Error messages end up in the `x-last-error` header and logs: no personal data in them.
+- **Writing:** services take `*outbox.Writer` and call `Event`, `Job` or `Delayed` inside `TxManager.Do` (outside a transaction they return `outbox.ErrNoTx`). Payload structs implement `MessageType() string`.
+- **Consuming:** a module exposes `Consumers() []mq.Consumer` in its `consumers.go` (`mq.EventConsumer("<module>.events", patterns, h)` or `mq.JobConsumer("<name>", h)`) and `cmd/worker` lists it. The handler already runs in a transaction: repositories pick it up with `db.Conn`.
+- **Scheduled jobs:** add them in `cmd/worker` with `scheduler.PublishJob`; the cron time comes from env.
 - **Breaking payload change** → new type (`order.paid.v2`); keep consuming the old type until its queue is drained.
 - **Outbox always** when the message comes from a data change (API or consumer). Publish directly only for retries and scheduler ticks.
 - Consumer tests: feed a JSON fixture to the handler; integration tests run RabbitMQ with `testcontainers-go`.

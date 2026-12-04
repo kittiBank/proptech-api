@@ -44,6 +44,86 @@ END;
 $$;
 
 --
+-- Name: outbox; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.outbox (
+    id uuid NOT NULL,
+    exchange text NOT NULL,
+    routing_key text NOT NULL,
+    payload jsonb NOT NULL,
+    headers jsonb DEFAULT '{}'::jsonb NOT NULL,
+    delay_ms bigint,
+    created_at timestamp with time zone DEFAULT now() NOT NULL,
+    published_at timestamp with time zone,
+    attempts integer DEFAULT 0 NOT NULL,
+    last_error text,
+    CONSTRAINT outbox_check CHECK (((exchange = 'proptech.delayed'::text) = (delay_ms IS NOT NULL))),
+    CONSTRAINT outbox_delay_ms_check CHECK ((delay_ms > 0)),
+    CONSTRAINT outbox_exchange_check CHECK ((exchange = ANY (ARRAY['proptech.events'::text, 'proptech.jobs'::text, 'proptech.delayed'::text])))
+);
+
+--
+-- Name: TABLE outbox; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON TABLE public.outbox IS 'Transactional outbox: messages written with the data, published to RabbitMQ by the worker relay';
+
+--
+-- Name: COLUMN outbox.published_at; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON COLUMN public.outbox.published_at IS 'When RabbitMQ confirmed the message; NULL = waiting for the relay';
+
+--
+-- Name: processed_messages; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.processed_messages (
+    consumer text NOT NULL,
+    message_id uuid NOT NULL,
+    processed_at timestamp with time zone DEFAULT now() NOT NULL
+);
+
+--
+-- Name: TABLE processed_messages; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON TABLE public.processed_messages IS 'Idempotent consumers: messages already handled, per consumer queue';
+
+--
+-- Name: outbox outbox_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.outbox
+    ADD CONSTRAINT outbox_pkey PRIMARY KEY (id);
+
+--
+-- Name: processed_messages processed_messages_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.processed_messages
+    ADD CONSTRAINT processed_messages_pkey PRIMARY KEY (consumer, message_id);
+
+--
+-- Name: outbox_published_at; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX outbox_published_at ON public.outbox USING btree (published_at) WHERE (published_at IS NOT NULL);
+
+--
+-- Name: outbox_unpublished; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX outbox_unpublished ON public.outbox USING btree (created_at, id) WHERE (published_at IS NULL);
+
+--
+-- Name: processed_messages_processed_at; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX processed_messages_processed_at ON public.processed_messages USING btree (processed_at);
+
+--
 -- PostgreSQL database dump complete
 --
 
