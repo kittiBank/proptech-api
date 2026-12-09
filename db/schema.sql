@@ -44,6 +44,28 @@ END;
 $$;
 
 --
+-- Name: auth_tokens; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.auth_tokens (
+    id uuid NOT NULL,
+    user_id uuid NOT NULL,
+    purpose text NOT NULL,
+    token_hash text NOT NULL,
+    expires_at timestamp with time zone NOT NULL,
+    used_at timestamp with time zone,
+    created_at timestamp with time zone DEFAULT now() NOT NULL,
+    updated_at timestamp with time zone DEFAULT now() NOT NULL,
+    CONSTRAINT auth_tokens_purpose_check CHECK ((purpose = ANY (ARRAY['verify_email'::text, 'reset_password'::text])))
+);
+
+--
+-- Name: TABLE auth_tokens; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON TABLE public.auth_tokens IS 'Email verification and password reset tokens (hash only, single use)';
+
+--
 -- Name: outbox; Type: TABLE; Schema: public; Owner: -
 --
 
@@ -92,6 +114,89 @@ CREATE TABLE public.processed_messages (
 COMMENT ON TABLE public.processed_messages IS 'Idempotent consumers: messages already handled, per consumer queue';
 
 --
+-- Name: user_consents; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.user_consents (
+    id uuid NOT NULL,
+    user_id uuid NOT NULL,
+    kind text NOT NULL,
+    version text NOT NULL,
+    granted boolean NOT NULL,
+    created_at timestamp with time zone DEFAULT now() NOT NULL,
+    CONSTRAINT user_consents_kind_check CHECK ((kind = ANY (ARRAY['terms'::text, 'privacy'::text, 'marketing'::text]))),
+    CONSTRAINT user_consents_version_check CHECK (((length(version) >= 1) AND (length(version) <= 40)))
+);
+
+--
+-- Name: TABLE user_consents; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON TABLE public.user_consents IS 'Append-only consent history (PDPA): terms, privacy, marketing';
+
+--
+-- Name: users; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.users (
+    id uuid NOT NULL,
+    email text NOT NULL,
+    email_verified_at timestamp with time zone,
+    password_hash text,
+    password_changed_at timestamp with time zone,
+    first_name text NOT NULL,
+    last_name text NOT NULL,
+    phone text,
+    phone_verified_at timestamp with time zone,
+    line_id text,
+    language text DEFAULT 'th'::text NOT NULL,
+    avatar_key text,
+    account_type text,
+    onboarded_at timestamp with time zone,
+    preferences jsonb,
+    marketing_opt_in boolean DEFAULT false NOT NULL,
+    status text DEFAULT 'active'::text NOT NULL,
+    joined_via text NOT NULL,
+    last_login_at timestamp with time zone,
+    deleted_at timestamp with time zone,
+    created_at timestamp with time zone DEFAULT now() NOT NULL,
+    updated_at timestamp with time zone DEFAULT now() NOT NULL,
+    CONSTRAINT users_account_type_check CHECK ((account_type = ANY (ARRAY['seeker'::text, 'owner'::text, 'agent'::text, 'developer'::text]))),
+    CONSTRAINT users_email_check CHECK (((length(email) >= 3) AND (length(email) <= 254))),
+    CONSTRAINT users_first_name_check CHECK (((length(first_name) >= 1) AND (length(first_name) <= 80))),
+    CONSTRAINT users_joined_via_check CHECK ((joined_via = ANY (ARRAY['email'::text, 'google'::text, 'line'::text]))),
+    CONSTRAINT users_language_check CHECK ((language = ANY (ARRAY['th'::text, 'en'::text]))),
+    CONSTRAINT users_last_name_check CHECK (((length(last_name) >= 1) AND (length(last_name) <= 80))),
+    CONSTRAINT users_status_check CHECK ((status = ANY (ARRAY['active'::text, 'suspended'::text, 'banned'::text])))
+);
+
+--
+-- Name: TABLE users; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON TABLE public.users IS 'Customer accounts (buyers, owners, agents); admins live in admin_users';
+
+--
+-- Name: COLUMN users.password_hash; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON COLUMN public.users.password_hash IS 'argon2id PHC string; NULL when the account only signs in with Google/LINE';
+
+--
+-- Name: auth_tokens auth_tokens_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.auth_tokens
+    ADD CONSTRAINT auth_tokens_pkey PRIMARY KEY (id);
+
+--
+-- Name: auth_tokens auth_tokens_token_hash_key; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.auth_tokens
+    ADD CONSTRAINT auth_tokens_token_hash_key UNIQUE (token_hash);
+
+--
 -- Name: outbox outbox_pkey; Type: CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -104,6 +209,26 @@ ALTER TABLE ONLY public.outbox
 
 ALTER TABLE ONLY public.processed_messages
     ADD CONSTRAINT processed_messages_pkey PRIMARY KEY (consumer, message_id);
+
+--
+-- Name: user_consents user_consents_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.user_consents
+    ADD CONSTRAINT user_consents_pkey PRIMARY KEY (id);
+
+--
+-- Name: users users_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.users
+    ADD CONSTRAINT users_pkey PRIMARY KEY (id);
+
+--
+-- Name: auth_tokens_open; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX auth_tokens_open ON public.auth_tokens USING btree (user_id, purpose) WHERE (used_at IS NULL);
 
 --
 -- Name: outbox_published_at; Type: INDEX; Schema: public; Owner: -
@@ -122,6 +247,50 @@ CREATE INDEX outbox_unpublished ON public.outbox USING btree (created_at, id) WH
 --
 
 CREATE INDEX processed_messages_processed_at ON public.processed_messages USING btree (processed_at);
+
+--
+-- Name: user_consents_user; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX user_consents_user ON public.user_consents USING btree (user_id, kind, created_at);
+
+--
+-- Name: users_email_unique; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE UNIQUE INDEX users_email_unique ON public.users USING btree (lower(email)) WHERE (deleted_at IS NULL);
+
+--
+-- Name: users_phone; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX users_phone ON public.users USING btree (phone) WHERE (phone IS NOT NULL);
+
+--
+-- Name: auth_tokens auth_tokens_set_updated_at; Type: TRIGGER; Schema: public; Owner: -
+--
+
+CREATE TRIGGER auth_tokens_set_updated_at BEFORE UPDATE ON public.auth_tokens FOR EACH ROW EXECUTE FUNCTION public.set_updated_at();
+
+--
+-- Name: users users_set_updated_at; Type: TRIGGER; Schema: public; Owner: -
+--
+
+CREATE TRIGGER users_set_updated_at BEFORE UPDATE ON public.users FOR EACH ROW EXECUTE FUNCTION public.set_updated_at();
+
+--
+-- Name: auth_tokens auth_tokens_user_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.auth_tokens
+    ADD CONSTRAINT auth_tokens_user_id_fkey FOREIGN KEY (user_id) REFERENCES public.users(id) ON DELETE CASCADE;
+
+--
+-- Name: user_consents user_consents_user_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.user_consents
+    ADD CONSTRAINT user_consents_user_id_fkey FOREIGN KEY (user_id) REFERENCES public.users(id) ON DELETE CASCADE;
 
 --
 -- PostgreSQL database dump complete

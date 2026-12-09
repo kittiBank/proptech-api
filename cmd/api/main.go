@@ -16,8 +16,10 @@ import (
 
 	"github.com/kittiBank/proptech-api/internal/integrations/devapi"
 	"github.com/kittiBank/proptech-api/internal/integrations/devoutbox"
+	"github.com/kittiBank/proptech-api/internal/modules/identity"
 	"github.com/kittiBank/proptech-api/internal/platform/apidocs"
 	"github.com/kittiBank/proptech-api/internal/platform/apispec"
+	"github.com/kittiBank/proptech-api/internal/platform/auth"
 	"github.com/kittiBank/proptech-api/internal/platform/clock"
 	"github.com/kittiBank/proptech-api/internal/platform/config"
 	"github.com/kittiBank/proptech-api/internal/platform/crypto"
@@ -26,7 +28,11 @@ import (
 	"github.com/kittiBank/proptech-api/internal/platform/httpx"
 	"github.com/kittiBank/proptech-api/internal/platform/logger"
 	"github.com/kittiBank/proptech-api/internal/platform/middleware"
+	"github.com/kittiBank/proptech-api/internal/platform/outbox"
+	"github.com/kittiBank/proptech-api/internal/platform/password"
+	"github.com/kittiBank/proptech-api/internal/platform/ratelimit"
 	"github.com/kittiBank/proptech-api/internal/platform/redisx"
+	"github.com/kittiBank/proptech-api/internal/platform/session"
 	"github.com/kittiBank/proptech-api/internal/platform/storage"
 )
 
@@ -92,10 +98,21 @@ func run(ctx context.Context, cfg config.Config, log *slog.Logger) error {
 		return err
 	}
 
+	clk := clock.System()
+	sessions := session.NewStore(rdb, cfg.Session.Store(), clk)
+	ipRule, loginRule, sendRule := cfg.Auth.Rules()
+	identitySvc := identity.NewService(identity.NewRepository(g), db.NewTxManager(g), outbox.NewWriter(g, clk), sessions,
+		password.NewHasher(cfg.Password.Params()), ratelimit.New(rdb, clk), clk, identity.Config{
+			TermsVersion: cfg.Legal.TermsVersion, PrivacyVersion: cfg.Legal.PrivacyVersion,
+			IPLimit: ipRule, LoginEmailLimit: loginRule, EmailSendLimit: sendRule,
+		})
+
 	// MinIO is checked by /readyz, not at startup: the API can serve most reads without it.
 	return serve(ctx, cfg, log, deps{
 		checks:    []health.Checker{pgCheck, redisx.HealthCheck(rdb), storage.HealthCheck(store)},
 		devOutbox: devOutbox,
+		auth:      auth.New(sessions, identitySvc, cfg.Session.Cookies(), cfg.CORS.AllowedOrigins, log),
+		identity:  identity.NewController(identitySvc, cfg.Session.Cookies(), cfg.Session.Store()),
 	})
 }
 
@@ -104,6 +121,9 @@ type deps struct {
 	// checks run on /readyz.
 	checks    []health.Checker
 	devOutbox devapi.Outbox
+	// auth is the session + CSRF middleware; nil in router tests that need no sign-in.
+	auth     *auth.Middleware
+	identity *identity.Controller
 }
 
 // storageConfig maps the env config to the storage package's config.
@@ -168,9 +188,9 @@ func serve(ctx context.Context, cfg config.Config, log *slog.Logger, d deps) err
 
 // newRouter wires the middleware chain and all routes.
 //
-// Order (CODE_RULES.md §8): RequestID → Logger → Recover → CORS → BodyLimit → MockTracking.
-// Logger sits outside Recover so a recovered panic is logged as a 500.
-// Rate limit, session, CSRF and RequireAuth/RequireRole are added with identity (BE-10).
+// Order (CODE_RULES.md §8): RequestID → Logger → Recover → CORS → BodyLimit → MockTracking →
+// Session → CSRF. Logger sits outside Recover so a recovered panic is logged as a 500.
+// Rate limits are per route (identity service); RequireAuth/RequireRole per route group.
 // Every api/openapi.yaml operation without a real handler answers 501 not_implemented.
 func newRouter(ctx context.Context, cfg config.Config, log *slog.Logger, d deps) (http.Handler, error) {
 	spec, err := apispec.Load(ctx)
@@ -194,6 +214,9 @@ func newRouter(ctx context.Context, cfg config.Config, log *slog.Logger, d deps)
 		middleware.BodyLimit(cfg.HTTP.MaxBodyBytes),
 		middleware.MockTracking,
 	)
+	if d.auth != nil {
+		r.Use(d.auth.Session, d.auth.CSRF)
+	}
 	r.NotFound(httpx.NotFound)
 	r.MethodNotAllowed(httpx.MethodNotAllowed)
 
@@ -202,6 +225,9 @@ func newRouter(ctx context.Context, cfg config.Config, log *slog.Logger, d deps)
 	r.Get("/readyz", hh.Ready)
 	apidocs.Register(r, cfg.DocsEnabled)
 	devapi.Register(r, cfg.Dev.EndpointsEnabled, d.devOutbox)
+	if d.identity != nil {
+		identity.Routes(r, d.identity)
+	}
 
 	// Module routes go above this line.
 	spec.RegisterUnimplemented(r, log)

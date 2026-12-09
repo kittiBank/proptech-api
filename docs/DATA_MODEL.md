@@ -103,7 +103,7 @@ erDiagram
   }
 ```
 
-### `users` ⬜
+### `users` ✅
 | Column | Type | Notes |
 | --- | --- | --- |
 | email | text NOT NULL | unique on `lower(email)` |
@@ -133,7 +133,7 @@ erDiagram
 | provider_user_id | text NOT NULL | unique with `provider` |
 | email | text | shown as `linked.google` |
 
-### `auth_tokens` ⬜
+### `auth_tokens` ✅
 | Column | Type | Notes |
 | --- | --- | --- |
 | user_id | uuid FK → users | |
@@ -142,7 +142,7 @@ erDiagram
 | expires_at | timestamptz NOT NULL | |
 | used_at | timestamptz | single use |
 
-### `user_consents` ⬜ (append-only, PDPA record)
+### `user_consents` ✅ (append-only, PDPA record)
 | Column | Type | Notes |
 | --- | --- | --- |
 | user_id | uuid FK → users | |

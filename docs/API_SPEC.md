@@ -158,15 +158,15 @@ All **mocked** for now (`internal/integrations/<provider>/mock`). This table is 
 
 | Status | Method | Path | Auth | Mock | Note |
 | --- | --- | --- | --- | --- | --- |
-| ⬜ | POST | `/auth/register` | public | mock* | *CAPTCHA optional |
-| ⬜ | POST | `/auth/login` | public | — | |
-| ⬜ | POST | `/auth/logout` | user | — | |
+| ✅ | POST | `/auth/register` | public | mock* | *CAPTCHA optional (not wired yet); sets `ph_session`, returns `X-CSRF-Token` |
+| ✅ | POST | `/auth/login` | public | — | 429 after failed logins per email |
+| ✅ | POST | `/auth/logout` | user | — | |
 | ⬜ | POST | `/auth/oauth/:provider` | public | mock | google, line |
-| ⬜ | POST | `/auth/verify-email` | public | — | |
-| ⬜ | POST | `/auth/resend-verification` | public | — | |
-| ⬜ | POST | `/auth/forgot-password` | public | — | email via Mailpit |
-| ⬜ | POST | `/auth/reset-password` | public | — | |
-| ⬜ | GET | `/auth/me` | user | — | |
+| ✅ | POST | `/auth/verify-email` | public | — | never signs in |
+| ✅ | POST | `/auth/resend-verification` | user | — | 202 |
+| ✅ | POST | `/auth/forgot-password` | public | — | email via Mailpit |
+| ✅ | POST | `/auth/reset-password` | public | — | signs out every device |
+| ✅ | GET | `/auth/me` | public | — | `data: null` when signed out |
 
 ### 4.2 User account
 
