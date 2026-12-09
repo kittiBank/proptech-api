@@ -14,14 +14,20 @@ import (
 
 	"github.com/go-chi/chi/v5"
 
+	"github.com/kittiBank/proptech-api/internal/integrations/devapi"
+	"github.com/kittiBank/proptech-api/internal/integrations/devoutbox"
 	"github.com/kittiBank/proptech-api/internal/platform/apidocs"
 	"github.com/kittiBank/proptech-api/internal/platform/apispec"
+	"github.com/kittiBank/proptech-api/internal/platform/clock"
 	"github.com/kittiBank/proptech-api/internal/platform/config"
+	"github.com/kittiBank/proptech-api/internal/platform/crypto"
 	"github.com/kittiBank/proptech-api/internal/platform/db"
 	"github.com/kittiBank/proptech-api/internal/platform/health"
 	"github.com/kittiBank/proptech-api/internal/platform/httpx"
 	"github.com/kittiBank/proptech-api/internal/platform/logger"
 	"github.com/kittiBank/proptech-api/internal/platform/middleware"
+	"github.com/kittiBank/proptech-api/internal/platform/redisx"
+	"github.com/kittiBank/proptech-api/internal/platform/storage"
 )
 
 func main() {
@@ -47,8 +53,21 @@ func main() {
 }
 
 // run connects to the dependencies, then serves until ctx is cancelled. It fails fast when
-// Postgres is unreachable, so the container restarts instead of serving 500s.
+// Postgres, Redis or the config of storage, encryption or integrations is broken, so the container
+// restarts instead of serving 500s.
 func run(ctx context.Context, cfg config.Config, log *slog.Logger) error {
+	modes := cfg.Integrations.Modes()
+	modes.Log(log)
+	// Modules get the keyring with their tables (identity TOTP, messaging chat, trust KYC);
+	// building it here fails fast on a bad ENCRYPTION_KEYS.
+	if _, err := crypto.NewKeyring(cfg.Encryption.Keys, cfg.Encryption.ActiveKey); err != nil {
+		return fmt.Errorf("encryption keys: %w", err)
+	}
+	store, err := storage.New(storageConfig(cfg.Storage))
+	if err != nil {
+		return fmt.Errorf("storage: %w", err)
+	}
+
 	g, err := db.Open(ctx, cfg.DB, "api", log)
 	if err != nil {
 		return fmt.Errorf("database: %w", err)
@@ -62,19 +81,52 @@ func run(ctx context.Context, cfg config.Config, log *slog.Logger) error {
 	if err != nil {
 		return fmt.Errorf("database: %w", err)
 	}
-	return serve(ctx, cfg, log, pgCheck)
+
+	rdb, err := redisx.Open(ctx, cfg.Redis.URL)
+	if err != nil {
+		return fmt.Errorf("redis: %w", err)
+	}
+	defer func() { _ = rdb.Close() }()
+	devOutbox, err := devoutbox.New(rdb, cfg.Dev.OutboxMax, cfg.Dev.OutboxTTL, clock.System())
+	if err != nil {
+		return err
+	}
+
+	// MinIO is checked by /readyz, not at startup: the API can serve most reads without it.
+	return serve(ctx, cfg, log, deps{
+		checks:    []health.Checker{pgCheck, redisx.HealthCheck(rdb), storage.HealthCheck(store)},
+		devOutbox: devOutbox,
+	})
+}
+
+// deps are what the router needs from the outside world. Module services join here as they're built.
+type deps struct {
+	// checks run on /readyz.
+	checks    []health.Checker
+	devOutbox devapi.Outbox
+}
+
+// storageConfig maps the env config to the storage package's config.
+func storageConfig(s config.Storage) storage.Config {
+	return storage.Config{
+		Endpoint: s.Endpoint, UseSSL: s.UseSSL, PublicURL: s.PublicURL,
+		AccessKey: s.AccessKey, SecretKey: s.SecretKey, Region: s.Region,
+		Buckets: storage.Buckets{
+			ListingPhotos: s.Buckets.ListingPhotos, KYC: s.Buckets.KYC, Invoices: s.Buckets.Invoices,
+			Exports: s.Buckets.Exports, Chat: s.Buckets.Chat,
+		},
+	}
 }
 
 // serve serves HTTP until ctx is cancelled, then shuts down gracefully within cfg.HTTP.ShutdownTimeout.
-// checks are the /readyz dependency checks.
-func serve(ctx context.Context, cfg config.Config, log *slog.Logger, checks ...health.Checker) error {
+func serve(ctx context.Context, cfg config.Config, log *slog.Logger, d deps) error {
 	var lc net.ListenConfig
 	ln, err := lc.Listen(ctx, "tcp", cfg.HTTP.Addr)
 	if err != nil {
 		return fmt.Errorf("listen %s: %w", cfg.HTTP.Addr, err)
 	}
 
-	handler, err := newRouter(ctx, cfg, log, checks...)
+	handler, err := newRouter(ctx, cfg, log, d)
 	if err != nil {
 		_ = ln.Close()
 		return fmt.Errorf("router: %w", err)
@@ -120,8 +172,7 @@ func serve(ctx context.Context, cfg config.Config, log *slog.Logger, checks ...h
 // Logger sits outside Recover so a recovered panic is logged as a 500.
 // Rate limit, session, CSRF and RequireAuth/RequireRole are added with identity (BE-10).
 // Every api/openapi.yaml operation without a real handler answers 501 not_implemented.
-// checks run on /readyz.
-func newRouter(ctx context.Context, cfg config.Config, log *slog.Logger, checks ...health.Checker) (http.Handler, error) {
+func newRouter(ctx context.Context, cfg config.Config, log *slog.Logger, d deps) (http.Handler, error) {
 	spec, err := apispec.Load(ctx)
 	if err != nil {
 		return nil, err
@@ -146,11 +197,11 @@ func newRouter(ctx context.Context, cfg config.Config, log *slog.Logger, checks 
 	r.NotFound(httpx.NotFound)
 	r.MethodNotAllowed(httpx.MethodNotAllowed)
 
-	// TODO(#9): add the MinIO readiness check with its client; Redis comes with sessions (#10).
-	hh := health.NewHandler(log, cfg.ReadinessTimeout, checks...)
+	hh := health.NewHandler(log, cfg.ReadinessTimeout, d.checks...)
 	r.Get("/healthz", hh.Live)
 	r.Get("/readyz", hh.Ready)
 	apidocs.Register(r, cfg.DocsEnabled)
+	devapi.Register(r, cfg.Dev.EndpointsEnabled, d.devOutbox)
 
 	// Module routes go above this line.
 	spec.RegisterUnimplemented(r, log)

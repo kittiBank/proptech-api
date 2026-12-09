@@ -18,6 +18,38 @@ What was built, per issue. Newest on top. Add an entry when an issue is done (se
 
 ---
 
+## 2026-12-09 · #9 Platform services
+
+- **Branch:** feat/9-platform-services
+- **Done:**
+  - `internal/platform/crypto`: AES-256-GCM `Keyring` from `ENCRYPTION_KEYS` (`id:base64,…`) + `ENCRYPTION_ACTIVE_KEY`; `Encrypt(plaintext, aad)` → `Sealed{Ciphertext, Nonce, KeyID}` with a random 12-byte nonce, `Decrypt` by key id (rotation); associated data binds a ciphertext to its purpose and row; key material never in errors, `Sealed` prints no bytes
+  - `internal/platform/storage` (minio-go): `PresignPut` / `PresignGet` signed for `STORAGE_PUBLIC_URL` (browser host) without a network call, `PublicObjectURL` (public-read listing photos), `Stat` (confirm uploads), `Put`, `Get`, `Remove`, `ErrNotFound`; only configured buckets and relative keys without dot segments; `/readyz` check `minio` (every bucket exists)
+  - `internal/platform/mail`: SMTP sender on stdlib `net/smtp` (TLS none/starttls/tls, optional PLAIN auth, timeout from ctx + `SMTP_TIMEOUT`), MIME `multipart/alternative` text + HTML in quoted-printable, UTF-8 (Thai) subject, `Message-ID`, `Date` from the clock; refuses header injection; errors never contain the recipient; `Mask` for logs
+  - `internal/integrations`: `Modes` from `INTEGRATION_<NAME>=mock|live` for the 10 providers in API_SPEC §3, logged at startup by the API and worker, `mock` refused in production, `live` refused until an adapter exists; `LoadFixture[T]` for `mock/fixtures/*.json` (strict); `devoutbox` (Redis list `dev:outbox`, newest first, capped by `DEV_OUTBOX_MAX`, expires after `DEV_OUTBOX_TTL`); `devapi` with `GET /v1/dev/outbox` (`meta.mock: true`), every `/v1/dev/*` 404 unless `DEV_ENDPOINTS_ENABLED` (refused in production)
+  - API: connects to Redis on start (fail fast), builds the keyring and storage client (fail fast on bad config), `/readyz` = postgres + redis + minio. Worker: checks the SMTP config on start
+  - Config + `.env.example`: `STORAGE_*` (endpoint, SSL, public URL, keys, region, URL TTLs; reuses the `STORAGE_BUCKET_*` Compose vars), `ENCRYPTION_KEYS`, `ENCRYPTION_ACTIVE_KEY`, `SMTP_*` (worker), `INTEGRATION_*`, `DEV_ENDPOINTS_ENABLED`, `DEV_OUTBOX_MAX`, `DEV_OUTBOX_TTL`; API needs `REDIS_URL` now. Compose: `api` gets `REDIS_URL` and `STORAGE_ENDPOINT=minio:9000`, `worker` gets `SMTP_HOST=mailpit`
+  - `testinfra.StartMinIO`, `StartMailpit` (images checked against `compose.yaml`)
+  - Bruno `dev/outbox`; docs: API_SPEC §3 (switch names, mock framework), ARCHITECTURE + CODE_RULES §14 (one keyring, associated data), CODE_RULES §1/§15 (new packages, fixtures, files, email)
+- **API:** `/readyz` → ✅ (postgres, redis, minio), `GET /dev/outbox` → ✅
+- **Tests:** unit: crypto round trip, fresh nonce, wrong AAD/tampered/unknown key/bad nonce fail, rotation, invalid keyrings never leak keys; storage presign offline on the public host, TTL, bad bucket/key/TTL, config errors without the secret; mail MIME parsed back (Thai subject, parts, QP, line length), validation and header injection, config errors without the password, `Mask`; modes validate/log, fixtures strict; dev routes (envelope, `X-Mock`, empty → `[]`, store error → 500 without details, disabled → 404); config defaults/invalid/production rules for API and worker; router dev routes on/off and 501 for unbuilt dev routes; API fails fast on bad keys/storage config; worker fails fast on bad SMTP. Integration (testcontainers): MinIO presigned upload → `Stat` → private bucket refuses anonymous read, presigned read works, tampered signature refused; put/get/remove, public-read URL, `ErrNotFound`; health check fails on a missing bucket or no server; Mailpit receives a Thai text + HTML email (read back through its API); unreachable SMTP fails within the timeout; dev outbox capped, newest first, TTL set, bad entries skipped. By hand: API on the Compose stack → `/readyz` ready with all three checks, `/v1/dev/outbox` returns a pushed entry with `X-Mock: true`, `/v1/dev/oauth/google` 501; worker starts and is ready with the new config; `task test`, `task test:int`, lint (with the integration tag) pass
+- **Decisions:**
+  - `minio-go/v7` for S3 (developer decision 2026-12-09): small, presign API, works with S3/R2 later
+  - SMTP on stdlib `net/smtp`, no new dependency (developer decision)
+  - One keyring for every encrypted field, `ENCRYPTION_KEYS` / `ENCRYPTION_ACTIVE_KEY`, replacing `CHAT_ENCRYPTION_*` in the docs; AAD `<module>.<field>:<row id>` is required (developer decision)
+  - Dev outbox in a capped Redis list, not a table: SMS (API) and LINE (worker) are separate processes (developer decision)
+  - Presigned URLs are signed for `STORAGE_PUBLIC_URL`, I/O goes to `STORAGE_ENDPOINT`: in Compose the API reaches `minio:9000` but browsers reach `localhost:9000`, and the signature covers the host
+  - MinIO is a `/readyz` check, not a startup requirement (reads without files keep working); Redis is required at startup (sessions from BE-10)
+  - SMTP is configured on the worker only (it sends notifications); `SMTP_TLS` defaults to `starttls`, `.env.example` sets `none` for Mailpit
+  - `/v1/dev/*` enabled by `DEV_ENDPOINTS_ENABLED` (like `DOCS_ENABLED`), local and staging; unbuilt dev routes stay 501 when enabled
+  - Production can't start yet: every provider is mock and production refuses mocks (NFR-09), as intended until live adapters exist
+- **Follow-ups:**
+  - Upload size/type limits: presigned PUT can't cap size; the confirm endpoints (BE-17, BE-25) must check `Stat` size and type, or switch to presigned POST policies with `content-length-range`
+  - Production check that `ENCRYPTION_KEYS` isn't the `.env.example` key
+  - `devoutbox` keeps phone numbers unmasked on staging (that's its purpose); keep staging data to test accounts
+  - Worker storage client (invoices, exports, photo jobs) when its first job ships
+  - API Docker image 34.1 → 47.3 MB (minio-go)
+- **PR:** —
+
 ## 2026-12-04 · #8 Outbox, RabbitMQ consumers, scheduler, worker
 
 - **Branch:** feat/8-outbox-worker (on top of feat/7-db-foundation)

@@ -6,6 +6,8 @@ import (
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
+
+	"github.com/kittiBank/proptech-api/internal/integrations"
 )
 
 // clearEnv sets every variable the loader reads to empty so the host env never leaks into a test.
@@ -16,9 +18,17 @@ func clearEnv(t *testing.T) {
 		"HTTP_WRITE_TIMEOUT", "HTTP_IDLE_TIMEOUT", "SHUTDOWN_TIMEOUT", "READINESS_TIMEOUT",
 		"LOG_LEVEL", "LOG_FORMAT", "HTTP_MAX_BODY_BYTES", "CORS_ALLOWED_ORIGINS", "CORS_MAX_AGE", "DOCS_ENABLED",
 		"DB_URL", "DB_MAX_OPEN_CONNS", "DB_MAX_IDLE_CONNS", "DB_CONN_MAX_LIFETIME", "DB_CONN_MAX_IDLE_TIME",
-		"DB_SLOW_QUERY",
+		"DB_SLOW_QUERY", "REDIS_URL", "DEV_ENDPOINTS_ENABLED", "DEV_OUTBOX_MAX", "DEV_OUTBOX_TTL",
+		"STORAGE_ENDPOINT", "STORAGE_USE_SSL", "STORAGE_PUBLIC_URL", "STORAGE_ACCESS_KEY", "STORAGE_SECRET_KEY",
+		"STORAGE_REGION", "STORAGE_UPLOAD_URL_TTL", "STORAGE_DOWNLOAD_URL_TTL", "STORAGE_BUCKET_LISTING_PHOTOS",
+		"STORAGE_BUCKET_KYC", "STORAGE_BUCKET_INVOICES", "STORAGE_BUCKET_EXPORTS", "STORAGE_BUCKET_CHAT",
+		"ENCRYPTION_KEYS", "ENCRYPTION_ACTIVE_KEY",
+		"SMTP_HOST", "SMTP_PORT", "SMTP_USERNAME", "SMTP_PASSWORD", "SMTP_FROM", "SMTP_TLS", "SMTP_TIMEOUT",
 	} {
 		t.Setenv(k, "")
+	}
+	for _, p := range integrations.Providers() {
+		t.Setenv(p.EnvName(), "")
 	}
 }
 
@@ -28,7 +38,22 @@ func setRequired(t *testing.T) {
 	t.Setenv("APP_ENV", "local")
 	t.Setenv("CORS_ALLOWED_ORIGINS", "http://localhost:3000,http://admin.localhost:3000")
 	t.Setenv("DB_URL", testDBURL)
+	t.Setenv("REDIS_URL", testRedisURL)
+	t.Setenv("STORAGE_ENDPOINT", "localhost:9000")
+	t.Setenv("STORAGE_PUBLIC_URL", "http://localhost:9000")
+	t.Setenv("STORAGE_ACCESS_KEY", "proptech")
+	t.Setenv("STORAGE_SECRET_KEY", "storage-secret")
+	t.Setenv("STORAGE_BUCKET_LISTING_PHOTOS", "listing-photos")
+	t.Setenv("STORAGE_BUCKET_KYC", "kyc-documents")
+	t.Setenv("STORAGE_BUCKET_INVOICES", "invoices")
+	t.Setenv("STORAGE_BUCKET_EXPORTS", "data-exports")
+	t.Setenv("STORAGE_BUCKET_CHAT", "chat-attachments")
+	t.Setenv("ENCRYPTION_KEYS", testEncryptionKeys)
+	t.Setenv("ENCRYPTION_ACTIVE_KEY", "k1")
 }
+
+// testEncryptionKeys is one 32-byte key of zeros, for tests only.
+const testEncryptionKeys = "k1:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="
 
 const testDBURL = "postgres://u:p@localhost:5432/db?sslmode=disable"
 
