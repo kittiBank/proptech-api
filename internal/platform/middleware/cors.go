@@ -22,7 +22,7 @@ const (
 	corsMethods = "GET, POST, PUT, PATCH, DELETE"
 	// X-CSRF-Token is the header BE-10's CSRF check reads.
 	corsAllowHeaders  = "Content-Type, Accept, X-Request-Id, X-CSRF-Token"
-	corsExposeHeaders = "X-Request-Id, X-Mock"
+	corsExposeHeaders = "X-Request-Id, X-Mock, X-CSRF-Token"
 )
 
 // CORS allows credentialed requests from the configured origins only. Other origins get no CORS headers,

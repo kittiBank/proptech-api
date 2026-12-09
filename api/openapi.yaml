@@ -4,7 +4,7 @@ openapi: "3.1.0"
 info:
   title: PropertyHub API
   version: "0.1.0"
-  description: "Backend for PropertyHub (proptech-web). Source of truth for request and response shapes.\n\n- Every response uses the envelope `{ success, data, error, meta }` (API_SPEC.md §1) except `/healthz`, `/readyz`, `/metrics`, `/docs`, `/openapi.yaml`, `/ws` and the payment webhook.\n- Money is integer satang; time is UTC RFC 3339; JSON is camelCase.\n- Writes need the CSRF header (`X-CSRF-Token`) once identity ships (BE-10).\n- Operations that are in this contract but not built yet answer **501** `not_implemented`.\n- Imported from the FE TypeScript contract (proptech-web `src/types/api.ts`) in BE-05; edited here from now on."
+  description: "Backend for PropertyHub (proptech-web). Source of truth for request and response shapes.\n\n- Every response uses the envelope `{ success, data, error, meta }` (API_SPEC.md §1) except `/healthz`, `/readyz`, `/metrics`, `/docs`, `/openapi.yaml`, `/ws` and the payment webhook.\n- Money is integer satang; time is UTC RFC 3339; JSON is camelCase.\n- Writes (POST, PUT, PATCH, DELETE) from a browser must come from an allowed origin; signed-in writes must send `X-CSRF-Token` with the value the API returns in the `X-CSRF-Token` response header on every signed-in response (e.g. `GET /auth/me`). Otherwise 403 `forbidden`.\n- Operations that are in this contract but not built yet answer **501** `not_implemented`.\n- Imported from the FE TypeScript contract (proptech-web `src/types/api.ts`) in BE-05; edited here from now on."
 servers:
   - url: /v1
 tags:
@@ -69,7 +69,7 @@ paths:
       tags:
         - auth
       summary: Create an account and sign in
-      description: "CAPTCHA optional (mock). Uses a mocked third party: `meta.mock = true`. Public."
+      description: "Starts a session: sets the `ph_session` cookie (remembered) and sends the CSRF token in the `X-CSRF-Token` response header. Queues the verification email. 409 when the email has an account; 429 too many requests from this IP. Public."
       security: []
       requestBody:
         required: true
@@ -98,6 +98,8 @@ paths:
                     type: "null"
                   meta:
                     $ref: "#/components/schemas/Meta"
+        "403":
+          $ref: "#/components/responses/Forbidden"
         "409":
           $ref: "#/components/responses/Conflict"
         "413":
@@ -116,7 +118,7 @@ paths:
       tags:
         - auth
       summary: Sign in with email and password
-      description: Public.
+      description: "Starts a session (replacing the caller's old one): sets the `ph_session` cookie, persistent only when `remember`, and sends the CSRF token in `X-CSRF-Token`. 401 wrong email or password (same answer for an unknown email); 403 suspended or banned account; 429 too many attempts from this IP or failed attempts for this email. Public."
       security: []
       requestBody:
         required: true
@@ -147,6 +149,8 @@ paths:
                     $ref: "#/components/schemas/Meta"
         "401":
           $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
         "413":
           $ref: "#/components/responses/PayloadTooLarge"
         "422":
@@ -161,7 +165,7 @@ paths:
       tags:
         - auth
       summary: Sign out this device
-      description: Any signed-in user.
+      description: "Ends this device's session and clears the cookie. Needs `X-CSRF-Token`. Any signed-in user."
       security:
         - session: []
       responses:
@@ -187,6 +191,8 @@ paths:
                     $ref: "#/components/schemas/Meta"
         "401":
           $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
         "500":
           $ref: "#/components/responses/Internal"
   /auth/oauth/{provider}:
@@ -236,7 +242,7 @@ paths:
       tags:
         - auth
       summary: Verify the email address
-      description: Public.
+      description: "Marks the token's account verified and returns it. Never signs in. A used link of an already verified account answers 200 again. 400 invalid or used link, 410 expired. Public."
       security: []
       requestBody:
         required: true
@@ -278,6 +284,8 @@ paths:
           $ref: "#/components/responses/PayloadTooLarge"
         "422":
           $ref: "#/components/responses/ValidationFailed"
+        "429":
+          $ref: "#/components/responses/RateLimited"
         "500":
           $ref: "#/components/responses/Internal"
   /auth/resend-verification:
@@ -286,7 +294,7 @@ paths:
       tags:
         - auth
       summary: Send the verification email again
-      description: Any signed-in user.
+      description: "Queues a new verification email (older links stop working); nothing to send when already verified. Needs `X-CSRF-Token`. 429 after 3 emails in 15 min. Any signed-in user."
       security:
         - session: []
       responses:
@@ -312,6 +320,8 @@ paths:
                     $ref: "#/components/schemas/Meta"
         "401":
           $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
         "429":
           $ref: "#/components/responses/RateLimited"
         "500":
@@ -322,7 +332,7 @@ paths:
       tags:
         - auth
       summary: Email a password reset link
-      description: "202 whether or not the account exists. Email via Mailpit locally. Public."
+      description: "202 whether or not the account exists (and when this account already got 3 emails in 15 min). Email via Mailpit locally; the link opens `/reset-password?token=` on the site and works for 1 hour. 429 too many requests from this IP. Public."
       security: []
       requestBody:
         required: true
@@ -365,7 +375,7 @@ paths:
       tags:
         - auth
       summary: Set a new password with a reset token
-      description: Signs out every device. Public.
+      description: "Sets the new password (same rules as sign-up, 422 otherwise), voids the other reset links and signs out every device. 400 invalid or used link, 410 expired. Public."
       security: []
       requestBody:
         required: true
@@ -402,6 +412,8 @@ paths:
           $ref: "#/components/responses/PayloadTooLarge"
         "422":
           $ref: "#/components/responses/ValidationFailed"
+        "429":
+          $ref: "#/components/responses/RateLimited"
         "500":
           $ref: "#/components/responses/Internal"
   /auth/me:
@@ -410,8 +422,9 @@ paths:
       tags:
         - auth
       summary: The signed-in user
-      description: "401 when signed out. Any signed-in user."
+      description: "The signed-in user, or `data: null` when signed out (never 401). Signed in, the response carries the CSRF token in `X-CSRF-Token`. Public."
       security:
+        - {}
         - session: []
       responses:
         "200":
@@ -436,8 +449,6 @@ paths:
                     type: "null"
                   meta:
                     $ref: "#/components/schemas/Meta"
-        "401":
-          $ref: "#/components/responses/Unauthenticated"
         "500":
           $ref: "#/components/responses/Internal"
   /me/profile:
@@ -8083,8 +8094,8 @@ components:
     session:
       type: apiKey
       in: cookie
-      name: session
-      description: Site session cookie (httpOnly). Name final in BE-10.
+      name: ph_session
+      description: "Site session cookie: opaque, httpOnly, SameSite=Lax (BE-10). Signed-in writes also need the `X-CSRF-Token` header."
     adminSession:
       type: apiKey
       in: cookie

@@ -1,0 +1,24 @@
+meta {
+  name: Resend verification
+  type: http
+  seq: 5
+}
+
+post {
+  url: {{baseUrl}}/auth/resend-verification
+  body: none
+  auth: none
+}
+
+headers {
+  Origin: http://localhost:3000
+  X-CSRF-Token: {{csrf}}
+}
+
+assert {
+  res.status: eq 202
+}
+
+docs {
+  Signed in only. Run Register first (the demo account is already verified: 202, nothing sent).
+}

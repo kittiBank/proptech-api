@@ -16,7 +16,8 @@ import (
 
 func TestSeedDB(t *testing.T) {
 	pg := testinfra.StartPostgres(t)
-	cfg := config.Tool{AppEnv: config.EnvLocal, DB: testinfra.DBConfig(pg.DSN)}
+	cfg := config.Tool{AppEnv: config.EnvLocal, DB: testinfra.DBConfig(pg.DSN),
+		Password: config.Password{MemoryKiB: 1024, Iterations: 1, Parallelism: 1}}
 	ctx := t.Context()
 
 	assert.ErrorIs(t, seedDB(ctx, cfg, discard, nil), errPending, "fresh database")

@@ -1,0 +1,8 @@
+meta {
+  name: auth
+  seq: 3
+}
+
+docs {
+  Site sign-in (BE-10). The session is the `ph_session` cookie (Bruno keeps it). Signed-in writes need `X-CSRF-Token`: `me`, `register` and `login` save it into the `csrf` variable. Demo account after `task seed`: somying@example.com / Password1. Emails arrive in Mailpit (http://localhost:8025).
+}

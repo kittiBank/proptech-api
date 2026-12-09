@@ -15,7 +15,7 @@ export interface paths {
         put?: never;
         /**
          * Create an account and sign in
-         * @description CAPTCHA optional (mock). Uses a mocked third party: `meta.mock = true`. Public.
+         * @description Starts a session: sets the `ph_session` cookie (remembered) and sends the CSRF token in the `X-CSRF-Token` response header. Queues the verification email. 409 when the email has an account; 429 too many requests from this IP. Public.
          */
         post: operations["register"];
         delete?: never;
@@ -35,7 +35,7 @@ export interface paths {
         put?: never;
         /**
          * Sign in with email and password
-         * @description Public.
+         * @description Starts a session (replacing the caller's old one): sets the `ph_session` cookie, persistent only when `remember`, and sends the CSRF token in `X-CSRF-Token`. 401 wrong email or password (same answer for an unknown email); 403 suspended or banned account; 429 too many attempts from this IP or failed attempts for this email. Public.
          */
         post: operations["login"];
         delete?: never;
@@ -55,7 +55,7 @@ export interface paths {
         put?: never;
         /**
          * Sign out this device
-         * @description Any signed-in user.
+         * @description Ends this device's session and clears the cookie. Needs `X-CSRF-Token`. Any signed-in user.
          */
         post: operations["logout"];
         delete?: never;
@@ -95,7 +95,7 @@ export interface paths {
         put?: never;
         /**
          * Verify the email address
-         * @description Public.
+         * @description Marks the token's account verified and returns it. Never signs in. A used link of an already verified account answers 200 again. 400 invalid or used link, 410 expired. Public.
          */
         post: operations["verifyEmail"];
         delete?: never;
@@ -115,7 +115,7 @@ export interface paths {
         put?: never;
         /**
          * Send the verification email again
-         * @description Any signed-in user.
+         * @description Queues a new verification email (older links stop working); nothing to send when already verified. Needs `X-CSRF-Token`. 429 after 3 emails in 15 min. Any signed-in user.
          */
         post: operations["resendVerification"];
         delete?: never;
@@ -135,7 +135,7 @@ export interface paths {
         put?: never;
         /**
          * Email a password reset link
-         * @description 202 whether or not the account exists. Email via Mailpit locally. Public.
+         * @description 202 whether or not the account exists (and when this account already got 3 emails in 15 min). Email via Mailpit locally; the link opens `/reset-password?token=` on the site and works for 1 hour. 429 too many requests from this IP. Public.
          */
         post: operations["forgotPassword"];
         delete?: never;
@@ -155,7 +155,7 @@ export interface paths {
         put?: never;
         /**
          * Set a new password with a reset token
-         * @description Signs out every device. Public.
+         * @description Sets the new password (same rules as sign-up, 422 otherwise), voids the other reset links and signs out every device. 400 invalid or used link, 410 expired. Public.
          */
         post: operations["resetPassword"];
         delete?: never;
@@ -173,7 +173,7 @@ export interface paths {
         };
         /**
          * The signed-in user
-         * @description 401 when signed out. Any signed-in user.
+         * @description The signed-in user, or `data: null` when signed out (never 401). Signed in, the response carries the CSRF token in `X-CSRF-Token`. Public.
          */
         get: operations["getSession"];
         put?: never;
@@ -4991,6 +4991,7 @@ export interface operations {
                     };
                 };
             };
+            403: components["responses"]["Forbidden"];
             409: components["responses"]["Conflict"];
             413: components["responses"]["PayloadTooLarge"];
             422: components["responses"]["ValidationFailed"];
@@ -5028,6 +5029,7 @@ export interface operations {
                 };
             };
             401: components["responses"]["Unauthenticated"];
+            403: components["responses"]["Forbidden"];
             413: components["responses"]["PayloadTooLarge"];
             422: components["responses"]["ValidationFailed"];
             429: components["responses"]["RateLimited"];
@@ -5059,6 +5061,7 @@ export interface operations {
                 };
             };
             401: components["responses"]["Unauthenticated"];
+            403: components["responses"]["Forbidden"];
             500: components["responses"]["Internal"];
         };
     };
@@ -5127,6 +5130,7 @@ export interface operations {
             410: components["responses"]["Gone"];
             413: components["responses"]["PayloadTooLarge"];
             422: components["responses"]["ValidationFailed"];
+            429: components["responses"]["RateLimited"];
             500: components["responses"]["Internal"];
         };
     };
@@ -5155,6 +5159,7 @@ export interface operations {
                 };
             };
             401: components["responses"]["Unauthenticated"];
+            403: components["responses"]["Forbidden"];
             429: components["responses"]["RateLimited"];
             500: components["responses"]["Internal"];
         };
@@ -5225,6 +5230,7 @@ export interface operations {
             410: components["responses"]["Gone"];
             413: components["responses"]["PayloadTooLarge"];
             422: components["responses"]["ValidationFailed"];
+            429: components["responses"]["RateLimited"];
             500: components["responses"]["Internal"];
         };
     };
@@ -5252,7 +5258,6 @@ export interface operations {
                     };
                 };
             };
-            401: components["responses"]["Unauthenticated"];
             500: components["responses"]["Internal"];
         };
     };

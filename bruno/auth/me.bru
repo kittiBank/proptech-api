@@ -1,0 +1,25 @@
+meta {
+  name: Me
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{baseUrl}}/auth/me
+  body: none
+  auth: none
+}
+
+script:post-response {
+  const t = res.getHeader("x-csrf-token");
+  if (t) bru.setVar("csrf", t);
+}
+
+assert {
+  res.status: eq 200
+  res.body.success: eq true
+}
+
+docs {
+  The signed-in user, or `data: null` when signed out.
+}

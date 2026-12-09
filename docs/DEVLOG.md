@@ -18,6 +18,35 @@ What was built, per issue. Newest on top. Add an entry when an issue is done (se
 
 ---
 
+## 2026-12-09 · #10 Identity: auth, sessions, CSRF, RBAC
+
+- **Branch:** feat/10-identity-auth
+- **Done:**
+  - Migration `create_identity_users`: `users` (unique `lower(email)` among undeleted, CHECKs on enums), `auth_tokens` (hash only, purpose, expiry, single use), `user_consents` (append-only, version per document)
+  - `internal/platform/password` (argon2id PHC strings, rehash on old params, `DummyVerify` for unknown emails), `ratelimit` (Redis fixed windows, hashed keys), `session` (opaque 256-bit token, Redis keyed by its SHA-256, per-user index, sliding idle TTL + max lifetime, cookie helpers), `auth` (Session/CSRF middleware, `RequireAuth`, `RequireRole`, principal in ctx)
+  - Module `identity`: register, login, logout, me, verify-email, resend-verification, forgot-password, reset-password; consents recorded at sign-up; jobs `user.send_verification_email` / `user.send_password_reset` through the outbox; worker `Mailer` mints the token (only the hash stored, older links voided) and sends a Thai text + HTML email
+  - Seeder `identity`: FE demo account somying@example.com / Password1 (verified, onboarded, seeker)
+  - Config + `.env.example`: `SESSION_*`, `PASSWORD_ARGON2_*`, `AUTH_*` limits and link TTLs, `LEGAL_*_VERSION`, `WEB_URL` (worker); CORS exposes `X-CSRF-Token`
+  - OpenAPI: cookie `ph_session`, `/auth/me` 200 `null` when signed out, 403/429 where they happen, CSRF notes; `apispec.Contract` validates real responses against the spec
+  - Bruno `auth/*`
+- **API:** `/auth/register`, `/auth/login`, `/auth/logout`, `/auth/me`, `/auth/verify-email`, `/auth/resend-verification`, `/auth/forgot-password`, `/auth/reset-password` → ✅
+- **Tests:** unit: password hash/verify/rehash/malformed; rate limit windows; session create/get/slide/max lifetime/delete user; middleware (cookie, CSRF origin + token, blocked user, roles); service rules (validation, duplicate email, wrong password = unknown email, per-email lockout, blocked account after correct password, rehash, tokens bad/used/expired, idempotent verify, reset signs out everywhere, limits); mailer (link, hash stored, older links voided, skips verified/blocked/gone, send error retried, no email in errors); config. Integration (Postgres + Redis, cookie-jar client, every response checked against `openapi.yaml`): register → email job → logout → verify → login; forgot → reset → every device signed out; per-email lockout; CSRF/foreign origin/roles/suspended; seeded demo login. By hand: API + worker on the Compose stack, register → Mailpit email → link verifies; demo login; migration down/up
+- **Decisions (developer, 2026-12-09):**
+  - CSRF = allowed Origin/Referer + per-session token in `X-CSRF-Token` (response header, sent back on writes); requests with neither Origin nor Referer pass the origin check (non-browser clients) but still need the token when signed in
+  - Auth emails are outbox jobs; the worker mints the token so the raw token is never in the outbox table
+  - Verifying an email never signs in
+  - Sessions: remembered = 30 days sliding idle, 90 days max; not remembered = browser-session cookie, 12 h idle
+  - `/auth/me` signed out = 200 `data: null` (spec description fixed)
+  - Failed logins limited per email (5 / 15 min) even with the right password afterwards; per-IP limit on all public auth writes
+- **Follow-ups:**
+  - `Retry-After` header on 429
+  - Client IP from `RemoteAddr` only: trusted proxy / `X-Forwarded-For` before deploying behind a proxy
+  - Per-email lockout lets anyone lock an account for 15 min (tradeoff; consider CAPTCHA after N failures)
+  - CAPTCHA mock (API_SPEC §3) not wired into register yet
+  - FE (INT-10): `credentials: "include"`, read `X-CSRF-Token` from responses and send it on writes, refetch `/auth/me` after verify, handle 422 (password rules) vs 400 (bad link)
+  - Expired/used `auth_tokens` cleanup job
+- **PR:** —
+
 ## 2026-12-09 · #9 Platform services
 
 - **Branch:** feat/9-platform-services

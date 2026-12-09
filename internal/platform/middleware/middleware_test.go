@@ -213,6 +213,7 @@ func TestCORS_simpleRequestAllowed(t *testing.T) {
 	assert.Equal(t, "true", rec.Header().Get("Access-Control-Allow-Credentials"))
 	assert.Contains(t, rec.Header().Get("Access-Control-Expose-Headers"), "X-Request-Id")
 	assert.Contains(t, rec.Header().Get("Access-Control-Expose-Headers"), "X-Mock")
+	assert.Contains(t, rec.Header().Get("Access-Control-Expose-Headers"), "X-CSRF-Token", "the FE reads the token from responses")
 	assert.Contains(t, rec.Header().Values("Vary"), "Origin")
 }
 

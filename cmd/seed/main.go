@@ -23,9 +23,11 @@ import (
 
 	"github.com/kittiBank/proptech-api/db/migrations"
 	"github.com/kittiBank/proptech-api/db/seed/fixtures"
+	"github.com/kittiBank/proptech-api/internal/modules/identity"
 	"github.com/kittiBank/proptech-api/internal/platform/config"
 	"github.com/kittiBank/proptech-api/internal/platform/db"
 	"github.com/kittiBank/proptech-api/internal/platform/logger"
+	"github.com/kittiBank/proptech-api/internal/platform/password"
 	"github.com/kittiBank/proptech-api/internal/platform/seed"
 )
 
@@ -101,12 +103,14 @@ func seedDB(ctx context.Context, cfg config.Tool, log *slog.Logger, only []strin
 		return errPending
 	}
 
-	r := seed.NewRunner(db.NewTxManager(g), seed.NewFixtures(fixtures.FS), log, seeders(g)...)
+	r := seed.NewRunner(db.NewTxManager(g), seed.NewFixtures(fixtures.FS), log, seeders(g, cfg)...)
 	return r.Run(ctx, cfg.AppEnv, only)
 }
 
 // seeders lists every module's seeder, dependencies first (identity before catalog).
 // Each module that owns tables adds one here, e.g. catalog.Seeder(g).
-func seeders(_ *gorm.DB) []seed.Seeder {
-	return nil
+func seeders(g *gorm.DB, cfg config.Tool) []seed.Seeder {
+	return []seed.Seeder{
+		identity.Seeder(g, password.NewHasher(cfg.Password.Params())),
+	}
 }

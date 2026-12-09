@@ -183,12 +183,13 @@ return fmt.Errorf("load thread %s: %w", id, err)     // wrap unknown errors with
 4. `CORS` (web + admin origins from env)
 5. `BodyLimit` (413 `payload_too_large`)
 6. `MockTracking` (lets mock adapters set `meta.mock`)
-7. `RateLimit` (Redis)
-8. `Session` (loads user from cookie)
-9. `CSRF` (writes only)
+7. `RateLimit` (Redis): per route inside the service, not a global middleware (`internal/platform/ratelimit`, fixed windows; rules from env)
+8. `Session` (loads user from the `ph_session` cookie, sends the session's `X-CSRF-Token` response header)
+9. `CSRF` (writes only): Origin/Referer must be an allowed origin; signed-in writes must send `X-CSRF-Token`
 10. `RequireAuth` / `RequireRole(...)` per route group
 
-1–6 are in `internal/platform/middleware` (BE-04); 7–10 come with identity (BE-10).
+1–6 are in `internal/platform/middleware` (BE-04); 8–10 in `internal/platform/auth` (BE-10).
+Sessions are opaque random tokens in Redis (`internal/platform/session`, only the SHA-256 is a key); passwords are argon2id (`internal/platform/password`). A module that needs the user reads `auth.UserID(ctx)` / `auth.FromContext(ctx)`, never the cookie.
 `/healthz` and `/readyz` go through the chain but log at DEBUG.
 
 ## 9. Config and env

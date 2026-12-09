@@ -47,6 +47,10 @@ type Config struct {
 	Encryption   Encryption   `envPrefix:"ENCRYPTION_"`
 	Integrations Integrations `envPrefix:"INTEGRATION_"`
 	Dev          Dev          `envPrefix:"DEV_"`
+	Session      Session      `envPrefix:"SESSION_"`
+	Password     Password     `envPrefix:"PASSWORD_ARGON2_"`
+	Auth         Auth         `envPrefix:"AUTH_"`
+	Legal        Legal        `envPrefix:"LEGAL_"`
 }
 
 // HTTP holds the API server settings.
@@ -87,6 +91,8 @@ type Tool struct {
 	AppEnv Env `env:"APP_ENV,required,notEmpty"`
 	Log    Log `envPrefix:"LOG_"`
 	DB     DB  `envPrefix:"DB_"`
+	// Password hashes the seeded demo account.
+	Password Password `envPrefix:"PASSWORD_ARGON2_"`
 }
 
 // Worker is the config for cmd/worker: consumers, outbox relay, scheduler and a small health server.
@@ -105,6 +111,10 @@ type Worker struct {
 	Scheduler         Scheduler         `envPrefix:"SCHEDULER_"`
 	SMTP              SMTP              `envPrefix:"SMTP_"`
 	Integrations      Integrations      `envPrefix:"INTEGRATION_"`
+	// Auth: emailed link lifetimes for the identity mailer.
+	Auth Auth `envPrefix:"AUTH_"`
+	// WebURL is the site the emailed links open.
+	WebURL string `env:"WEB_URL,required,notEmpty"`
 }
 
 // RabbitMQ holds the broker connection and consumer settings.
@@ -174,7 +184,7 @@ func LoadTool() (Tool, error) {
 	if err != nil {
 		return Tool{}, fmt.Errorf("parse env: %w", err)
 	}
-	if err := errors.Join(validateEnv(cfg.AppEnv), cfg.Log.validate(), cfg.DB.validate()); err != nil {
+	if err := errors.Join(validateEnv(cfg.AppEnv), cfg.Log.validate(), cfg.DB.validate(), cfg.Password.Params().Validate()); err != nil {
 		return Tool{}, fmt.Errorf("invalid config: %w", err)
 	}
 	return cfg, nil
@@ -199,7 +209,7 @@ func LoadWorker() (Worker, error) {
 
 func (w Worker) validate() error {
 	errs := []error{validateEnv(w.AppEnv), w.Log.validate(), w.DB.validate(), w.Redis.validate(),
-		w.Integrations.Modes().Validate(w.AppEnv == EnvProduction)}
+		w.Integrations.Modes().Validate(w.AppEnv == EnvProduction), w.Auth.validate(), validateWebURL(w.WebURL)}
 	if strings.TrimSpace(w.HTTPAddr) == "" {
 		errs = append(errs, errors.New("WORKER_HTTP_ADDR must not be empty"))
 	}
@@ -247,7 +257,8 @@ func (w Worker) validate() error {
 // validate checks values the env parser cannot (enums, ranges).
 func (c Config) validate() error {
 	errs := []error{validateEnv(c.AppEnv), c.Log.validate(), c.DB.validate(), c.Redis.validate(),
-		c.Storage.validate(), c.Dev.validate(c.AppEnv), c.Integrations.Modes().Validate(c.AppEnv == EnvProduction)}
+		c.Storage.validate(), c.Dev.validate(c.AppEnv), c.Integrations.Modes().Validate(c.AppEnv == EnvProduction),
+		c.Session.validate(c.AppEnv), c.Password.Params().Validate(), c.Auth.validate()}
 	if strings.TrimSpace(c.HTTP.Addr) == "" {
 		errs = append(errs, errors.New("HTTP_ADDR must not be empty"))
 	}

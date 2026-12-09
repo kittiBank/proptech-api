@@ -2,7 +2,7 @@
 // consumers and the scheduler, plus /healthz and /readyz for the container healthcheck.
 //
 // Reads APP_ENV, LOG_*, DB_*, RABBITMQ_*, REDIS_*, OUTBOX_*, PROCESSED_MESSAGES_*, SCHEDULER_*,
-// SMTP_*, INTEGRATION_*, WORKER_HTTP_ADDR (config.LoadWorker). Run it with `task worker`.
+// SMTP_*, INTEGRATION_*, AUTH_*, WEB_URL, WORKER_HTTP_ADDR (config.LoadWorker). Run it with `task worker`.
 package main
 
 import (
@@ -25,6 +25,7 @@ import (
 	"golang.org/x/sync/errgroup"
 	"gorm.io/gorm"
 
+	"github.com/kittiBank/proptech-api/internal/modules/identity"
 	"github.com/kittiBank/proptech-api/internal/platform/clock"
 	"github.com/kittiBank/proptech-api/internal/platform/config"
 	"github.com/kittiBank/proptech-api/internal/platform/db"
@@ -71,8 +72,8 @@ func main() {
 // when one is unreachable or the RabbitMQ connection drops: the container restarts and reconnects.
 func run(ctx context.Context, cfg config.Worker, log *slog.Logger) error {
 	cfg.Integrations.Modes().Log(log)
-	// The notification consumer (BE-27) sends with it; building it now fails fast on a bad SMTP_* config.
-	if _, err := mail.New(mailConfig(cfg.SMTP), clock.System()); err != nil {
+	sender, err := mail.New(mailConfig(cfg.SMTP), clock.System())
+	if err != nil {
 		return fmt.Errorf("smtp: %w", err)
 	}
 
@@ -98,7 +99,7 @@ func run(ctx context.Context, cfg config.Worker, log *slog.Logger) error {
 	}
 	defer func() { _ = rdb.Close() }()
 
-	return work(ctx, cfg, log, g, conn, rdb, pgCheck, mq.HealthCheck(conn), redisx.HealthCheck(rdb))
+	return work(ctx, cfg, log, g, conn, rdb, sender, pgCheck, mq.HealthCheck(conn), redisx.HealthCheck(rdb))
 }
 
 // mailConfig maps the env config to the mail package's config.
@@ -111,9 +112,10 @@ func mailConfig(s config.SMTP) mail.Config {
 
 // consumers lists every queue the worker consumes. Module consumers go here (CODE_RULES §1: each
 // module's consumers.go), next to the platform cleanup jobs.
-func consumers(cleaner *outbox.Cleaner) []mq.Consumer {
+func consumers(cleaner *outbox.Cleaner, identityMailer *identity.Mailer) []mq.Consumer {
 	return slices.Concat(
 		cleaner.Consumers(),
+		identityMailer.Consumers(),
 	)
 }
 
@@ -143,12 +145,15 @@ func newScheduler(cfg config.Worker, rdb *redis.Client, pub scheduler.JobPublish
 // work declares the topology, then runs the relay, the consumers, the scheduler and the health
 // server until ctx is cancelled or one of them fails.
 func work(ctx context.Context, cfg config.Worker, log *slog.Logger, g *gorm.DB, conn *amqp.Connection,
-	rdb *redis.Client, checks ...health.Checker) error {
+	rdb *redis.Client, sender mail.Sender, checks ...health.Checker) error {
 	clk := clock.System()
 	day := 24 * time.Hour
 	cleaner := outbox.NewCleaner(g, clk,
 		time.Duration(cfg.Outbox.RetentionDays)*day, time.Duration(cfg.ProcessedMessages.RetentionDays)*day)
-	cs := consumers(cleaner)
+	mailer := identity.NewMailer(identity.NewRepository(g), sender, clk, identity.Config{
+		VerifyTokenTTL: cfg.Auth.VerifyTokenTTL, ResetTokenTTL: cfg.Auth.ResetTokenTTL, WebURL: cfg.WebURL,
+	})
+	cs := consumers(cleaner, mailer)
 
 	ch, err := conn.Channel()
 	if err != nil {

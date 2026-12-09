@@ -1,0 +1,25 @@
+meta {
+  name: Verify email
+  type: http
+  seq: 6
+}
+
+post {
+  url: {{baseUrl}}/auth/verify-email
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "token": "{{verifyToken}}"
+  }
+}
+
+assert {
+  res.status: eq 200
+}
+
+docs {
+  Set `verifyToken` from the link in the Mailpit email (`/verify-email?token=…`). Doesn't sign in.
+}
