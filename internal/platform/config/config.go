@@ -41,7 +41,12 @@ type Config struct {
 	CORS             CORS          `envPrefix:"CORS_"`
 	DB               DB            `envPrefix:"DB_"`
 	// DocsEnabled serves Swagger UI (/docs) and the spec (/v1/openapi.yaml). Local and staging only.
-	DocsEnabled bool `env:"DOCS_ENABLED" envDefault:"false"`
+	DocsEnabled  bool         `env:"DOCS_ENABLED" envDefault:"false"`
+	Redis        Redis        `envPrefix:"REDIS_"`
+	Storage      Storage      `envPrefix:"STORAGE_"`
+	Encryption   Encryption   `envPrefix:"ENCRYPTION_"`
+	Integrations Integrations `envPrefix:"INTEGRATION_"`
+	Dev          Dev          `envPrefix:"DEV_"`
 }
 
 // HTTP holds the API server settings.
@@ -98,6 +103,8 @@ type Worker struct {
 	Outbox            Outbox            `envPrefix:"OUTBOX_"`
 	ProcessedMessages ProcessedMessages `envPrefix:"PROCESSED_MESSAGES_"`
 	Scheduler         Scheduler         `envPrefix:"SCHEDULER_"`
+	SMTP              SMTP              `envPrefix:"SMTP_"`
+	Integrations      Integrations      `envPrefix:"INTEGRATION_"`
 }
 
 // RabbitMQ holds the broker connection and consumer settings.
@@ -191,16 +198,14 @@ func LoadWorker() (Worker, error) {
 }
 
 func (w Worker) validate() error {
-	errs := []error{validateEnv(w.AppEnv), w.Log.validate(), w.DB.validate()}
+	errs := []error{validateEnv(w.AppEnv), w.Log.validate(), w.DB.validate(), w.Redis.validate(),
+		w.Integrations.Modes().Validate(w.AppEnv == EnvProduction)}
 	if strings.TrimSpace(w.HTTPAddr) == "" {
 		errs = append(errs, errors.New("WORKER_HTTP_ADDR must not be empty"))
 	}
 	// Only the scheme is reported: the URLs hold passwords.
 	if u, err := url.Parse(w.RabbitMQ.URL); err != nil || (u.Scheme != "amqp" && u.Scheme != "amqps") {
 		errs = append(errs, errors.New("RABBITMQ_URL must be an amqp:// URL"))
-	}
-	if u, err := url.Parse(w.Redis.URL); err != nil || (u.Scheme != "redis" && u.Scheme != "rediss") {
-		errs = append(errs, errors.New("REDIS_URL must be a redis:// URL"))
 	}
 	if w.RabbitMQ.Prefetch < 1 || w.RabbitMQ.Prefetch > 1000 {
 		errs = append(errs, errors.New("RABBITMQ_PREFETCH must be between 1 and 1000"))
@@ -241,7 +246,8 @@ func (w Worker) validate() error {
 
 // validate checks values the env parser cannot (enums, ranges).
 func (c Config) validate() error {
-	errs := []error{validateEnv(c.AppEnv), c.Log.validate(), c.DB.validate()}
+	errs := []error{validateEnv(c.AppEnv), c.Log.validate(), c.DB.validate(), c.Redis.validate(),
+		c.Storage.validate(), c.Dev.validate(c.AppEnv), c.Integrations.Modes().Validate(c.AppEnv == EnvProduction)}
 	if strings.TrimSpace(c.HTTP.Addr) == "" {
 		errs = append(errs, errors.New("HTTP_ADDR must not be empty"))
 	}

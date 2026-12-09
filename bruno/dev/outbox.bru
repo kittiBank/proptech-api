@@ -1,0 +1,21 @@
+meta {
+  name: Dev outbox (sent SMS / LINE)
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{baseUrl}}/dev/outbox
+  body: none
+  auth: none
+}
+
+assert {
+  res.status: eq 200
+  res.body.success: eq true
+  res.body.meta.mock: eq true
+}
+
+docs {
+  Newest first. Empty until a mock SMS (OTP, BE-12) or LINE message (BE-27) is sent.
+}

@@ -13,7 +13,10 @@ cmd/
 api/openapi.yaml          # contract (edit by hand); api/openapi.d.ts = generated TS types for the FE
 internal/
   platform/               # shared, no business logic
-    config/  db/  httpx/  middleware/  apperr/  crypto/  storage/  clock/  logger/  health/  redisx/
+    config/  db/  httpx/  middleware/  apperr/  clock/  logger/  health/  redisx/
+    crypto/               # AES-256-GCM keyring (ENCRYPTION_KEYS) for chat, TOTP, ID numbers
+    storage/              # S3/MinIO: presigned PUT/GET URLs, Stat, Put, Get, Remove, /readyz check
+    mail/                 # SMTP sender (Mailpit locally), MIME with Thai subjects, Mask for logs
     mq/                   # RabbitMQ: message format, topology, confirmed publisher, consumer runner
     outbox/               # outbox Writer (Event/Job/Delayed), Relay, Inbox (processed_messages), cleanup jobs
     scheduler/            # gocron + Redis lock; ticks publish job messages
@@ -35,8 +38,10 @@ internal/
       consumers.go        # RabbitMQ handlers this module owns
       routes.go           # Register(r chi.Router, deps)
       *_test.go
-  integrations/
+  integrations/             # Modes (INTEGRATION_<NAME>), MarkMock, LoadFixture
     <provider>/ port.go  mock/  live/
+    devoutbox/              # Redis list of SMS/LINE the mocks "sent"
+    devapi/                 # /v1/dev/* routes (DEV_ENDPOINTS_ENABLED)
 db/migrations/            # goose SQL: 20261201120000_create_listings.sql (embedded into the binaries)
 db/schema.sql             # full schema after all migrations (`task db:schema`, never edit by hand)
 db/seed/fixtures/         # JSON exported from the FE mocks (`task seed:export`, never edit by hand)
@@ -227,15 +232,20 @@ return fmt.Errorf("load thread %s: %w", id, err)     // wrap unknown errors with
 
 ## 14. Sensitive data
 
-- **Chat bodies:** encrypt with `crypto.Encrypt` (AES-256-GCM) in the messaging repository before saving; store `ciphertext`, `nonce`, `key_id`. Decrypt only when returning to a participant or to an admin on a reported thread (audit-logged).
-- Keys only from env (`CHAT_ENCRYPTION_KEYS`, `CHAT_ENCRYPTION_ACTIVE_KEY`); never in code, logs or messages.
+- **Chat bodies:** encrypt with `Keyring.Encrypt` (AES-256-GCM) in the messaging repository before saving; store `ciphertext`, `nonce`, `key_id`. Decrypt only when returning to a participant or to an admin on a reported thread (audit-logged).
+- **Associated data is required:** pass `<module>.<field>:<row id>` (e.g. `chat.message:01J…`) to `Encrypt` and the same to `Decrypt`, so ciphertexts can't be swapped between rows or purposes.
+- Keys only from env (`ENCRYPTION_KEYS`, `ENCRYPTION_ACTIVE_KEY`), one keyring for every encrypted field; never in code, logs or messages.
 - KYC files: private bucket, signed URLs ≤ 5 min, every view audit-logged.
 
 ## 15. Integrations
 
 - Port interface in `internal/integrations/<provider>/port.go`; `mock/` implements it now, `live/` later.
 - Modules get adapters through constructor injection; never import `mock` or `live` directly.
-- Fixtures in `mock/fixtures/*.json` shaped like the real provider responses.
+- Fixtures in `mock/fixtures/*.json` shaped like the real provider responses; embed them and read with `integrations.LoadFixture[T]`.
+- Every mock call runs `integrations.MarkMock(ctx)`. A provider's mode comes from `INTEGRATION_<NAME>` (`config.Integrations`); `cmd/*` picks the mock or live adapter from it.
+- Mock SMS/LINE "send" by writing to `devoutbox.Store`; developers read it at `GET /v1/dev/outbox`. Other dev helpers (fake consent page, payment webhooks) go in `integrations/devapi`.
+- **Files:** browsers upload and download with presigned URLs (`storage.PresignPut/PresignGet`, TTLs `STORAGE_UPLOAD_URL_TTL`, `STORAGE_DOWNLOAD_URL_TTL`); the confirm endpoint checks the object with `Stat` before using it. The API never proxies file bytes.
+- **Email** goes through `mail.Sender`; log recipients only with `mail.Mask`.
 
 ## 16. Tests
 

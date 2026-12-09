@@ -2,7 +2,7 @@
 // consumers and the scheduler, plus /healthz and /readyz for the container healthcheck.
 //
 // Reads APP_ENV, LOG_*, DB_*, RABBITMQ_*, REDIS_*, OUTBOX_*, PROCESSED_MESSAGES_*, SCHEDULER_*,
-// WORKER_HTTP_ADDR (config.LoadWorker). Run it with `task worker`.
+// SMTP_*, INTEGRATION_*, WORKER_HTTP_ADDR (config.LoadWorker). Run it with `task worker`.
 package main
 
 import (
@@ -30,6 +30,7 @@ import (
 	"github.com/kittiBank/proptech-api/internal/platform/db"
 	"github.com/kittiBank/proptech-api/internal/platform/health"
 	"github.com/kittiBank/proptech-api/internal/platform/logger"
+	"github.com/kittiBank/proptech-api/internal/platform/mail"
 	"github.com/kittiBank/proptech-api/internal/platform/mq"
 	"github.com/kittiBank/proptech-api/internal/platform/outbox"
 	"github.com/kittiBank/proptech-api/internal/platform/redisx"
@@ -69,6 +70,12 @@ func main() {
 // run connects to Postgres, RabbitMQ and Redis, then works until ctx is cancelled. It fails fast
 // when one is unreachable or the RabbitMQ connection drops: the container restarts and reconnects.
 func run(ctx context.Context, cfg config.Worker, log *slog.Logger) error {
+	cfg.Integrations.Modes().Log(log)
+	// The notification consumer (BE-27) sends with it; building it now fails fast on a bad SMTP_* config.
+	if _, err := mail.New(mailConfig(cfg.SMTP), clock.System()); err != nil {
+		return fmt.Errorf("smtp: %w", err)
+	}
+
 	g, err := db.Open(ctx, cfg.DB, "worker", log)
 	if err != nil {
 		return fmt.Errorf("database: %w", err)
@@ -92,6 +99,14 @@ func run(ctx context.Context, cfg config.Worker, log *slog.Logger) error {
 	defer func() { _ = rdb.Close() }()
 
 	return work(ctx, cfg, log, g, conn, rdb, pgCheck, mq.HealthCheck(conn), redisx.HealthCheck(rdb))
+}
+
+// mailConfig maps the env config to the mail package's config.
+func mailConfig(s config.SMTP) mail.Config {
+	return mail.Config{
+		Host: s.Host, Port: s.Port, Username: s.Username, Password: s.Password,
+		From: s.From, TLS: s.TLS, Timeout: s.Timeout,
+	}
 }
 
 // consumers lists every queue the worker consumes. Module consumers go here (CODE_RULES §1: each

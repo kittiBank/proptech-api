@@ -144,7 +144,9 @@ All **mocked** for now (`internal/integrations/<provider>/mock`). This table is 
 | amount ending `13` satang | gateway timeout (tests retry + reconcile) |
 | PromptPay | `pending`, then `paid` after 5 s or via `/v1/dev/payments/:id/complete` |
 
-**Switch:** `INTEGRATION_<NAME>=mock|live` (default `mock`). Startup logs a mock/live table.
+**Switch:** `INTEGRATION_<NAME>=mock|live` (default `mock`): `GOOGLE`, `LINE_LOGIN`, `PAYMENT`, `SMS`, `LINE_MESSAGING`, `GEOCODING`, `KYC`, `VISION`, `CALENDAR`, `CAPTCHA`. The API and worker log the table at startup (`msg=integrations`), refuse `mock` in production and refuse `live` until that adapter exists.
+
+**Mock framework** (`internal/integrations`): a mock adapter calls `integrations.MarkMock(ctx)` on every call (→ `meta.mock`, `X-Mock`), reads canned provider responses with `integrations.LoadFixture[T](fixturesFS, "name")` (`mock/fixtures/*.json`, unknown fields fail) and, for SMS/LINE, records what it "sent" with `devoutbox.Store.Record` (Redis list, read at `GET /v1/dev/outbox`). `/v1/dev/*` routes need `DEV_ENDPOINTS_ENABLED=true` (refused in production); disabled, they answer 404.
 
 ---
 
@@ -391,14 +393,14 @@ All **mocked** for now (`internal/integrations/<provider>/mock`). This table is 
 | Status | Method | Path | Auth | Mock | Note |
 | --- | --- | --- | --- | --- | --- |
 | ✅ | GET | `/healthz` | public | — | plain JSON `{status}` |
-| 🟡 | GET | `/readyz` | public | — | DB, Redis, MinIO; plain JSON `{status, checks}`, 503 if any fails. Endpoint built; `postgres` check done (BE-07); Redis and MinIO checks come with their clients (BE-09/BE-10) |
+| ✅ | GET | `/readyz` | public | — | `postgres`, `redis`, `minio` (every bucket exists); plain JSON `{status, checks}`, 503 if any fails |
 | ⬜ | GET | `/metrics` | internal | — | Prometheus |
 | ✅ | GET | `/openapi.yaml` | local/staging | — | OpenAPI spec (`DOCS_ENABLED`) |
 | ✅ | GET | `/docs` | local/staging | — | Swagger UI (`DOCS_ENABLED`, refused in production) |
 | ⬜ | GET | `/dev/oauth/:provider` | local only | mock | fake consent page |
 | ⬜ | POST | `/dev/payments/:id/complete` | local only | mock | fire webhook |
 | ⬜ | POST | `/dev/payments/:id/fail` | local only | mock | |
-| ⬜ | GET | `/dev/outbox` | local only | mock | sent SMS / LINE |
+| ✅ | GET | `/dev/outbox` | local/staging | mock | sent SMS / LINE, newest first (`DEV_ENDPOINTS_ENABLED`) |
 
 ---
 
@@ -408,5 +410,5 @@ All **mocked** for now (`internal/integrations/<provider>/mock`). This table is 
 | --- | --- | --- |
 | From FE mocks (site 99, admin 34) | 133 | 0 |
 | New, not in FE mocks yet (admin 8, geo 2, calendar 2, webhook 1, realtime 1) | 14 | 0 |
-| System / dev / docs | 9 | 3 |
-| **Total** (= operations in `api/openapi.yaml`, checked by a test) | **156** | **3** |
+| System / dev / docs | 9 | 5 |
+| **Total** (= operations in `api/openapi.yaml`, checked by a test) | **156** | **5** |

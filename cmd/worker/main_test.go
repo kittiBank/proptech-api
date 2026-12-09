@@ -40,7 +40,19 @@ func testConfig() config.Worker {
 		Outbox:            config.Outbox{RelayInterval: time.Second, BatchSize: 10, RetentionDays: 7, CleanupCron: "0 3 * * *"},
 		ProcessedMessages: config.ProcessedMessages{RetentionDays: 30, CleanupCron: "30 3 * * *"},
 		Scheduler:         config.Scheduler{Timezone: "UTC", Location: time.UTC, LockTTL: time.Second},
+		SMTP: config.SMTP{Host: "127.0.0.1", Port: 1025, From: "PropertyHub <no-reply@propertyhub.local>",
+			TLS: "none", Timeout: time.Second},
 	}
+}
+
+func TestRun_badSMTPConfigFailsFast(t *testing.T) {
+	cfg := testConfig()
+	cfg.SMTP.TLS = "ssl"
+	cfg.SMTP.Username, cfg.SMTP.Password = "u", "smtp-s3cret"
+	err := run(t.Context(), cfg, slog.New(slog.DiscardHandler))
+	require.Error(t, err)
+	assert.ErrorContains(t, err, "SMTP_TLS")
+	assert.NotContains(t, err.Error(), "smtp-s3cret")
 }
 
 func TestRun_databaseUnreachableFailsFast(t *testing.T) {

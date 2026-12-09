@@ -336,10 +336,11 @@ sequenceDiagram
 
 - **Message bodies are encrypted with AES-256-GCM in the app before saving.** The database stores only `ciphertext`, `nonce` and `key_id`; anyone reading the DB or a backup sees no chat text.
 - **Plain columns** (needed for queries): thread id, sender id, created at, read state. Attachments go to a private bucket.
-- **Key:** `CHAT_ENCRYPTION_KEYS` env (base64 32-byte keys with ids) and `CHAT_ENCRYPTION_ACTIVE_KEY`. New messages use the active key; old ones decrypt with their `key_id`, so keys can rotate.
+- **Key:** one keyring for every encrypted field (chat, TOTP secrets, ID numbers): `ENCRYPTION_KEYS` env (`id:base64,…`, 32-byte keys) and `ENCRYPTION_ACTIVE_KEY`. New data uses the active key; old data decrypts with its `key_id`, so keys can rotate.
+- **Associated data:** every value is sealed with its purpose and row (`chat.message:<id>`, `identity.totp:<id>`) as AES-GCM associated data, so a ciphertext copied to another column or row fails to decrypt.
 - **Who can read:** the two participants through `/me/threads/`*. **Admins only for reported threads**, through `GET /v1/admin/reports/:id/messages`, and every read is written to the audit log.
 - Chat text never appears in logs, events or RabbitMQ messages (`message.sent` carries ids only).
-- Encryption lives in `internal/platform/crypto`; the messaging repository encrypts on write and decrypts on read.
+- Encryption lives in `internal/platform/crypto` (`Keyring.Encrypt/Decrypt` → `Sealed{Ciphertext, Nonce, KeyID}`); the messaging repository encrypts on write and decrypts on read.
 
 ---
 

@@ -32,6 +32,9 @@ func setWorkerRequired(t *testing.T) {
 	t.Setenv("DB_URL", testDBURL)
 	t.Setenv("RABBITMQ_URL", testRabbitURL)
 	t.Setenv("REDIS_URL", testRedisURL)
+	t.Setenv("SMTP_HOST", "localhost")
+	t.Setenv("SMTP_PORT", "1025")
+	t.Setenv("SMTP_FROM", "PropertyHub <no-reply@propertyhub.local>")
 }
 
 func TestLoadWorker_defaults(t *testing.T) {

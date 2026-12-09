@@ -13,7 +13,7 @@ import (
 func TestImages_matchCompose(t *testing.T) {
 	compose, err := os.ReadFile("../../../compose.yaml")
 	require.NoError(t, err)
-	for _, img := range []string{PostgresImage, RabbitMQImage, RedisImage} {
+	for _, img := range []string{PostgresImage, RabbitMQImage, RedisImage, MailpitImage, MinIOImage} {
 		assert.True(t, strings.Contains(string(compose), "image: "+img+"\n"),
 			"compose.yaml has no service with testinfra image %s", img)
 	}
