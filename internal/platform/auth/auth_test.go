@@ -173,6 +173,31 @@ func TestCSRF(t *testing.T) {
 	}
 }
 
+// Register and login start a session, so a leftover cookie must not lock the user out of them:
+// they skip the token check but keep the origin check (login CSRF).
+func TestCSRF_sessionStartPathsSkipTokenCheck(t *testing.T) {
+	for name, tc := range map[string]struct {
+		path, origin string
+		want         int
+	}{
+		"login, leftover session, no token":    {"/v1/auth/login", "http://localhost:3000", 200},
+		"register, leftover session, no token": {"/v1/auth/register", "", 200},
+		"login from another site":              {"/v1/auth/login", "http://evil.test", 403},
+		"other write still needs the token":    {"/v1/auth/logout", "http://localhost:3000", 403},
+		"prefix match is not enough":           {"/v1/auth/login/x", "http://localhost:3000", 403},
+	} {
+		t.Run(name, func(t *testing.T) {
+			store, loader := signedIn(false)
+			m := newMW(store, loader).SkipTokenCheck("/v1/auth/login", "/v1/auth/register")
+			r := req(http.MethodPost, tc.origin, "", true)
+			r.URL.Path = tc.path
+			rec := httptest.NewRecorder()
+			chain(m, echo()).ServeHTTP(rec, r)
+			assert.Equal(t, tc.want, rec.Code, rec.Body.String())
+		})
+	}
+}
+
 func TestCSRF_refererWhenNoOrigin(t *testing.T) {
 	store, loader := signedIn(false)
 	h := chain(newMW(store, loader), echo())

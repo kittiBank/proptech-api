@@ -6,11 +6,21 @@ import (
 	"github.com/kittiBank/proptech-api/internal/platform/auth"
 )
 
+// Paths of the endpoints that start a session.
+const (
+	RegisterPath = "/v1/auth/register"
+	LoginPath    = "/v1/auth/login"
+)
+
+// SessionStartPaths go to auth.Middleware.SkipTokenCheck: a leftover session cookie must not block
+// signing in again (the new session replaces it).
+var SessionStartPaths = []string{RegisterPath, LoginPath}
+
 // Routes adds /v1/auth/*. The router already runs auth.Middleware Session and CSRF for every route.
 // Full paths (no sub-router) so the contract's 501 handler can still fill the other /v1/auth routes.
 func Routes(r chi.Router, c *Controller) {
-	r.Post("/v1/auth/register", c.Register)
-	r.Post("/v1/auth/login", c.Login)
+	r.Post(RegisterPath, c.Register)
+	r.Post(LoginPath, c.Login)
 	r.Get("/v1/auth/me", c.Me)
 	r.Post("/v1/auth/verify-email", c.VerifyEmail)
 	r.Post("/v1/auth/forgot-password", c.ForgotPassword)

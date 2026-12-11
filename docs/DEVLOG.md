@@ -18,6 +18,18 @@ What was built, per issue. Newest on top. Add an entry when an issue is done (se
 
 ---
 
+## 2026-12-11 · #40 Leftover session blocked register/login (403)
+
+- **Branch:** fix/40-csrf-session-start
+- **Done:** `auth.Middleware.SkipTokenCheck(paths...)`; identity exports `SessionStartPaths` (register, login) and `cmd/api` wires them. A request that still carries a `ph_session` cookie can register or log in again without `X-CSRF-Token`; the Origin/Referer check still applies
+- **API:** no status change; OpenAPI intro and CODE_RULES §8 note the exception
+- **Tests:** unit: session-start paths skip the token, foreign origin still 403, other writes and prefix paths still need the token. Integration: register → register again and log in with the same cookie jar, no token → 201/200; foreign origin → 403; logout without token → 403 (fails without the fix)
+- **Decisions:** skip only the token check, not the origin check, so a cross-site page still can't sign a browser in (login CSRF). Exact path match, because CSRF runs before routing
+- **Follow-ups:**
+  - Register doesn't end the caller's old session the way login does (it stays in Redis until it expires)
+  - `TestWorker_runsAJobFromTheOutbox` flaked on CI (`health server shutdown: context deadline exceeded`, main run after #38)
+  - Lint fails on main: `golang.org/x/crypto` must be a direct dependency in `go.mod` (`go mod tidy`)
+
 ## 2026-12-09 · #10 Identity: auth, sessions, CSRF, RBAC
 
 - **Branch:** feat/10-identity-auth
