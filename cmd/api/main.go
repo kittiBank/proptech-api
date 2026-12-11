@@ -107,11 +107,14 @@ func run(ctx context.Context, cfg config.Config, log *slog.Logger) error {
 			IPLimit: ipRule, LoginEmailLimit: loginRule, EmailSendLimit: sendRule,
 		})
 
+	authMW := auth.New(sessions, identitySvc, cfg.Session.Cookies(), cfg.CORS.AllowedOrigins, log).
+		SkipTokenCheck(identity.SessionStartPaths...)
+
 	// MinIO is checked by /readyz, not at startup: the API can serve most reads without it.
 	return serve(ctx, cfg, log, deps{
 		checks:    []health.Checker{pgCheck, redisx.HealthCheck(rdb), storage.HealthCheck(store)},
 		devOutbox: devOutbox,
-		auth:      auth.New(sessions, identitySvc, cfg.Session.Cookies(), cfg.CORS.AllowedOrigins, log),
+		auth:      authMW,
 		identity:  identity.NewController(identitySvc, cfg.Session.Cookies(), cfg.Session.Store()),
 	})
 }

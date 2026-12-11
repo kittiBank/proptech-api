@@ -92,7 +92,7 @@ func setup(t *testing.T) *env {
 		VerifyTokenTTL:  48 * time.Hour, ResetTokenTTL: time.Hour, WebURL: webOrigin,
 	}
 	svc := identity.NewService(repo, db.NewTxManager(g), outbox.NewWriter(g, clk), store, hasher, ratelimit.New(rdb, clk), clk, cfg)
-	mw := auth.New(store, svc, cookies, []string{webOrigin}, log)
+	mw := auth.New(store, svc, cookies, []string{webOrigin}, log).SkipTokenCheck(identity.SessionStartPaths...)
 
 	r := chi.NewRouter()
 	r.Use(middleware.RequestID, middleware.MockTracking, mw.Session, mw.CSRF)
@@ -345,6 +345,29 @@ func TestAuth_csrfAndRoles(t *testing.T) {
 	sus := e.browser().do(http.MethodPost, "/v1/auth/login",
 		map[string]any{"email": "somchai@example.com", "password": "Password1", "remember": false})
 	assert.Equal(t, http.StatusForbidden, sus.Status)
+}
+
+// A leftover session cookie (earlier sign-in, Bruno's cookie jar) must not block signing in again.
+func TestAuth_leftoverSessionDoesNotBlockRegisterOrLogin(t *testing.T) {
+	e := setup(t)
+	b := e.browser()
+	require.Equal(t, http.StatusCreated, b.do(http.MethodPost, "/v1/auth/register", newUser).Status)
+
+	other := map[string]any{"firstName": "สมหญิง", "lastName": "ใจดี", "email": "other@example.com",
+		"password": "Password1", "acceptTerms": true, "marketing": false}
+	reg := b.send(http.MethodPost, "/v1/auth/register", other, webOrigin, false)
+	assert.Equal(t, http.StatusCreated, reg.Status, string(reg.raw))
+
+	in := b.send(http.MethodPost, "/v1/auth/login",
+		map[string]any{"email": "somchai@example.com", "password": "Password1", "remember": false}, webOrigin, false)
+	assert.Equal(t, http.StatusOK, in.Status, string(in.raw))
+
+	evil := b.send(http.MethodPost, "/v1/auth/login",
+		map[string]any{"email": "somchai@example.com", "password": "Password1", "remember": false}, "http://evil.test", false)
+	assert.Equal(t, http.StatusForbidden, evil.Status, "other sites still can't sign the browser in")
+
+	assert.Equal(t, http.StatusForbidden, b.send(http.MethodPost, "/v1/auth/logout", nil, webOrigin, false).Status,
+		"other writes still need the token")
 }
 
 func TestSeeder_demoAccountCanSignIn(t *testing.T) {

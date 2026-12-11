@@ -85,6 +85,9 @@ type Middleware struct {
 	loader  PrincipalLoader
 	cookies session.Cookies
 	origins map[string]bool
+	// noToken are the paths that start a session (register, login): a leftover cookie there must
+	// not demand its token. The origin check still applies.
+	noToken map[string]bool
 	log     *slog.Logger
 }
 
@@ -95,7 +98,16 @@ func New(store SessionStore, loader PrincipalLoader, cookies session.Cookies, al
 	for _, s := range allowedOrigins {
 		o[s] = true
 	}
-	return &Middleware{store: store, loader: loader, cookies: cookies, origins: o, log: log}
+	return &Middleware{store: store, loader: loader, cookies: cookies, origins: o, noToken: map[string]bool{}, log: log}
+}
+
+// SkipTokenCheck lets writes to these exact paths through without the session's CSRF token. Use it
+// only for endpoints that start a new session (register, login), which replace the old one.
+func (m *Middleware) SkipTokenCheck(paths ...string) *Middleware {
+	for _, p := range paths {
+		m.noToken[p] = true
+	}
+	return m
 }
 
 // Session puts the signed-in user in the request ctx when the cookie names a live session, and
@@ -142,8 +154,9 @@ func (m *Middleware) Session(next http.Handler) http.Handler {
 }
 
 // CSRF guards POST, PUT, PATCH and DELETE: a browser Origin (or Referer) must be one of the allowed
-// origins, and a signed-in request must echo its session's CSRF token. Requests without Origin and
-// Referer come from non-browser clients (Bruno, curl), which can't be tricked into sending cookies.
+// origins, and a signed-in request must echo its session's CSRF token (except on SkipTokenCheck
+// paths). Requests without Origin and Referer come from non-browser clients (Bruno, curl), which
+// can't be tricked into sending cookies.
 func (m *Middleware) CSRF(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		switch r.Method {
@@ -155,7 +168,7 @@ func (m *Middleware) CSRF(next http.Handler) http.Handler {
 			httpx.Error(w, r, csrfError())
 			return
 		}
-		if p, ok := FromContext(r.Context()); ok {
+		if p, ok := FromContext(r.Context()); ok && !m.noToken[r.URL.Path] {
 			got := r.Header.Get(CSRFHeader)
 			if got == "" || subtle.ConstantTimeCompare([]byte(got), []byte(p.Session.CSRF)) != 1 {
 				httpx.Error(w, r, csrfError())

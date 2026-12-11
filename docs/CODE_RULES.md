@@ -185,7 +185,7 @@ return fmt.Errorf("load thread %s: %w", id, err)     // wrap unknown errors with
 6. `MockTracking` (lets mock adapters set `meta.mock`)
 7. `RateLimit` (Redis): per route inside the service, not a global middleware (`internal/platform/ratelimit`, fixed windows; rules from env)
 8. `Session` (loads user from the `ph_session` cookie, sends the session's `X-CSRF-Token` response header)
-9. `CSRF` (writes only): Origin/Referer must be an allowed origin; signed-in writes must send `X-CSRF-Token`
+9. `CSRF` (writes only): Origin/Referer must be an allowed origin; signed-in writes must send `X-CSRF-Token`, except register and login (they start a new session, so a leftover cookie must not block them; `SkipTokenCheck`)
 10. `RequireAuth` / `RequireRole(...)` per route group
 
 1–6 are in `internal/platform/middleware` (BE-04); 8–10 in `internal/platform/auth` (BE-10).
