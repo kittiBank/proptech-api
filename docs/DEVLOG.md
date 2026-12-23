@@ -18,6 +18,15 @@ What was built, per issue. Newest on top. Add an entry when an issue is done (se
 
 ---
 
+## 2026-12-23 · #10 BE-10 manual test + go.mod tidy
+
+- **Branch:** fix/10-go-mod-tidy
+- **Done:** `golang.org/x/crypto` is a direct dependency in `go.mod` (`go mod tidy`); fixes the Lint job, red on main since #39
+- **API:** no change
+- **Tests:** by hand against the running API + worker + Mailpit: register, duplicate email, me, verify (old link refused after resend, never signs in), logout, login with a leftover cookie (#40), CSRF token and foreign origin, forgot/reset (weak password, reused link, every device signed out), lockout after 5 failed logins. Unit, integration, lint and `gen:check` pass
+- **Follow-ups:**
+  - A successful login or password reset doesn't clear the failed-login count for that email, so earlier typos still count towards the 5 in the window
+
 ## 2026-12-11 · #40 Leftover session blocked register/login (403)
 
 - **Branch:** fix/40-csrf-session-start
