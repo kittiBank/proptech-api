@@ -1,0 +1,19 @@
+meta {
+  name: OAuth consent page (mock)
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{baseUrl}}/dev/oauth/google
+  body: none
+  auth: none
+}
+
+assert {
+  res.status: eq 200
+}
+
+docs {
+  HTML page with the test users and a one-time code for each. Open it in a browser with ?redirect_uri=http://localhost:3000/…&state=… to be sent back like the real provider. Use /line for LINE.
+}

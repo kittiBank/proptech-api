@@ -27,7 +27,7 @@ func TestLoad_platformServiceDefaults(t *testing.T) {
 		},
 	}, cfg.Storage)
 	assert.Equal(t, Encryption{Keys: testEncryptionKeys, ActiveKey: "k1"}, cfg.Encryption)
-	assert.Equal(t, Dev{OutboxMax: 200, OutboxTTL: 168 * time.Hour}, cfg.Dev, "dev endpoints are opt-in")
+	assert.Equal(t, Dev{OutboxMax: 200, OutboxTTL: 168 * time.Hour, OAuthCodeTTL: 5 * time.Minute}, cfg.Dev, "dev endpoints are opt-in")
 	for _, p := range integrations.Providers() {
 		assert.Equal(t, integrations.ModeMock, cfg.Integrations.Modes()[p], p)
 	}
@@ -53,6 +53,7 @@ func TestLoad_platformServiceInvalid(t *testing.T) {
 		"keys missing":       {"ENCRYPTION_KEYS", "", "ENCRYPTION_KEYS"},
 		"dev outbox max":     {"DEV_OUTBOX_MAX", "0", "DEV_OUTBOX_MAX"},
 		"dev outbox ttl":     {"DEV_OUTBOX_TTL", "0s", "DEV_OUTBOX_TTL"},
+		"dev oauth code ttl": {"DEV_OAUTH_CODE_TTL", "0s", "DEV_OAUTH_CODE_TTL"},
 		"integration mode":   {"INTEGRATION_PAYMENT", "fake", "INTEGRATION_PAYMENT"},
 		"integration live":   {"INTEGRATION_SMS", "live", "INTEGRATION_SMS=live"},
 		"prod refuses mocks": {"APP_ENV", "production", "INTEGRATION_GOOGLE=mock"},

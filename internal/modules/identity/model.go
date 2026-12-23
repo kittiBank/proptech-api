@@ -7,6 +7,8 @@ import (
 	"time"
 
 	"github.com/google/uuid"
+
+	"github.com/kittiBank/proptech-api/internal/integrations/oauth"
 )
 
 // JSONB is a nullable jsonb column read and written as raw JSON.
@@ -81,6 +83,20 @@ type AuthToken struct {
 
 // TableName is the auth_tokens table.
 func (AuthToken) TableName() string { return "auth_tokens" }
+
+// OAuthAccount is a row of oauth_accounts: a Google or LINE account that signs in to a user.
+type OAuthAccount struct {
+	ID             uuid.UUID `gorm:"primaryKey"`
+	UserID         uuid.UUID
+	Provider       oauth.Provider
+	ProviderUserID string
+	Email          *string
+	CreatedAt      time.Time
+	UpdatedAt      time.Time
+}
+
+// TableName is the oauth_accounts table.
+func (OAuthAccount) TableName() string { return "oauth_accounts" }
 
 // UserConsent is a row of user_consents (append-only).
 type UserConsent struct {

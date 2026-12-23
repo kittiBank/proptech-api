@@ -4,13 +4,16 @@ import (
 	"net"
 	"net/http"
 
+	"github.com/go-chi/chi/v5"
+
+	"github.com/kittiBank/proptech-api/internal/integrations/oauth"
 	"github.com/kittiBank/proptech-api/internal/platform/apperr"
 	"github.com/kittiBank/proptech-api/internal/platform/auth"
 	"github.com/kittiBank/proptech-api/internal/platform/httpx"
 	"github.com/kittiBank/proptech-api/internal/platform/session"
 )
 
-// Controller serves /v1/auth/*.
+// Controller serves /v1/auth/* and /v1/me/linked/*.
 type Controller struct {
 	svc     *Service
 	cookies session.Cookies
@@ -53,6 +56,51 @@ func (c *Controller) Login(w http.ResponseWriter, r *http.Request) {
 	c.startSession(w, res)
 	httpx.OK(w, r, ToUserDTO(res.User))
 }
+
+// OAuthLogin handles POST /auth/oauth/:provider: signed in, remembered.
+func (c *Controller) OAuthLogin(w http.ResponseWriter, r *http.Request) {
+	var req OAuthRequest
+	if err := httpx.DecodeOptional(r, &req); err != nil {
+		httpx.Error(w, r, err)
+		return
+	}
+	res, err := c.svc.OAuthLogin(r.Context(), clientOf(r), c.cookies.Read(r), provider(r), req.Code)
+	if err != nil {
+		httpx.Error(w, r, err)
+		return
+	}
+	c.startSession(w, res)
+	httpx.OK(w, r, ToUserDTO(res.User))
+}
+
+// LinkAccount handles POST /me/linked/:provider.
+func (c *Controller) LinkAccount(w http.ResponseWriter, r *http.Request) {
+	var req OAuthRequest
+	if err := httpx.DecodeOptional(r, &req); err != nil {
+		httpx.Error(w, r, err)
+		return
+	}
+	u, _ := auth.FromContext(r.Context())
+	p, err := c.svc.LinkAccount(r.Context(), u.UserID, u.Session.ID, provider(r), req.Code)
+	if err != nil {
+		httpx.Error(w, r, err)
+		return
+	}
+	httpx.OK(w, r, p)
+}
+
+// UnlinkAccount handles DELETE /me/linked/:provider.
+func (c *Controller) UnlinkAccount(w http.ResponseWriter, r *http.Request) {
+	u, _ := auth.FromContext(r.Context())
+	p, err := c.svc.UnlinkAccount(r.Context(), u.UserID, u.Session.ID, provider(r))
+	if err != nil {
+		httpx.Error(w, r, err)
+		return
+	}
+	httpx.OK(w, r, p)
+}
+
+func provider(r *http.Request) oauth.Provider { return oauth.Provider(chi.URLParam(r, "provider")) }
 
 // Logout handles POST /auth/logout: ends this device's session.
 func (c *Controller) Logout(w http.ResponseWriter, r *http.Request) {

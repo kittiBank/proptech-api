@@ -19,6 +19,11 @@ type LoginRequest struct {
 	Remember bool   `json:"remember"`
 }
 
+// OAuthRequest is the optional body of POST /auth/oauth/:provider and /me/linked/:provider.
+type OAuthRequest struct {
+	Code string `json:"code" validate:"max=2048"`
+}
+
 // VerifyEmailRequest is POST /auth/verify-email.
 type VerifyEmailRequest struct {
 	Token string `json:"token" validate:"required,max=200"`

@@ -201,7 +201,7 @@ paths:
       tags:
         - auth
       summary: Sign in with Google or LINE
-      description: "Mock stand-in for the provider redirect round trip. Uses a mocked third party: `meta.mock = true`. Public."
+      description: "Starts a remembered session like login. Send the `code` the provider returned; without one the mock signs in its fixed test user. First sign-in creates the account, or links the one with the same email when both sides verified it. 400 bad or used code; 403 suspended; 409 `account_exists` (sign in with the password, then link) or `email_required` (the provider shared no email). Uses a mocked third party: `meta.mock = true`. Public."
       security: []
       parameters:
         - name: provider
@@ -209,6 +209,12 @@ paths:
           required: true
           schema:
             $ref: "#/components/schemas/OAuthProvider"
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/OAuthRequest"
       responses:
         "200":
           description: OK.
@@ -230,8 +236,20 @@ paths:
                     type: "null"
                   meta:
                     $ref: "#/components/schemas/Meta"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "403":
+          $ref: "#/components/responses/Forbidden"
         "404":
           $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+        "413":
+          $ref: "#/components/responses/PayloadTooLarge"
+        "422":
+          $ref: "#/components/responses/ValidationFailed"
+        "429":
+          $ref: "#/components/responses/RateLimited"
         "500":
           $ref: "#/components/responses/Internal"
         "502":
@@ -742,7 +760,7 @@ paths:
       tags:
         - account
       summary: Link a sign-in provider
-      description: "Uses a mocked third party: `meta.mock = true`. Any signed-in user."
+      description: "Send the `code` the provider returned; without one the mock links an account with the user's own email. 409 when it is linked to another user, or this user has another account of the provider. Uses a mocked third party: `meta.mock = true`. Any signed-in user."
       security:
         - session: []
       parameters:
@@ -751,6 +769,12 @@ paths:
           required: true
           schema:
             $ref: "#/components/schemas/OAuthProvider"
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/OAuthRequest"
       responses:
         "200":
           description: OK.
@@ -772,12 +796,20 @@ paths:
                     type: "null"
                   meta:
                     $ref: "#/components/schemas/Meta"
+        "400":
+          $ref: "#/components/responses/BadRequest"
         "401":
           $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
         "404":
           $ref: "#/components/responses/NotFound"
         "409":
           $ref: "#/components/responses/Conflict"
+        "413":
+          $ref: "#/components/responses/PayloadTooLarge"
+        "422":
+          $ref: "#/components/responses/ValidationFailed"
         "500":
           $ref: "#/components/responses/Internal"
         "502":
@@ -787,7 +819,7 @@ paths:
       tags:
         - account
       summary: Unlink a sign-in provider
-      description: Any signed-in user.
+      description: "Returns the profile, also when the provider was not linked. 409 `last_sign_in_method` when the account has no password and no other provider. Any signed-in user."
       security:
         - session: []
       parameters:
@@ -819,6 +851,8 @@ paths:
                     $ref: "#/components/schemas/Meta"
         "401":
           $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
         "404":
           $ref: "#/components/responses/NotFound"
         "409":
@@ -7940,7 +7974,7 @@ paths:
       tags:
         - dev
       summary: Fake OAuth consent page
-      description: "Uses a mocked third party: `meta.mock = true`. Local/staging only."
+      description: "Pick a test user. With `redirect_uri` each choice goes back there with `code` and `state` (cancel: `error=access_denied`); without it the page shows the codes. A code works once, for DEV_OAUTH_CODE_TTL. Sends `X-Mock: true`. Local/staging only."
       security: []
       parameters:
         - name: provider
@@ -7948,6 +7982,16 @@ paths:
           required: true
           schema:
             $ref: "#/components/schemas/OAuthProvider"
+        - name: redirect_uri
+          in: query
+          description: "Absolute URL on one of the site's origins (CORS_ALLOWED_ORIGINS)."
+          schema:
+            type: string
+        - name: state
+          in: query
+          description: Returned unchanged. The site must check it.
+          schema:
+            type: string
       responses:
         "200":
           description: HTML page.
@@ -7955,6 +7999,12 @@ paths:
             text/html:
               schema:
                 type: string
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "500":
+          $ref: "#/components/responses/Internal"
   /dev/payments/{id}/complete:
     post:
       operationId: devCompletePayment
@@ -10910,6 +10960,14 @@ components:
         - google
         - line
       type: string
+    OAuthRequest:
+      description: "`POST /auth/oauth/:provider` and `POST /me/linked/:provider`. The body may be left out while the provider is mocked."
+      properties:
+        code:
+          description: "Authorization code from the provider (mock: `GET /dev/oauth/:provider`)."
+          maxLength: 2048
+          type: string
+      type: object
     OnboardingRequest:
       description: "`PATCH /me/onboarding`"
       properties:

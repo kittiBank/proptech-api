@@ -1,0 +1,24 @@
+meta {
+  name: Unlink Google
+  type: http
+  seq: 2
+}
+
+delete {
+  url: {{baseUrl}}/me/linked/google
+  body: none
+  auth: none
+}
+
+headers {
+  Origin: http://localhost:3000
+  X-CSRF-Token: {{csrf}}
+}
+
+assert {
+  res.status: eq 200
+}
+
+docs {
+  409 last_sign_in_method when the account has no password and no other provider. The demo account has a password, so 200.
+}

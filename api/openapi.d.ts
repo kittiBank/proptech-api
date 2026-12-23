@@ -75,7 +75,7 @@ export interface paths {
         put?: never;
         /**
          * Sign in with Google or LINE
-         * @description Mock stand-in for the provider redirect round trip. Uses a mocked third party: `meta.mock = true`. Public.
+         * @description Starts a remembered session like login. Send the `code` the provider returned; without one the mock signs in its fixed test user. First sign-in creates the account, or links the one with the same email when both sides verified it. 400 bad or used code; 403 suspended; 409 `account_exists` (sign in with the password, then link) or `email_required` (the provider shared no email). Uses a mocked third party: `meta.mock = true`. Public.
          */
         post: operations["oauthLogin"];
         delete?: never;
@@ -319,12 +319,12 @@ export interface paths {
         put?: never;
         /**
          * Link a sign-in provider
-         * @description Uses a mocked third party: `meta.mock = true`. Any signed-in user.
+         * @description Send the `code` the provider returned; without one the mock links an account with the user's own email. 409 when it is linked to another user, or this user has another account of the provider. Uses a mocked third party: `meta.mock = true`. Any signed-in user.
          */
         post: operations["linkAccount"];
         /**
          * Unlink a sign-in provider
-         * @description Any signed-in user.
+         * @description Returns the profile, also when the provider was not linked. 409 `last_sign_in_method` when the account has no password and no other provider. Any signed-in user.
          */
         delete: operations["unlinkAccount"];
         options?: never;
@@ -2749,7 +2749,7 @@ export interface paths {
         };
         /**
          * Fake OAuth consent page
-         * @description Uses a mocked third party: `meta.mock = true`. Local/staging only.
+         * @description Pick a test user. With `redirect_uri` each choice goes back there with `code` and `state` (cancel: `error=access_denied`); without it the page shows the codes. A code works once, for DEV_OAUTH_CODE_TTL. Sends `X-Mock: true`. Local/staging only.
          */
         get: operations["devOAuthConsent"];
         put?: never;
@@ -3918,6 +3918,11 @@ export interface components {
         };
         /** @enum {string} */
         OAuthProvider: "google" | "line";
+        /** @description `POST /auth/oauth/:provider` and `POST /me/linked/:provider`. The body may be left out while the provider is mocked. */
+        OAuthRequest: {
+            /** @description Authorization code from the provider (mock: `GET /dev/oauth/:provider`). */
+            code?: string;
+        };
         /** @description `PATCH /me/onboarding` */
         OnboardingRequest: {
             preferences?: components["schemas"]["UserPreferences"];
@@ -5074,7 +5079,11 @@ export interface operations {
             };
             cookie?: never;
         };
-        requestBody?: never;
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["OAuthRequest"];
+            };
+        };
         responses: {
             /** @description OK. */
             200: {
@@ -5091,7 +5100,13 @@ export interface operations {
                     };
                 };
             };
+            400: components["responses"]["BadRequest"];
+            403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            413: components["responses"]["PayloadTooLarge"];
+            422: components["responses"]["ValidationFailed"];
+            429: components["responses"]["RateLimited"];
             500: components["responses"]["Internal"];
             502: components["responses"]["UpstreamFailed"];
         };
@@ -5494,7 +5509,11 @@ export interface operations {
             };
             cookie?: never;
         };
-        requestBody?: never;
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["OAuthRequest"];
+            };
+        };
         responses: {
             /** @description OK. */
             200: {
@@ -5511,9 +5530,13 @@ export interface operations {
                     };
                 };
             };
+            400: components["responses"]["BadRequest"];
             401: components["responses"]["Unauthenticated"];
+            403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
             409: components["responses"]["Conflict"];
+            413: components["responses"]["PayloadTooLarge"];
+            422: components["responses"]["ValidationFailed"];
             500: components["responses"]["Internal"];
             502: components["responses"]["UpstreamFailed"];
         };
@@ -5545,6 +5568,7 @@ export interface operations {
                 };
             };
             401: components["responses"]["Unauthenticated"];
+            403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
             409: components["responses"]["Conflict"];
             500: components["responses"]["Internal"];
@@ -10253,7 +10277,12 @@ export interface operations {
     };
     devOAuthConsent: {
         parameters: {
-            query?: never;
+            query?: {
+                /** @description Absolute URL on one of the site's origins (CORS_ALLOWED_ORIGINS). */
+                redirect_uri?: string;
+                /** @description Returned unchanged. The site must check it. */
+                state?: string;
+            };
             header?: never;
             path: {
                 provider: components["schemas"]["OAuthProvider"];
@@ -10271,6 +10300,9 @@ export interface operations {
                     "text/html": string;
                 };
             };
+            400: components["responses"]["BadRequest"];
+            404: components["responses"]["NotFound"];
+            500: components["responses"]["Internal"];
         };
     };
     devCompletePayment: {

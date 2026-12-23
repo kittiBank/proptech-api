@@ -102,3 +102,18 @@ func TestValidate_query(t *testing.T) {
 	ae := requireAppErr(t, Validate(q{}), http.StatusUnprocessableEntity, "validation_failed")
 	assert.Contains(t, ae.Fields, "mode")
 }
+
+func TestDecodeOptional(t *testing.T) {
+	type body struct {
+		Code string `json:"code" validate:"max=3"`
+	}
+	for in, want := range map[string]string{"": "", `{}`: "", `{"code":"abc"}`: "abc"} {
+		var b body
+		require.NoError(t, DecodeOptional(httptest.NewRequest(http.MethodPost, "/", strings.NewReader(in)), &b), in)
+		assert.Equal(t, want, b.Code)
+	}
+	for _, in := range []string{`{`, `{"code":"abcd"}`, `{"code":1}`} {
+		var b body
+		assert.Error(t, DecodeOptional(httptest.NewRequest(http.MethodPost, "/", strings.NewReader(in)), &b), in)
+	}
+}

@@ -1,0 +1,25 @@
+meta {
+  name: Link Google
+  type: http
+  seq: 1
+}
+
+post {
+  url: {{baseUrl}}/me/linked/google
+  body: none
+  auth: none
+}
+
+headers {
+  Origin: http://localhost:3000
+  X-CSRF-Token: {{csrf}}
+}
+
+assert {
+  res.status: eq 200
+  res.body.meta.mock: eq true
+}
+
+docs {
+  No body: the mock links a Google account with your own email. To pick a test user, open GET /dev/oauth/google and send { "code": "…" }. 409 when it belongs to another user, or you have another Google linked. Use /line for LINE.
+}

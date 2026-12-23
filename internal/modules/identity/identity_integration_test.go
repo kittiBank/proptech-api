@@ -23,6 +23,8 @@ import (
 	"github.com/stretchr/testify/require"
 	"gorm.io/gorm"
 
+	"github.com/kittiBank/proptech-api/internal/integrations/oauth"
+	oauthmock "github.com/kittiBank/proptech-api/internal/integrations/oauth/mock"
 	"github.com/kittiBank/proptech-api/internal/modules/identity"
 	"github.com/kittiBank/proptech-api/internal/platform/apispec"
 	"github.com/kittiBank/proptech-api/internal/platform/auth"
@@ -49,6 +51,7 @@ type env struct {
 	g        *gorm.DB
 	contract *apispec.Contract
 	mailer   *identity.Mailer
+	google   *oauthmock.Provider
 	sender   *captureSender
 }
 
@@ -91,7 +94,13 @@ func setup(t *testing.T) *env {
 		EmailSendLimit:  ratelimit.Rule{Limit: 100, Window: time.Minute},
 		VerifyTokenTTL:  48 * time.Hour, ResetTokenTTL: time.Hour, WebURL: webOrigin,
 	}
-	svc := identity.NewService(repo, db.NewTxManager(g), outbox.NewWriter(g, clk), store, hasher, ratelimit.New(rdb, clk), clk, cfg)
+	codes := oauthmock.NewCodeStore(rdb, time.Minute)
+	google, err := oauthmock.New(oauth.Google, codes)
+	require.NoError(t, err)
+	line, err := oauthmock.New(oauth.LINE, codes)
+	require.NoError(t, err)
+	svc := identity.NewService(repo, db.NewTxManager(g), outbox.NewWriter(g, clk), store, hasher, ratelimit.New(rdb, clk),
+		oauth.Adapters{oauth.Google: google, oauth.LINE: line}, clk, cfg)
 	mw := auth.New(store, svc, cookies, []string{webOrigin}, log).SkipTokenCheck(identity.SessionStartPaths...)
 
 	r := chi.NewRouter()
@@ -107,7 +116,7 @@ func setup(t *testing.T) *env {
 	spec, err := apispec.Load(t.Context())
 	require.NoError(t, err)
 	sender := &captureSender{}
-	return &env{t: t, srv: srv, g: g, contract: spec.NewContract(), sender: sender,
+	return &env{t: t, srv: srv, g: g, contract: spec.NewContract(), sender: sender, google: google,
 		mailer: identity.NewMailer(repo, sender, clk, cfg)}
 }
 
@@ -383,6 +392,144 @@ func TestSeeder_demoAccountCanSignIn(t *testing.T) {
 	require.Equal(t, http.StatusOK, in.Status, string(in.raw))
 	assert.Equal(t, "seeker", in.data()["role"])
 	assert.Equal(t, true, in.data()["onboarded"])
+
+	// The demo user has Google linked, like the FE mock: that Google account signs in to it.
+	g := e.browser().do(http.MethodPost, "/v1/auth/oauth/google", map[string]string{"code": e.googleCode("somying@example.com")})
+	require.Equal(t, http.StatusOK, g.Status, string(g.raw))
+	assert.Equal(t, in.data()["id"], g.data()["id"])
+
+	// Re-seeding works after the link was made again under another row id.
+	require.NoError(t, e.g.Exec(`UPDATE oauth_accounts SET id = gen_random_uuid()`).Error)
+	require.NoError(t, tx.Do(t.Context(), func(ctx context.Context) error { return run(ctx, nilFixtures()) }))
+}
+
+// googleCode is the code the consent page hands out for the test user with this email.
+func (e *env) googleCode(email string) string {
+	e.t.Helper()
+	for _, a := range e.google.Accounts() {
+		if a.Email == email {
+			code, err := e.google.IssueCode(e.t.Context(), a.UserID)
+			require.NoError(e.t, err)
+			return code
+		}
+	}
+	e.t.Fatalf("no Google test user %s", email)
+	return ""
+}
+
+func linkedOf(r resp) map[string]any {
+	l, _ := r.data()["linked"].(map[string]any)
+	return l
+}
+
+func TestOAuth_signUpLinkUnlink(t *testing.T) {
+	e := setup(t)
+	b := e.browser()
+
+	// No body, like the FE today: the mock's fixed test user.
+	in := b.do(http.MethodPost, "/v1/auth/oauth/google", nil)
+	require.Equal(t, http.StatusOK, in.Status, string(in.raw))
+	assert.Equal(t, "google.user@example.com", in.data()["email"])
+	assert.Equal(t, true, in.data()["emailVerified"])
+	assert.Equal(t, false, in.data()["onboarded"])
+	assert.Equal(t, true, in.Body["meta"].(map[string]any)["mock"])
+	assert.Positive(t, cookieOf(t, in).MaxAge)
+	again := b.send(http.MethodPost, "/v1/auth/oauth/google", nil, webOrigin, false)
+	require.Equal(t, http.StatusOK, again.Status, "a leftover session needs no CSRF token here")
+	assert.Equal(t, in.data()["id"], again.data()["id"])
+
+	// Google is the only way in, so it can't be unlinked until LINE is linked.
+	last := b.do(http.MethodDelete, "/v1/me/linked/google", nil)
+	assert.Equal(t, http.StatusConflict, last.Status)
+	assert.Equal(t, "last_sign_in_method", last.code())
+	line := b.do(http.MethodPost, "/v1/me/linked/line", nil)
+	require.Equal(t, http.StatusOK, line.Status, string(line.raw))
+	assert.Equal(t, map[string]any{"google": "google.user@example.com", "line": true}, linkedOf(line))
+	assert.Len(t, line.data()["devices"], 1, "the second sign-in replaced the first session")
+	assert.NotContains(t, line.data(), "passwordChangedAt")
+	off := b.do(http.MethodDelete, "/v1/me/linked/google", nil)
+	require.Equal(t, http.StatusOK, off.Status, string(off.raw))
+	assert.Equal(t, map[string]any{"line": true}, linkedOf(off))
+	assert.Equal(t, http.StatusConflict, b.do(http.MethodDelete, "/v1/me/linked/line", nil).Status)
+
+	assert.Equal(t, http.StatusForbidden, b.send(http.MethodPost, "/v1/me/linked/google", nil, webOrigin, false).Status, "CSRF")
+	assert.Equal(t, http.StatusUnauthorized, e.browser().do(http.MethodPost, "/v1/me/linked/google", nil).Status)
+}
+
+func TestOAuth_codesAndErrors(t *testing.T) {
+	e := setup(t)
+	b := e.browser()
+	code := map[string]string{"code": e.googleCode("google.unverified@example.com")}
+	in := b.do(http.MethodPost, "/v1/auth/oauth/google", code)
+	require.Equal(t, http.StatusOK, in.Status, string(in.raw))
+	assert.Equal(t, false, in.data()["emailVerified"])
+	e.runJobs("user.send_verification_email")
+	assert.Equal(t, http.StatusBadRequest, b.do(http.MethodPost, "/v1/auth/oauth/google", code).Status, "single use")
+	line := map[string]string{"code": e.googleCode("google.user@example.com")}
+	assert.Equal(t, http.StatusBadRequest, b.do(http.MethodPost, "/v1/auth/oauth/line", line).Status, "code of the other provider")
+	assert.Equal(t, http.StatusForbidden, b.send(http.MethodPost, "/v1/auth/oauth/google", nil, "http://evil.test", false).Status)
+	assert.Equal(t, http.StatusUnprocessableEntity,
+		b.do(http.MethodPost, "/v1/auth/oauth/google", map[string]string{"code": strings.Repeat("x", 3000)}).Status)
+}
+
+func TestOAuth_existingEmail(t *testing.T) {
+	e := setup(t)
+	user := map[string]any{"firstName": "สมหญิง", "lastName": "ใจดี", "email": "google.user@example.com",
+		"password": "Password1", "acceptTerms": true, "marketing": false}
+	owner := e.browser()
+	reg := owner.do(http.MethodPost, "/v1/auth/register", user)
+	require.Equal(t, http.StatusCreated, reg.Status)
+
+	refused := e.browser().do(http.MethodPost, "/v1/auth/oauth/google", nil)
+	assert.Equal(t, http.StatusConflict, refused.Status, "the account never verified this email")
+	assert.Equal(t, "account_exists", refused.code())
+
+	require.NoError(t, e.g.Exec(`UPDATE users SET email_verified_at = now()`).Error)
+	in := e.browser().do(http.MethodPost, "/v1/auth/oauth/google", nil)
+	require.Equal(t, http.StatusOK, in.Status, string(in.raw))
+	assert.Equal(t, reg.data()["id"], in.data()["id"])
+
+	other := e.browser()
+	require.Equal(t, http.StatusCreated, other.do(http.MethodPost, "/v1/auth/register", newUser).Status)
+	taken := other.do(http.MethodPost, "/v1/me/linked/google", map[string]string{"code": e.googleCode("google.user@example.com")})
+	assert.Equal(t, http.StatusConflict, taken.Status, "linked to another user")
+	own := other.do(http.MethodPost, "/v1/me/linked/google", nil)
+	require.Equal(t, http.StatusOK, own.Status, string(own.raw))
+	assert.Equal(t, "somchai@example.com", linkedOf(own)["google"])
+}
+
+// Double click: concurrent first sign-ins end in one account.
+func TestOAuth_concurrentFirstSignIn(t *testing.T) {
+	e := setup(t)
+	const n = 6
+	got := make([]resp, n)
+	bs := make([]*browser, n)
+	for i := range bs {
+		bs[i] = e.browser()
+	}
+	var wg sync.WaitGroup
+	for i := range n {
+		wg.Go(func() {
+			req, err := http.NewRequestWithContext(t.Context(), http.MethodPost, e.srv.URL+"/v1/auth/oauth/line", nil)
+			if err != nil {
+				return
+			}
+			res, err := bs[i].c.Do(req)
+			if err != nil {
+				return
+			}
+			_ = res.Body.Close()
+			got[i].Status = res.StatusCode
+		})
+	}
+	wg.Wait()
+	for i := range got {
+		assert.Equal(t, http.StatusOK, got[i].Status)
+	}
+	var users, links int64
+	require.NoError(t, e.g.Table("users").Count(&users).Error)
+	require.NoError(t, e.g.Table("oauth_accounts").Count(&links).Error)
+	assert.Equal(t, []int64{1, 1}, []int64{users, links})
 }
 
 func cookieOf(t *testing.T, r resp) *http.Cookie {

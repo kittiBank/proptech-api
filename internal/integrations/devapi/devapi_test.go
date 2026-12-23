@@ -3,8 +3,10 @@ package devapi
 import (
 	"context"
 	"errors"
+	"html"
 	"net/http"
 	"net/http/httptest"
+	"net/url"
 	"testing"
 	"time"
 
@@ -12,6 +14,7 @@ import (
 	"github.com/stretchr/testify/assert"
 
 	"github.com/kittiBank/proptech-api/internal/integrations/devoutbox"
+	"github.com/kittiBank/proptech-api/internal/integrations/oauth"
 	"github.com/kittiBank/proptech-api/internal/platform/middleware"
 )
 
@@ -25,7 +28,8 @@ func (f fakeOutbox) List(context.Context) ([]devoutbox.Entry, error) { return f.
 func router(enabled bool, ob Outbox) http.Handler {
 	r := chi.NewRouter()
 	r.Use(middleware.RequestID, middleware.MockTracking)
-	Register(r, enabled, ob)
+	Register(r, enabled, Deps{Outbox: ob, OAuth: map[oauth.Provider]OAuthMock{oauth.Google: fakeOAuth{}},
+		RedirectOrigins: []string{"http://localhost:3000"}})
 	return r
 }
 
@@ -74,4 +78,43 @@ func TestDisabled_everyDevRouteIs404(t *testing.T) {
 		assert.Equal(t, http.StatusNotFound, rec.Code, tc.path)
 		assert.Contains(t, rec.Body.String(), `"not_found"`, tc.path)
 	}
+}
+
+type fakeOAuth struct{}
+
+func (fakeOAuth) Accounts() []oauth.Profile {
+	return []oauth.Profile{{UserID: "g-1", Email: "a@example.com", FirstName: "<b>A</b>"}, {UserID: "g-2"}}
+}
+
+func (fakeOAuth) IssueCode(_ context.Context, sub string) (string, error) { return "code-" + sub, nil }
+
+func TestOAuthConsent_redirectsBackWithCodeAndState(t *testing.T) {
+	rec := serve(router(true, fakeOutbox{}), http.MethodGet,
+		"/v1/dev/oauth/google?state=s%261&redirect_uri=http%3A%2F%2Flocalhost%3A3000%2Fcb%3Fnext%3D%252F")
+	body := html.UnescapeString(rec.Body.String())
+	assert.Equal(t, http.StatusOK, rec.Code)
+	assert.Contains(t, rec.Header().Get("Content-Type"), "text/html")
+	assert.Equal(t, "true", rec.Header().Get("X-Mock"))
+	assert.Equal(t, "no-store", rec.Header().Get("Cache-Control"))
+	assert.Contains(t, body, "http://localhost:3000/cb?code=code-g-1&next=%2F&state=s%261")
+	assert.Contains(t, body, "code=code-g-2")
+	assert.Contains(t, body, "error=access_denied")
+	assert.NotContains(t, rec.Body.String(), "<b>A</b>", "escaped")
+}
+
+func TestOAuthConsent_withoutRedirectShowsCodes(t *testing.T) {
+	rec := serve(router(true, fakeOutbox{}), http.MethodGet, "/v1/dev/oauth/google")
+	assert.Equal(t, http.StatusOK, rec.Code)
+	assert.Contains(t, rec.Body.String(), "code-g-1")
+	assert.NotContains(t, rec.Body.String(), "href=")
+}
+
+func TestOAuthConsent_refused(t *testing.T) {
+	h := router(true, fakeOutbox{})
+	for _, uri := range []string{"http://evil.test/cb", "http://localhost:3000@evil.test/", "javascript:alert(1)", "/cb",
+		"http://u@localhost:3000/cb"} {
+		rec := serve(h, http.MethodGet, "/v1/dev/oauth/google?redirect_uri="+url.QueryEscape(uri))
+		assert.Equal(t, http.StatusBadRequest, rec.Code, uri)
+	}
+	assert.Equal(t, http.StatusNotFound, serve(h, http.MethodGet, "/v1/dev/oauth/facebook").Code)
 }

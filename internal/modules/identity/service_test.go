@@ -11,6 +11,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/kittiBank/proptech-api/internal/integrations/oauth"
 	"github.com/kittiBank/proptech-api/internal/platform/apperr"
 	"github.com/kittiBank/proptech-api/internal/platform/clock"
 	"github.com/kittiBank/proptech-api/internal/platform/ids"
@@ -28,6 +29,7 @@ type fakeRepo struct {
 	users    map[uuid.UUID]*User
 	tokens   map[string]*AuthToken
 	consents []UserConsent
+	oauth    []OAuthAccount
 }
 
 func newFakeRepo() *fakeRepo {
@@ -180,6 +182,8 @@ type fixture struct {
 	outbox   *fakeOutbox
 	hasher   *password.Hasher
 	clk      *clock.Fake
+	google   *fakeOAuth
+	line     *fakeOAuth
 }
 
 func newFixture(t *testing.T, block ...string) *fixture {
@@ -187,13 +191,14 @@ func newFixture(t *testing.T, block ...string) *fixture {
 	f := &fixture{
 		repo: newFakeRepo(), sessions: &fakeSessions{}, outbox: &fakeOutbox{},
 		hasher: password.NewHasher(password.Params{MemoryKiB: 1024, Iterations: 1, Parallelism: 1}),
-		clk:    clock.NewFake(now),
+		clk:    clock.NewFake(now), google: &fakeOAuth{}, line: &fakeOAuth{},
 	}
 	l := limiter{block: map[string]bool{}}
 	for _, b := range block {
 		l.block[b] = true
 	}
-	f.svc = NewService(f.repo, noTx{}, f.outbox, f.sessions, f.hasher, l, f.clk, testServiceConfig())
+	f.svc = NewService(f.repo, noTx{}, f.outbox, f.sessions, f.hasher, l,
+		oauth.Adapters{oauth.Google: f.google, oauth.LINE: f.line}, f.clk, testServiceConfig())
 	return f
 }
 

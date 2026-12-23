@@ -1,6 +1,7 @@
 package httpx
 
 import (
+	"bufio"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -48,6 +49,19 @@ func Decode(r *http.Request, dst any) error {
 		return apperr.BadRequest("ส่งข้อมูล JSON ได้เพียงหนึ่งชุด")
 	}
 	return Validate(dst)
+}
+
+// DecodeOptional is Decode for endpoints whose body may be left out: an empty body keeps dst as it is.
+func DecodeOptional(r *http.Request, dst any) error {
+	br := bufio.NewReader(r.Body)
+	if _, err := br.Peek(1); errors.Is(err, io.EOF) {
+		return Validate(dst)
+	}
+	r.Body = struct {
+		io.Reader
+		io.Closer
+	}{br, r.Body}
+	return Decode(r, dst)
 }
 
 // decodeError maps a json.Decoder error to an apperr.

@@ -3899,6 +3899,12 @@ type NotificationMatrix struct {
 // OAuthProvider defines model for OAuthProvider.
 type OAuthProvider string
 
+// OAuthRequest `POST /auth/oauth/:provider` and `POST /me/linked/:provider`. The body may be left out while the provider is mocked.
+type OAuthRequest struct {
+	// Code Authorization code from the provider (mock: `GET /dev/oauth/:provider`).
+	Code *string `json:"code,omitempty"`
+}
+
 // OnboardingRequest `PATCH /me/onboarding`
 type OnboardingRequest struct {
 	Preferences *UserPreferences `json:"preferences,omitempty"`
@@ -5333,6 +5339,15 @@ type CompareListingsParams struct {
 // CompareListings200JSONResponseBodyDataAgentKind defines model for CompareListings200JSONResponseBody.Data.Agent.Kind.
 type CompareListings200JSONResponseBodyDataAgentKind string
 
+// DevOAuthConsentParams defines parameters for DevOAuthConsent.
+type DevOAuthConsentParams struct {
+	// RedirectUri Absolute URL on one of the site's origins (CORS_ALLOWED_ORIGINS).
+	RedirectUri *string `form:"redirect_uri,omitempty" json:"redirect_uri,omitempty"`
+
+	// State Returned unchanged. The site must check it.
+	State *string `form:"state,omitempty" json:"state,omitempty"`
+}
+
 // GeoReverseParams defines parameters for GeoReverse.
 type GeoReverseParams struct {
 	// Lat Latitude.
@@ -5585,6 +5600,9 @@ type ForgotPasswordJSONRequestBody = ForgotPasswordRequest
 // LoginJSONRequestBody defines body for Login for application/json ContentType.
 type LoginJSONRequestBody = LoginRequest
 
+// OauthLoginJSONRequestBody defines body for OauthLogin for application/json ContentType.
+type OauthLoginJSONRequestBody = OAuthRequest
+
 // RegisterJSONRequestBody defines body for Register for application/json ContentType.
 type RegisterJSONRequestBody = RegisterRequest
 
@@ -5617,6 +5635,9 @@ type UpdateKycJSONRequestBody = UpdateKycRequest
 
 // UploadKycDocumentJSONRequestBody defines body for UploadKycDocument for application/json ContentType.
 type UploadKycDocumentJSONRequestBody = UploadKycDocumentRequest
+
+// LinkAccountJSONRequestBody defines body for LinkAccount for application/json ContentType.
+type LinkAccountJSONRequestBody = OAuthRequest
 
 // BulkUpdateListingsJSONRequestBody defines body for BulkUpdateListings for application/json ContentType.
 type BulkUpdateListingsJSONRequestBody = BulkListingsRequest

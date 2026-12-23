@@ -14,8 +14,11 @@ import (
 
 	"github.com/go-chi/chi/v5"
 
+	"github.com/kittiBank/proptech-api/internal/integrations"
 	"github.com/kittiBank/proptech-api/internal/integrations/devapi"
 	"github.com/kittiBank/proptech-api/internal/integrations/devoutbox"
+	"github.com/kittiBank/proptech-api/internal/integrations/oauth"
+	oauthmock "github.com/kittiBank/proptech-api/internal/integrations/oauth/mock"
 	"github.com/kittiBank/proptech-api/internal/modules/identity"
 	"github.com/kittiBank/proptech-api/internal/platform/apidocs"
 	"github.com/kittiBank/proptech-api/internal/platform/apispec"
@@ -98,11 +101,21 @@ func run(ctx context.Context, cfg config.Config, log *slog.Logger) error {
 		return err
 	}
 
+	oauthMocks, err := newOAuthMocks(modes, oauthmock.NewCodeStore(rdb, cfg.Dev.OAuthCodeTTL))
+	if err != nil {
+		return err
+	}
+	oauthAdapters := oauth.Adapters{}
+	devOAuth := map[oauth.Provider]devapi.OAuthMock{}
+	for p, m := range oauthMocks {
+		oauthAdapters[p], devOAuth[p] = m, m
+	}
+
 	clk := clock.System()
 	sessions := session.NewStore(rdb, cfg.Session.Store(), clk)
 	ipRule, loginRule, sendRule := cfg.Auth.Rules()
 	identitySvc := identity.NewService(identity.NewRepository(g), db.NewTxManager(g), outbox.NewWriter(g, clk), sessions,
-		password.NewHasher(cfg.Password.Params()), ratelimit.New(rdb, clk), clk, identity.Config{
+		password.NewHasher(cfg.Password.Params()), ratelimit.New(rdb, clk), oauthAdapters, clk, identity.Config{
 			TermsVersion: cfg.Legal.TermsVersion, PrivacyVersion: cfg.Legal.PrivacyVersion,
 			IPLimit: ipRule, LoginEmailLimit: loginRule, EmailSendLimit: sendRule,
 		})
@@ -114,9 +127,27 @@ func run(ctx context.Context, cfg config.Config, log *slog.Logger) error {
 	return serve(ctx, cfg, log, deps{
 		checks:    []health.Checker{pgCheck, redisx.HealthCheck(rdb), storage.HealthCheck(store)},
 		devOutbox: devOutbox,
+		devOAuth:  devOAuth,
 		auth:      authMW,
 		identity:  identity.NewController(identitySvc, cfg.Session.Cookies(), cfg.Session.Store()),
 	})
+}
+
+// newOAuthMocks returns the sign-in providers' mock adapters. Live adapters join here when they exist;
+// until then the config refuses INTEGRATION_GOOGLE=live and INTEGRATION_LINE_LOGIN=live.
+func newOAuthMocks(modes integrations.Modes, codes oauthmock.Codes) (map[oauth.Provider]*oauthmock.Provider, error) {
+	out := map[oauth.Provider]*oauthmock.Provider{}
+	for p, i := range map[oauth.Provider]integrations.Provider{oauth.Google: integrations.Google, oauth.LINE: integrations.LINELogin} {
+		if modes[i] != integrations.ModeMock {
+			return nil, fmt.Errorf("%s=%s: no adapter", i.EnvName(), modes[i])
+		}
+		m, err := oauthmock.New(p, codes)
+		if err != nil {
+			return nil, err
+		}
+		out[p] = m
+	}
+	return out, nil
 }
 
 // deps are what the router needs from the outside world. Module services join here as they're built.
@@ -124,6 +155,7 @@ type deps struct {
 	// checks run on /readyz.
 	checks    []health.Checker
 	devOutbox devapi.Outbox
+	devOAuth  map[oauth.Provider]devapi.OAuthMock
 	// auth is the session + CSRF middleware; nil in router tests that need no sign-in.
 	auth     *auth.Middleware
 	identity *identity.Controller
@@ -227,7 +259,9 @@ func newRouter(ctx context.Context, cfg config.Config, log *slog.Logger, d deps)
 	r.Get("/healthz", hh.Live)
 	r.Get("/readyz", hh.Ready)
 	apidocs.Register(r, cfg.DocsEnabled)
-	devapi.Register(r, cfg.Dev.EndpointsEnabled, d.devOutbox)
+	devapi.Register(r, cfg.Dev.EndpointsEnabled, devapi.Deps{
+		Outbox: d.devOutbox, OAuth: d.devOAuth, RedirectOrigins: cfg.CORS.AllowedOrigins,
+	})
 	if d.identity != nil {
 		identity.Routes(r, d.identity)
 	}

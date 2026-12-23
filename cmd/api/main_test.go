@@ -222,7 +222,7 @@ func TestRouter_devRoutes(t *testing.T) {
 	assert.Contains(t, rec.Body.String(), `"body":"OTP 1"`)
 
 	rec = httptest.NewRecorder()
-	mustRouter(t).ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "/v1/dev/oauth/google", nil))
+	mustRouter(t).ServeHTTP(rec, httptest.NewRequest(http.MethodPost, "/v1/dev/payments/01JABC/complete", nil))
 	assert.Equal(t, http.StatusNotImplemented, rec.Code, "enabled but not built yet")
 
 	cfg := testConfig(":0")

@@ -122,8 +122,8 @@ All **mocked** for now (`internal/integrations/<provider>/mock`). This table is 
 
 | Integration | Adapter | Used by endpoints / jobs | Mock behaviour | Live later | Status |
 | --- | --- | --- | --- | --- | --- |
-| Google Sign-In | `oauth/google` | `POST /auth/oauth/google`, `POST /me/linked/google` | fake consent page, fixed test user | Google OAuth, `localhost` callback | mock |
-| LINE Login | `oauth/line` | `POST /auth/oauth/line`, `POST /me/linked/line` | fake consent page, fixed test user | LINE Login, `localhost` callback | mock |
+| Google Sign-In | `oauth` (google) | `POST /auth/oauth/google`, `POST /me/linked/google` | fake consent page `GET /dev/oauth/:provider`; no `code` = fixed test user | Google OAuth, `localhost` callback | mock |
+| LINE Login | `oauth` (line) | `POST /auth/oauth/line`, `POST /me/linked/line` | fake consent page `GET /dev/oauth/:provider`; no `code` = fixed test user | LINE Login, `localhost` callback | mock |
 | Payment gateway | `payment` | `POST /me/cards`, `DELETE /me/cards/:id`, `POST /me/orders/:id/pay`, `POST /me/orders/:id/refund`, `POST /webhooks/payments`, job `payment.reconcile` | fake charges; signed webhooks; scenario rules below | Opn Payments (Omise) | mock |
 | SMS (OTP) | `sms` | `POST /me/phone/otp` | code in log + Mailpit; `000000` always valid | Thai SMS provider | mock |
 | LINE Messaging | `linemsg` | job `notification.send` | log + `/v1/dev/outbox` | LINE Official Account | mock |
@@ -161,7 +161,7 @@ All **mocked** for now (`internal/integrations/<provider>/mock`). This table is 
 | ✅ | POST | `/auth/register` | public | mock* | *CAPTCHA optional (not wired yet); sets `ph_session`, returns `X-CSRF-Token` |
 | ✅ | POST | `/auth/login` | public | — | 429 after failed logins per email |
 | ✅ | POST | `/auth/logout` | user | — | |
-| ⬜ | POST | `/auth/oauth/:provider` | public | mock | google, line |
+| ✅ | POST | `/auth/oauth/:provider` | public | mock | google, line; optional `{ code }`, without it the mock's test user; 409 `account_exists` / `email_required` |
 | ✅ | POST | `/auth/verify-email` | public | — | never signs in |
 | ✅ | POST | `/auth/resend-verification` | user | — | 202 |
 | ✅ | POST | `/auth/forgot-password` | public | — | email via Mailpit |
@@ -179,8 +179,8 @@ All **mocked** for now (`internal/integrations/<provider>/mock`). This table is 
 | ⬜ | POST | `/me/phone/otp` | user | mock | SMS |
 | ⬜ | POST | `/me/phone/verify` | user | — | |
 | ⬜ | POST | `/me/sessions/revoke-others` | user | — | |
-| ⬜ | POST | `/me/linked/:provider` | user | mock | OAuth |
-| ⬜ | DELETE | `/me/linked/:provider` | user | — | |
+| ✅ | POST | `/me/linked/:provider` | user | mock | optional `{ code }`; returns `ProfileDto` (device names BE-12, notifications BE-27 are defaults) |
+| ✅ | DELETE | `/me/linked/:provider` | user | — | 409 `last_sign_in_method` when nothing else signs in |
 | ⬜ | POST | `/me/data-export` | user | — | 202, PDPA |
 | ⬜ | DELETE | `/me` | user | — | 30-day grace |
 
@@ -397,7 +397,7 @@ All **mocked** for now (`internal/integrations/<provider>/mock`). This table is 
 | ⬜ | GET | `/metrics` | internal | — | Prometheus |
 | ✅ | GET | `/openapi.yaml` | local/staging | — | OpenAPI spec (`DOCS_ENABLED`) |
 | ✅ | GET | `/docs` | local/staging | — | Swagger UI (`DOCS_ENABLED`, refused in production) |
-| ⬜ | GET | `/dev/oauth/:provider` | local only | mock | fake consent page |
+| ✅ | GET | `/dev/oauth/:provider` | local/staging | mock | fake consent page: `?redirect_uri=&state=`, one-time codes |
 | ⬜ | POST | `/dev/payments/:id/complete` | local only | mock | fire webhook |
 | ⬜ | POST | `/dev/payments/:id/fail` | local only | mock | |
 | ✅ | GET | `/dev/outbox` | local/staging | mock | sent SMS / LINE, newest first (`DEV_ENDPOINTS_ENABLED`) |
@@ -408,7 +408,7 @@ All **mocked** for now (`internal/integrations/<provider>/mock`). This table is 
 
 | Group | Endpoints | Done |
 | --- | --- | --- |
-| From FE mocks (site 99, admin 34) | 133 | 0 |
+| From FE mocks (site 99, admin 34) | 133 | 11 |
 | New, not in FE mocks yet (admin 8, geo 2, calendar 2, webhook 1, realtime 1) | 14 | 0 |
-| System / dev / docs | 9 | 5 |
-| **Total** (= operations in `api/openapi.yaml`, checked by a test) | **156** | **5** |
+| System / dev / docs | 9 | 6 |
+| **Total** (= operations in `api/openapi.yaml`, checked by a test) | **156** | **17** |

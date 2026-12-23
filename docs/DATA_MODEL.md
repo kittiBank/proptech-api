@@ -125,13 +125,13 @@ erDiagram
 | last_login_at | timestamptz | |
 | deleted_at | timestamptz | **soft delete:** 30-day grace, then anonymised (PDPA) |
 
-### `oauth_accounts` ⬜
+### `oauth_accounts` ✅
 | Column | Type | Notes |
 | --- | --- | --- |
-| user_id | uuid FK → users | |
+| user_id | uuid NOT NULL FK → users | unique with `provider` (one account per provider) |
 | provider | text NOT NULL | `google` \| `line` |
 | provider_user_id | text NOT NULL | unique with `provider` |
-| email | text | shown as `linked.google` |
+| email | text | at the provider, may differ from `users.email`; shown as `linked.google`; NULL when not shared |
 
 ### `auth_tokens` ✅
 | Column | Type | Notes |
