@@ -1,0 +1,26 @@
+[
+  {
+    "sub": "100000000000000000001",
+    "email": "google.user@example.com",
+    "email_verified": true,
+    "name": "ผู้ใช้ Google",
+    "given_name": "ผู้ใช้",
+    "family_name": "Google"
+  },
+  {
+    "sub": "100000000000000000002",
+    "email": "somying@example.com",
+    "email_verified": true,
+    "name": "สมหญิง ใจดี",
+    "given_name": "สมหญิง",
+    "family_name": "ใจดี"
+  },
+  {
+    "sub": "100000000000000000003",
+    "email": "google.unverified@example.com",
+    "email_verified": false,
+    "name": "ยังไม่ยืนยัน อีเมล",
+    "given_name": "ยังไม่ยืนยัน",
+    "family_name": "อีเมล"
+  }
+]

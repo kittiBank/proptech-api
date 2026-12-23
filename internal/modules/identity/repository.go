@@ -8,12 +8,18 @@ import (
 
 	"github.com/google/uuid"
 	"gorm.io/gorm"
+	"gorm.io/gorm/clause"
 
+	"github.com/kittiBank/proptech-api/internal/integrations/oauth"
 	"github.com/kittiBank/proptech-api/internal/platform/db"
 )
 
 // ErrEmailTaken is returned by CreateUser when a live account already uses the email.
 var ErrEmailTaken = errors.New("identity: email taken")
+
+// ErrOAuthTaken is returned by CreateOAuthAccount when the provider account is linked already, or the
+// user has another account of that provider.
+var ErrOAuthTaken = errors.New("identity: oauth account taken")
 
 // Repository reads and writes the identity tables. Every query goes through db.Conn, so it joins
 // the service's transaction when there is one.
@@ -108,6 +114,50 @@ func (r *Repository) VoidTokens(ctx context.Context, userID uuid.UUID, purpose T
 	return exec(db.Conn(ctx, r.db).Model(&AuthToken{}).
 		Where("user_id = ? AND purpose = ? AND used_at IS NULL", userID, purpose).
 		Update("used_at", at), "void tokens")
+}
+
+// LockUser is FindByID holding the row until the transaction ends.
+func (r *Repository) LockUser(ctx context.Context, id uuid.UUID) (*User, error) {
+	var u User
+	err := db.Conn(ctx, r.db).Clauses(clause.Locking{Strength: "UPDATE"}).Where("id = ?", id).Take(&u).Error
+	return found(&u, err, "lock user")
+}
+
+// FindOAuthAccount returns the link of a provider account, or nil.
+func (r *Repository) FindOAuthAccount(ctx context.Context, p oauth.Provider, providerUserID string) (*OAuthAccount, error) {
+	var a OAuthAccount
+	err := db.Conn(ctx, r.db).Where("provider = ? AND provider_user_id = ?", p, providerUserID).Take(&a).Error
+	return found(&a, err, "find oauth account")
+}
+
+// OAuthAccounts returns the user's linked provider accounts.
+func (r *Repository) OAuthAccounts(ctx context.Context, userID uuid.UUID) ([]OAuthAccount, error) {
+	var as []OAuthAccount
+	if err := db.Conn(ctx, r.db).Where("user_id = ?", userID).Order("provider").Find(&as).Error; err != nil {
+		return nil, fmt.Errorf("list oauth accounts: %w", err)
+	}
+	return as, nil
+}
+
+// CreateOAuthAccount links a provider account; a duplicate returns ErrOAuthTaken.
+func (r *Repository) CreateOAuthAccount(ctx context.Context, a *OAuthAccount) error {
+	err := db.Conn(ctx, r.db).Create(a).Error
+	if errors.Is(err, gorm.ErrDuplicatedKey) {
+		return ErrOAuthTaken
+	}
+	if err != nil {
+		return fmt.Errorf("create oauth account: %w", err)
+	}
+	return nil
+}
+
+// DeleteOAuthAccounts unlinks the user's given providers, or all of them when none is given.
+func (r *Repository) DeleteOAuthAccounts(ctx context.Context, userID uuid.UUID, providers ...oauth.Provider) error {
+	q := db.Conn(ctx, r.db).Where("user_id = ?", userID)
+	if len(providers) > 0 {
+		q = q.Where("provider IN ?", providers)
+	}
+	return exec(q.Delete(&OAuthAccount{}), "delete oauth accounts")
 }
 
 func found[T any](v *T, err error, op string) (*T, error) {

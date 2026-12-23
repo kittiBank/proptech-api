@@ -136,3 +136,29 @@ func keyTTL(t *testing.T, rdb *redis.Client) time.Duration {
 	require.NoError(t, err)
 	return ttl
 }
+
+func TestStore_List(t *testing.T) {
+	s, clk, rdb := setup(t)
+	ctx := t.Context()
+	user := ids.New()
+	_, first, err := s.Create(ctx, user, true)
+	require.NoError(t, err)
+	clk.Advance(time.Minute)
+	_, second, err := s.Create(ctx, user, false)
+	require.NoError(t, err)
+	_, _, err = s.Create(ctx, ids.New(), true)
+	require.NoError(t, err)
+
+	got, err := s.List(ctx, user)
+	require.NoError(t, err)
+	require.Len(t, got, 2, "only this user's")
+	assert.Equal(t, []string{second.ID, first.ID}, []string{got[0].ID, got[1].ID}, "newest first")
+
+	require.NoError(t, rdb.Del(ctx, "sess:s:"+second.ID).Err()) // expired
+	got, err = s.List(ctx, user)
+	require.NoError(t, err)
+	assert.Len(t, got, 1)
+	n, err := rdb.SCard(ctx, "sess:u:"+user.String()).Result()
+	require.NoError(t, err)
+	assert.Equal(t, int64(1), n, "dropped from the index")
+}

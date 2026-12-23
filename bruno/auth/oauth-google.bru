@@ -1,0 +1,29 @@
+meta {
+  name: Sign in with Google (mock)
+  type: http
+  seq: 9
+}
+
+post {
+  url: {{baseUrl}}/auth/oauth/google
+  body: none
+  auth: none
+}
+
+headers {
+  Origin: http://localhost:3000
+}
+
+script:post-response {
+  const t = res.getHeader("x-csrf-token");
+  if (t) bru.setVar("csrf", t);
+}
+
+assert {
+  res.status: eq 200
+  res.body.meta.mock: eq true
+}
+
+docs {
+  No body: signs in google.user@example.com. To pick a test user, open GET /dev/oauth/google and send { "code": "…" } (works once, 5 minutes). Use /line for LINE.
+}

@@ -1,0 +1,22 @@
+[
+  {
+    "iss": "https://access.line.me",
+    "sub": "U00000000000000000000000000000001",
+    "aud": "1234567890",
+    "name": "ผู้ใช้ LINE",
+    "email": "line.user@example.com"
+  },
+  {
+    "iss": "https://access.line.me",
+    "sub": "U00000000000000000000000000000002",
+    "aud": "1234567890",
+    "name": "สมหญิง ใจดี",
+    "email": "somying@example.com"
+  },
+  {
+    "iss": "https://access.line.me",
+    "sub": "U00000000000000000000000000000003",
+    "aud": "1234567890",
+    "name": "ไม่แชร์อีเมล"
+  }
+]

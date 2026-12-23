@@ -18,6 +18,33 @@ What was built, per issue. Newest on top. Add an entry when an issue is done (se
 
 ---
 
+## 2026-12-23 · #11 Identity: OAuth Google/LINE (mock) + linked accounts
+
+- **Branch:** feat/11-oauth-linked-accounts
+- **Done:**
+  - Migration `create_oauth_accounts`: a provider account belongs to one user, a user has one account per provider
+  - `internal/integrations/oauth`: port (`Adapter.Profile(code)`), `mock/` with 3 Google and 3 LINE test users (normal, same email as the demo account, unverified or missing email) and one-time codes in Redis
+  - `GET /v1/dev/oauth/:provider`: fake consent page; returns to `redirect_uri` with `code` + `state` (only origins in `CORS_ALLOWED_ORIGINS`), or shows the codes
+  - identity: `OAuthLogin`, `LinkAccount`, `UnlinkAccount`, `Profile` (`ProfileDto` builder, for BE-12 to reuse); `session.Store.List`; `httpx.DecodeOptional`
+  - Seeder: demo account has Google linked, like the FE mock. Config: `DEV_OAUTH_CODE_TTL` (default 5m)
+  - Bruno `auth/oauth-google`, `account/*`, `dev/oauth-consent`
+- **API:** `POST /auth/oauth/:provider`, `POST` + `DELETE /me/linked/:provider`, `GET /dev/oauth/:provider` → ✅. New optional body `{ code }` and 4xx codes in the spec. API_SPEC §5 totals now count the BE-10 endpoints too
+- **Tests:** unit: service rules, mock adapter, consent page (open redirect, escaping), optional body, config. Integration, responses checked against the spec: sign-up, link, unlink, codes, same email, concurrent first sign-in, seeded demo account, session list. By hand: the real API with curl and Bruno
+- **Decisions (developer, 2026-12-23):**
+  - `code` is optional: without it the mock signs in a fixed test user, so the FE works unchanged. Live adapters must refuse an empty code
+  - Same email: link only when the provider and our account both verified it, else 409 `account_exists`
+  - Unlinking the only sign-in method → 409 `last_sign_in_method`
+  - `ProfileDto` now, with a generic device name (BE-12) and the FE's default notifications (BE-27)
+- **Also chosen while building:**
+  - Linking without a code uses the user's own email, like the FE mock (a fixed user could be linked only once)
+  - OAuth sign-up records the terms and privacy consents (the sign-in page says signing in accepts them), marketing off
+  - A password reset on an account with an unverified email removes its linked providers, so whoever registered someone else's email can't keep access
+- **Follow-ups:**
+  - BE-12: account deletion must remove `oauth_accounts` rows, or that Google/LINE account can't sign up again; store the browser name in the session
+  - FE (INT-11): show the API message on 409 instead of the generic toast; redirect + callback page with a `state` check before going live
+  - Live LINE has no "email verified" flag; the mock treats a shared email as verified. Decide before the live adapter
+- **PR:** —
+
 ## 2026-12-23 · #10 BE-10 manual test + go.mod tidy
 
 - **Branch:** fix/10-go-mod-tidy

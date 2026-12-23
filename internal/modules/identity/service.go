@@ -1,5 +1,5 @@
 // Package identity owns customer accounts: sign-up, sign-in, sessions, email verification and
-// password reset (BE-10). OAuth (BE-11), the account pages (BE-12) and admins (BE-28) build on it.
+// password reset (BE-10), Google/LINE sign-in and linked accounts (BE-11). The account pages (BE-12) and admins (BE-28) build on it.
 package identity
 
 import (
@@ -16,6 +16,7 @@ import (
 
 	"github.com/google/uuid"
 
+	"github.com/kittiBank/proptech-api/internal/integrations/oauth"
 	"github.com/kittiBank/proptech-api/internal/platform/apperr"
 	"github.com/kittiBank/proptech-api/internal/platform/auth"
 	"github.com/kittiBank/proptech-api/internal/platform/clock"
@@ -64,6 +65,11 @@ type Repo interface {
 	FindToken(ctx context.Context, hash string, purpose TokenPurpose) (*AuthToken, error)
 	UseToken(ctx context.Context, id uuid.UUID, at time.Time) (bool, error)
 	VoidTokens(ctx context.Context, userID uuid.UUID, purpose TokenPurpose, at time.Time) error
+	LockUser(ctx context.Context, id uuid.UUID) (*User, error)
+	FindOAuthAccount(ctx context.Context, p oauth.Provider, providerUserID string) (*OAuthAccount, error)
+	OAuthAccounts(ctx context.Context, userID uuid.UUID) ([]OAuthAccount, error)
+	CreateOAuthAccount(ctx context.Context, a *OAuthAccount) error
+	DeleteOAuthAccounts(ctx context.Context, userID uuid.UUID, providers ...oauth.Provider) error
 }
 
 // Tx runs fn in one transaction (db.TxManager).
@@ -76,11 +82,12 @@ type Outbox interface {
 	Job(ctx context.Context, p mq.Payload) error
 }
 
-// Sessions starts and ends sessions (session.Store).
+// Sessions starts, lists and ends sessions (session.Store).
 type Sessions interface {
 	Create(ctx context.Context, userID uuid.UUID, remember bool) (string, session.Session, error)
 	Delete(ctx context.Context, token string) error
 	DeleteUser(ctx context.Context, userID uuid.UUID, keepToken string) (int, error)
+	List(ctx context.Context, userID uuid.UUID) ([]session.Session, error)
 }
 
 // Hasher hashes and checks passwords (password.Hasher).
@@ -110,15 +117,17 @@ type Service struct {
 	sessions Sessions
 	hasher   Hasher
 	limits   ratelimit.Checker
+	oauth    oauth.Adapters
 	clk      clock.Clock
 	cfg      Config
 }
 
 // NewService wires the service.
 func NewService(repo Repo, tx Tx, ob Outbox, sessions Sessions, hasher Hasher, limits ratelimit.Checker,
-	clk clock.Clock, cfg Config) *Service {
+	providers oauth.Adapters, clk clock.Clock, cfg Config) *Service {
 	cfg.IPLimit.Name, cfg.LoginEmailLimit.Name, cfg.EmailSendLimit.Name = ruleIP, ruleLoginEmail, ruleEmailSend
-	return &Service{repo: repo, tx: tx, outbox: ob, sessions: sessions, hasher: hasher, limits: limits, clk: clk, cfg: cfg}
+	return &Service{repo: repo, tx: tx, outbox: ob, sessions: sessions, hasher: hasher, limits: limits,
+		oauth: providers, clk: clk, cfg: cfg}
 }
 
 var errBadLogin = apperr.New(http.StatusUnauthorized, "unauthenticated", "อีเมลหรือรหัสผ่านไม่ถูกต้อง")
@@ -162,14 +171,7 @@ func (s *Service) Register(ctx context.Context, c Client, in RegisterRequest) (*
 		if err := s.repo.CreateUser(ctx, u); err != nil {
 			return err
 		}
-		consent := func(k ConsentKind, v string, granted bool) UserConsent {
-			return UserConsent{ID: ids.New(), UserID: u.ID, Kind: k, Version: v, Granted: granted, CreatedAt: now}
-		}
-		if err := s.repo.AddConsents(ctx, []UserConsent{
-			consent(ConsentTerms, s.cfg.TermsVersion, true),
-			consent(ConsentPrivacy, s.cfg.PrivacyVersion, true),
-			consent(ConsentMarketing, s.cfg.PrivacyVersion, in.Marketing),
-		}); err != nil {
+		if err := s.repo.AddConsents(ctx, s.signUpConsents(u.ID, in.Marketing, now)); err != nil {
 			return err
 		}
 		return s.outbox.Job(ctx, SendVerificationEmail{UserID: u.ID})
@@ -182,6 +184,18 @@ func (s *Service) Register(ctx context.Context, c Client, in RegisterRequest) (*
 	}
 	logger.From(ctx).InfoContext(ctx, "user registered", "user_id", u.ID.String(), "email", mail.Mask(email))
 	return s.startSession(ctx, u, "", true)
+}
+
+// signUpConsents are the consent records of a new account.
+func (s *Service) signUpConsents(userID uuid.UUID, marketing bool, now time.Time) []UserConsent {
+	consent := func(k ConsentKind, v string, granted bool) UserConsent {
+		return UserConsent{ID: ids.New(), UserID: userID, Kind: k, Version: v, Granted: granted, CreatedAt: now}
+	}
+	return []UserConsent{
+		consent(ConsentTerms, s.cfg.TermsVersion, true),
+		consent(ConsentPrivacy, s.cfg.PrivacyVersion, true),
+		consent(ConsentMarketing, s.cfg.PrivacyVersion, marketing),
+	}
 }
 
 // Login checks email and password and replaces the caller's session (currentToken) with a new one.
@@ -216,7 +230,7 @@ func (s *Service) Login(ctx context.Context, c Client, currentToken string, in L
 		return nil, s.loginFailed(ctx, email)
 	}
 	if !u.Active() {
-		return nil, apperr.Forbidden("", "บัญชีนี้ถูกระงับการใช้งาน กรุณาติดต่อฝ่ายช่วยเหลือ")
+		return nil, errBlocked()
 	}
 
 	var newHash *string
@@ -407,6 +421,13 @@ func (s *Service) ResetPassword(ctx context.Context, c Client, in ResetPasswordR
 		if err := s.repo.SetPassword(ctx, u.ID, hash, now); err != nil {
 			return err
 		}
+		// Whoever registered this email without verifying it may have linked their own Google/LINE; the
+		// reset link proves who owns the email, so those links go.
+		if u.EmailVerifiedAt == nil {
+			if err := s.repo.DeleteOAuthAccounts(ctx, u.ID); err != nil {
+				return err
+			}
+		}
 		userID = u.ID
 		return s.repo.VoidTokens(ctx, u.ID, PurposeResetPassword, now)
 	})
@@ -439,6 +460,10 @@ func (s *Service) allow(ctx context.Context, rule ratelimit.Rule, key string) er
 		return apperr.RateLimited()
 	}
 	return nil
+}
+
+func errBlocked() error {
+	return apperr.Forbidden("", "บัญชีนี้ถูกระงับการใช้งาน กรุณาติดต่อฝ่ายช่วยเหลือ")
 }
 
 func badLink() error {

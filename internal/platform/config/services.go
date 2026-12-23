@@ -62,6 +62,8 @@ type Dev struct {
 	// OutboxMax and OutboxTTL bound what GET /v1/dev/outbox keeps (messages the SMS/LINE mocks sent).
 	OutboxMax int           `env:"OUTBOX_MAX" envDefault:"200"`
 	OutboxTTL time.Duration `env:"OUTBOX_TTL" envDefault:"168h"`
+	// OAuthCodeTTL is how long a code from the fake consent page works.
+	OAuthCodeTTL time.Duration `env:"OAUTH_CODE_TTL" envDefault:"5m"`
 }
 
 // Integrations is the mode of every third-party adapter: INTEGRATION_<NAME>=mock|live.
@@ -120,6 +122,9 @@ func (d Dev) validate(e Env) error {
 	}
 	if d.OutboxTTL <= 0 {
 		errs = append(errs, errors.New("DEV_OUTBOX_TTL must be > 0"))
+	}
+	if d.OAuthCodeTTL <= 0 {
+		errs = append(errs, errors.New("DEV_OAUTH_CODE_TTL must be > 0"))
 	}
 	return errors.Join(errs...)
 }

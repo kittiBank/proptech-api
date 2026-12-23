@@ -15,6 +15,7 @@ import (
 	"errors"
 	"fmt"
 	"net/http"
+	"slices"
 	"time"
 
 	"github.com/google/uuid"
@@ -167,6 +168,33 @@ func (s *Store) Delete(ctx context.Context, token string) error {
 		}
 	}
 	return s.delete(ctx, userID, id)
+}
+
+// List returns the user's live sessions, most recently used first, and drops ended ones from the index.
+func (s *Store) List(ctx context.Context, userID uuid.UUID) ([]Session, error) {
+	members, err := s.rdb.SMembers(ctx, s.userKey(userID)).Result()
+	if err != nil {
+		return nil, fmt.Errorf("session list: %w", err)
+	}
+	out := make([]Session, 0, len(members))
+	for _, id := range members {
+		raw, err := s.rdb.Get(ctx, s.key(id)).Bytes()
+		if errors.Is(err, redis.Nil) {
+			if err := s.rdb.SRem(ctx, s.userKey(userID), id).Err(); err != nil {
+				return nil, fmt.Errorf("session index: %w", err)
+			}
+			continue
+		}
+		if err != nil {
+			return nil, fmt.Errorf("session list: %w", err)
+		}
+		var sess Session
+		if json.Unmarshal(raw, &sess) == nil {
+			out = append(out, sess)
+		}
+	}
+	slices.SortFunc(out, func(a, b Session) int { return b.LastSeenAt.Compare(a.LastSeenAt) })
+	return out, nil
 }
 
 // DeleteUser ends every session of userID except the one for keepToken ("" = all) and returns how
