@@ -1,0 +1,25 @@
+meta {
+  name: Sign out other devices
+  type: http
+  seq: 8
+}
+
+post {
+  url: {{baseUrl}}/me/sessions/revoke-others
+  body: none
+  auth: none
+}
+
+headers {
+  Origin: http://localhost:3000
+  X-CSRF-Token: {{csrf}}
+}
+
+assert {
+  res.status: eq 200
+  res.body.success: eq true
+}
+
+docs {
+  This session stays signed in.
+}

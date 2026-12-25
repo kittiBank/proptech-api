@@ -160,6 +160,71 @@ func (r *Repository) DeleteOAuthAccounts(ctx context.Context, userID uuid.UUID, 
 	return exec(q.Delete(&OAuthAccount{}), "delete oauth accounts")
 }
 
+// SaveUser writes the given columns of u.
+func (r *Repository) SaveUser(ctx context.Context, u *User, columns ...string) error {
+	return exec(db.Conn(ctx, r.db).Model(&User{}).Where("id = ?", u.ID).Select(columns).Updates(u), "save user")
+}
+
+// MarkPhoneVerified sets phone_verified_at if phone is still the user's number; false when it is not.
+func (r *Repository) MarkPhoneVerified(ctx context.Context, id uuid.UUID, phone string, at time.Time) (bool, error) {
+	res := db.Conn(ctx, r.db).Model(&User{}).Where("id = ? AND phone = ?", id, phone).Update("phone_verified_at", at)
+	if res.Error != nil {
+		return false, fmt.Errorf("verify phone: %w", res.Error)
+	}
+	return res.RowsAffected == 1, nil
+}
+
+// DeleteTokens removes every emailed token of the user.
+func (r *Repository) DeleteTokens(ctx context.Context, userID uuid.UUID) error {
+	return exec(db.Conn(ctx, r.db).Where("user_id = ?", userID).Delete(&AuthToken{}), "delete tokens")
+}
+
+// Consents returns the user's consent history, oldest first.
+func (r *Repository) Consents(ctx context.Context, userID uuid.UUID) ([]UserConsent, error) {
+	var cs []UserConsent
+	if err := db.Conn(ctx, r.db).Where("user_id = ?", userID).Order("created_at, id").Find(&cs).Error; err != nil {
+		return nil, fmt.Errorf("list consents: %w", err)
+	}
+	return cs, nil
+}
+
+// ClosedUsers returns accounts closed before the given time that still hold personal data, oldest first.
+func (r *Repository) ClosedUsers(ctx context.Context, before time.Time, limit int) ([]uuid.UUID, error) {
+	var out []uuid.UUID
+	err := db.Conn(ctx, r.db).Model(&User{}).Where("deleted_at < ? AND anonymised_at IS NULL", before).
+		Order("deleted_at").Limit(limit).Pluck("id", &out).Error
+	if err != nil {
+		return nil, fmt.Errorf("list closed users: %w", err)
+	}
+	return out, nil
+}
+
+// SaveExport inserts or updates a data export.
+func (r *Repository) SaveExport(ctx context.Context, e *DataExport) error {
+	return exec(db.Conn(ctx, r.db).Save(e), "save data export")
+}
+
+// FindExport returns the data export, or nil.
+func (r *Repository) FindExport(ctx context.Context, id uuid.UUID) (*DataExport, error) {
+	var e DataExport
+	err := db.Conn(ctx, r.db).Where("id = ?", id).Take(&e).Error
+	return found(&e, err, "find data export")
+}
+
+// Exports returns the user's data exports, newest first.
+func (r *Repository) Exports(ctx context.Context, userID uuid.UUID) ([]DataExport, error) {
+	var es []DataExport
+	if err := db.Conn(ctx, r.db).Where("user_id = ?", userID).Order("created_at DESC").Find(&es).Error; err != nil {
+		return nil, fmt.Errorf("list data exports: %w", err)
+	}
+	return es, nil
+}
+
+// DeleteExports removes the user's data export rows.
+func (r *Repository) DeleteExports(ctx context.Context, userID uuid.UUID) error {
+	return exec(db.Conn(ctx, r.db).Where("user_id = ?", userID).Delete(&DataExport{}), "delete data exports")
+}
+
 func found[T any](v *T, err error, op string) (*T, error) {
 	if errors.Is(err, gorm.ErrRecordNotFound) {
 		return nil, nil

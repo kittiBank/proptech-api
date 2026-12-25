@@ -69,7 +69,7 @@ flowchart LR
 | **RabbitMQ** | Message broker: domain events, background jobs, delayed jobs, retries, dead-letter queues |
 | **PostgreSQL** | Source of truth, plus the outbox table |
 | **Redis** | Sessions, cache, rate limits, WebSocket fan-out between API instances, scheduler lock |
-| **MinIO** | Files. Clients upload directly with presigned URLs |
+| **MinIO** | Files. Clients upload directly with presigned URLs (exception: the profile photo, sent inside `PATCH /me/profile`) |
 | **Third parties** | Behind adapters; all `mock` for now. `meta.mock = true` when a response used one |
 | **Observability** | Every request, message and job is traced; logs carry `trace_id` |
 
@@ -291,6 +291,9 @@ Periodic jobs (daily expiry, digests, reconciliation) run from a scheduler in th
 | `payment.reconcile` | scheduler, every 15 min | re-check pending orders with the gateway |
 | `invoice.generate` | event `order.paid` | PDF to MinIO |
 | `user.data_export` | job, on request | build zip, email link |
+| `user.data_export_expire` | delayed job, when the link ends | delete the zip |
+| `user.closed_sweep` | scheduler, daily (`ACCOUNT_DELETE_SWEEP_CRON`) | queue `user.anonymise` for accounts closed ≥ `ACCOUNT_DELETE_GRACE_DAYS` ago |
+| `user.anonymise` | job, one per closed account | remove personal data in every module (`identity.DataOwner`), keep the bare row |
 | `retention.sweep` | scheduler, daily | apply the retention table |
 
 ---

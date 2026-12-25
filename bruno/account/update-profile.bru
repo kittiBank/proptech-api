@@ -1,0 +1,35 @@
+meta {
+  name: Update profile
+  type: http
+  seq: 4
+}
+
+patch {
+  url: {{baseUrl}}/me/profile
+  body: json
+  auth: none
+}
+
+headers {
+  Origin: http://localhost:3000
+  X-CSRF-Token: {{csrf}}
+}
+
+body:json {
+  {
+    "phone": "0812345678",
+    "language": "th",
+    "notifications": {
+      "message": { "email": true, "line": false, "web": true }
+    }
+  }
+}
+
+assert {
+  res.status: eq 200
+  res.body.success: eq true
+}
+
+docs {
+  Send only what changes. A new phone number has to be verified again. "avatarUrl" takes a JPG/PNG data URL up to 5 MB, or null to remove the photo.
+}

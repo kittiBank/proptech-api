@@ -1,0 +1,26 @@
+meta {
+  name: Send phone OTP
+  type: http
+  seq: 6
+}
+
+post {
+  url: {{baseUrl}}/me/phone/otp
+  body: none
+  auth: none
+}
+
+headers {
+  Origin: http://localhost:3000
+  X-CSRF-Token: {{csrf}}
+}
+
+assert {
+  res.status: eq 202
+  res.body.success: eq true
+  res.body.meta.mock: eq true
+}
+
+docs {
+  Texts a code to the profile phone (mock). Read it with dev → Outbox, or use 000000. 429 after ACCOUNT_OTP_SEND_LIMIT texts.
+}

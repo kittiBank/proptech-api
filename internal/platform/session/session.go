@@ -75,10 +75,12 @@ func (c Config) idle(s Session) time.Duration {
 // Session is what Redis stores for one signed-in browser.
 type Session struct {
 	// ID is the SHA-256 (hex) of the cookie token; the token itself is never stored.
-	ID         string    `json:"id"`
-	UserID     uuid.UUID `json:"userId"`
-	CSRF       string    `json:"csrf"`
-	Remember   bool      `json:"remember"`
+	ID       string    `json:"id"`
+	UserID   uuid.UUID `json:"userId"`
+	CSRF     string    `json:"csrf"`
+	Remember bool      `json:"remember"`
+	// Device is a readable browser name (DeviceName), or "" when unknown.
+	Device     string    `json:"device,omitempty"`
 	CreatedAt  time.Time `json:"createdAt"`
 	LastSeenAt time.Time `json:"lastSeenAt"`
 	// Touched is set by Get when it pushed the idle timeout back (refresh a remembered cookie then).
@@ -103,8 +105,8 @@ func NewStore(rdb redis.Cmdable, cfg Config, clk clock.Clock) *Store {
 // Config returns the lifetimes.
 func (s *Store) Config() Config { return s.cfg }
 
-// Create starts a session for userID and returns the cookie token.
-func (s *Store) Create(ctx context.Context, userID uuid.UUID, remember bool) (string, Session, error) {
+// Create starts a session for userID on device (DeviceName) and returns the cookie token.
+func (s *Store) Create(ctx context.Context, userID uuid.UUID, remember bool, device string) (string, Session, error) {
 	tok, err := randomToken()
 	if err != nil {
 		return "", Session{}, err
@@ -114,7 +116,7 @@ func (s *Store) Create(ctx context.Context, userID uuid.UUID, remember bool) (st
 		return "", Session{}, err
 	}
 	now := s.clk.Now().UTC()
-	sess := Session{ID: hashToken(tok), UserID: userID, CSRF: csrf, Remember: remember, CreatedAt: now, LastSeenAt: now}
+	sess := Session{ID: hashToken(tok), UserID: userID, CSRF: csrf, Remember: remember, Device: device, CreatedAt: now, LastSeenAt: now}
 	if err := s.save(ctx, sess, true); err != nil {
 		return "", Session{}, err
 	}

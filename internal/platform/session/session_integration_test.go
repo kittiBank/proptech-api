@@ -33,7 +33,7 @@ func TestStore_createGetDelete(t *testing.T) {
 	ctx := t.Context()
 	user := ids.New()
 
-	tok, sess, err := s.Create(ctx, user, true)
+	tok, sess, err := s.Create(ctx, user, true, "Mac, Chrome")
 	require.NoError(t, err)
 	assert.GreaterOrEqual(t, len(tok), 43, "256-bit token")
 	assert.Len(t, sess.CSRF, 43)
@@ -51,6 +51,7 @@ func TestStore_createGetDelete(t *testing.T) {
 	assert.Equal(t, user, got.UserID)
 	assert.Equal(t, sess.CSRF, got.CSRF)
 	assert.True(t, got.Remember)
+	assert.Equal(t, "Mac, Chrome", got.Device)
 
 	require.NoError(t, s.Delete(ctx, tok))
 	got, err = s.Get(ctx, tok)
@@ -65,7 +66,7 @@ func TestStore_createGetDelete(t *testing.T) {
 func TestStore_idleExpiryAndSliding(t *testing.T) {
 	s, clk, rdb := setup(t)
 	ctx := t.Context()
-	tok, _, err := s.Create(ctx, ids.New(), false)
+	tok, _, err := s.Create(ctx, ids.New(), false, "Mac, Chrome")
 	require.NoError(t, err)
 
 	ttl := keyTTL(t, rdb)
@@ -87,7 +88,7 @@ func TestStore_idleExpiryAndSliding(t *testing.T) {
 func TestStore_maxLifetime(t *testing.T) {
 	s, clk, _ := setup(t)
 	ctx := t.Context()
-	tok, _, err := s.Create(ctx, ids.New(), true)
+	tok, _, err := s.Create(ctx, ids.New(), true, "Mac, Chrome")
 	require.NoError(t, err)
 	for range 3 { // stay active past the max lifetime
 		clk.Advance(9 * time.Hour)
@@ -103,9 +104,9 @@ func TestStore_deleteUserKeepsCurrent(t *testing.T) {
 	s, _, _ := setup(t)
 	ctx := t.Context()
 	user, other := ids.New(), ids.New()
-	a, _, _ := s.Create(ctx, user, true)
-	b, _, _ := s.Create(ctx, user, false)
-	c, _, _ := s.Create(ctx, other, true)
+	a, _, _ := s.Create(ctx, user, true, "Mac, Chrome")
+	b, _, _ := s.Create(ctx, user, false, "Mac, Chrome")
+	c, _, _ := s.Create(ctx, other, true, "Mac, Chrome")
 
 	n, err := s.DeleteUser(ctx, user, a)
 	require.NoError(t, err)
@@ -141,12 +142,12 @@ func TestStore_List(t *testing.T) {
 	s, clk, rdb := setup(t)
 	ctx := t.Context()
 	user := ids.New()
-	_, first, err := s.Create(ctx, user, true)
+	_, first, err := s.Create(ctx, user, true, "Mac, Chrome")
 	require.NoError(t, err)
 	clk.Advance(time.Minute)
-	_, second, err := s.Create(ctx, user, false)
+	_, second, err := s.Create(ctx, user, false, "Mac, Chrome")
 	require.NoError(t, err)
-	_, _, err = s.Create(ctx, ids.New(), true)
+	_, _, err = s.Create(ctx, ids.New(), true, "Mac, Chrome")
 	require.NoError(t, err)
 
 	got, err := s.List(ctx, user)

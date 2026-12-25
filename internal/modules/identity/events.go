@@ -18,3 +18,42 @@ type SendPasswordReset struct {
 
 // MessageType is the job name.
 func (SendPasswordReset) MessageType() string { return "user.send_password_reset" }
+
+// UserDeleted is the event that a user closed their account. Modules stop showing what the user
+// published; personal data goes later, through DataOwner.
+type UserDeleted struct {
+	UserID uuid.UUID `json:"userId"`
+}
+
+// MessageType is the event type.
+func (UserDeleted) MessageType() string { return "user.deleted" }
+
+// BuildDataExport is the job that builds a data export and emails its link.
+type BuildDataExport struct {
+	ExportID uuid.UUID `json:"exportId"`
+}
+
+// MessageType is the job name.
+func (BuildDataExport) MessageType() string { return "user.data_export" }
+
+// ExpireDataExport is the delayed job that deletes an export once its link has expired.
+type ExpireDataExport struct {
+	ExportID uuid.UUID `json:"exportId"`
+}
+
+// MessageType is the job name.
+func (ExpireDataExport) MessageType() string { return "user.data_export_expire" }
+
+// SweepClosedAccounts is the daily job that finds closed accounts past their grace period.
+type SweepClosedAccounts struct{}
+
+// MessageType is the job name.
+func (SweepClosedAccounts) MessageType() string { return "user.closed_sweep" }
+
+// AnonymiseUser is the job that removes the personal data of one closed account.
+type AnonymiseUser struct {
+	UserID uuid.UUID `json:"userId"`
+}
+
+// MessageType is the job name.
+func (AnonymiseUser) MessageType() string { return "user.anonymise" }

@@ -125,7 +125,7 @@ All **mocked** for now (`internal/integrations/<provider>/mock`). This table is 
 | Google Sign-In | `oauth` (google) | `POST /auth/oauth/google`, `POST /me/linked/google` | fake consent page `GET /dev/oauth/:provider`; no `code` = fixed test user | Google OAuth, `localhost` callback | mock |
 | LINE Login | `oauth` (line) | `POST /auth/oauth/line`, `POST /me/linked/line` | fake consent page `GET /dev/oauth/:provider`; no `code` = fixed test user | LINE Login, `localhost` callback | mock |
 | Payment gateway | `payment` | `POST /me/cards`, `DELETE /me/cards/:id`, `POST /me/orders/:id/pay`, `POST /me/orders/:id/refund`, `POST /webhooks/payments`, job `payment.reconcile` | fake charges; signed webhooks; scenario rules below | Opn Payments (Omise) | mock |
-| SMS (OTP) | `sms` | `POST /me/phone/otp` | code in log + Mailpit; `000000` always valid | Thai SMS provider | mock |
+| SMS (OTP) | `sms` | `POST /me/phone/otp` | code at `GET /dev/outbox`; `000000` always valid once a code was requested | Thai SMS provider | mock |
 | LINE Messaging | `linemsg` | job `notification.send` | log + `/v1/dev/outbox` | LINE Official Account | mock |
 | Geocoding / places | `geocoding` | `GET /geo/search`, `GET /geo/reverse` | lookup in seeded projects/districts | Longdo Map / Google Maps | mock |
 | ID OCR + face match | `kyc` | `POST /me/kyc/documents`, `POST /me/kyc/submit` | echoes entered name, score 0.94; name `REJECT` fails | eKYC provider | mock |
@@ -146,7 +146,7 @@ All **mocked** for now (`internal/integrations/<provider>/mock`). This table is 
 
 **Switch:** `INTEGRATION_<NAME>=mock|live` (default `mock`): `GOOGLE`, `LINE_LOGIN`, `PAYMENT`, `SMS`, `LINE_MESSAGING`, `GEOCODING`, `KYC`, `VISION`, `CALENDAR`, `CAPTCHA`. The API and worker log the table at startup (`msg=integrations`), refuse `mock` in production and refuse `live` until that adapter exists.
 
-**Mock framework** (`internal/integrations`): a mock adapter calls `integrations.MarkMock(ctx)` on every call (→ `meta.mock`, `X-Mock`), reads canned provider responses with `integrations.LoadFixture[T](fixturesFS, "name")` (`mock/fixtures/*.json`, unknown fields fail) and, for SMS/LINE, records what it "sent" with `devoutbox.Store.Record` (Redis list, read at `GET /v1/dev/outbox`). `/v1/dev/*` routes need `DEV_ENDPOINTS_ENABLED=true` (refused in production); disabled, they answer 404.
+**Mock framework** (`internal/integrations`): a mock adapter calls `integrations.MarkMock(ctx)` on every call (→ `meta.mock`, `X-Mock`), reads canned provider responses with `integrations.LoadFixture[T](fixturesFS, "name")` (`mock/fixtures/*.json`, unknown fields fail) and, for SMS/LINE, records what it "sent" with `devoutbox.Store.Record` (Redis list, read at `GET /v1/dev/outbox`). `/v1/dev/`* routes need `DEV_ENDPOINTS_ENABLED=true` (refused in production); disabled, they answer 404.
 
 ---
 
@@ -172,17 +172,17 @@ All **mocked** for now (`internal/integrations/<provider>/mock`). This table is 
 
 | Status | Method | Path | Auth | Mock | Note |
 | --- | --- | --- | --- | --- | --- |
-| ⬜ | GET | `/me/profile` | user | — | |
-| ⬜ | PATCH | `/me/profile` | user | — | |
-| ⬜ | PATCH | `/me/onboarding` | user | — | |
-| ⬜ | POST | `/me/password` | user | — | |
-| ⬜ | POST | `/me/phone/otp` | user | mock | SMS |
-| ⬜ | POST | `/me/phone/verify` | user | — | |
-| ⬜ | POST | `/me/sessions/revoke-others` | user | — | |
-| ✅ | POST | `/me/linked/:provider` | user | mock | optional `{ code }`; returns `ProfileDto` (device names BE-12, notifications BE-27 are defaults) |
+| ✅ | GET | `/me/profile` | user | — | |
+| ✅ | PATCH | `/me/profile` | user | — | `avatarUrl` takes a JPG/PNG data URL ≤ 5 MB (`null` removes it) and returns a public URL; this route has its own body limit |
+| ✅ | PATCH | `/me/onboarding` | user | — | `{}` = skipped |
+| ✅ | POST | `/me/password` | user | — | other devices signed out; 400 wrong current password, 409 `password_not_set`, 429 |
+| ✅ | POST | `/me/phone/otp` | user | mock | SMS, 202; 400 without a phone |
+| ✅ | POST | `/me/phone/verify` | user | — | returns `ProfileDto` |
+| ✅ | POST | `/me/sessions/revoke-others` | user | — | |
+| ✅ | POST | `/me/linked/:provider` | user | mock | optional `{ code }`; returns `ProfileDto` |
 | ✅ | DELETE | `/me/linked/:provider` | user | — | 409 `last_sign_in_method` when nothing else signs in |
-| ⬜ | POST | `/me/data-export` | user | — | 202, PDPA |
-| ⬜ | DELETE | `/me` | user | — | 30-day grace |
+| ✅ | POST | `/me/data-export` | user | — | 202 `{ jobId }`; link emailed, works 72 h |
+| ✅ | DELETE | `/me` | user | — | closed at once; anonymised after 30 days |
 
 ### 4.3 Catalog (public)
 
@@ -408,7 +408,7 @@ All **mocked** for now (`internal/integrations/<provider>/mock`). This table is 
 
 | Group | Endpoints | Done |
 | --- | --- | --- |
-| From FE mocks (site 99, admin 34) | 133 | 11 |
+| From FE mocks (site 99, admin 34) | 133 | 20 |
 | New, not in FE mocks yet (admin 8, geo 2, calendar 2, webhook 1, realtime 1) | 14 | 0 |
 | System / dev / docs | 9 | 6 |
-| **Total** (= operations in `api/openapi.yaml`, checked by a test) | **156** | **17** |
+| **Total** (= operations in `api/openapi.yaml`, checked by a test) | **156** | **26** |

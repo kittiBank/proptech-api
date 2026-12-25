@@ -203,7 +203,7 @@ export interface paths {
         head?: never;
         /**
          * Update the profile
-         * @description Any signed-in user.
+         * @description Only the fields sent change. `phone` and `lineId`: `""` removes the value; a new phone clears `phoneVerified`. `avatarUrl`: a JPG or PNG data URL up to 5 MB (metadata such as location is removed), `null` removes the photo; the profile returns its public URL. `notifications`: only the topics sent change. This route takes bodies up to about 8 MB. Any signed-in user.
          */
         patch: operations["updateProfile"];
         trace?: never;
@@ -223,7 +223,7 @@ export interface paths {
         head?: never;
         /**
          * Finish onboarding
-         * @description Any signed-in user.
+         * @description Saves the answers that were sent and sets `onboarded`; an empty object skips the questions. Any signed-in user.
          */
         patch: operations["completeOnboarding"];
         trace?: never;
@@ -239,7 +239,7 @@ export interface paths {
         put?: never;
         /**
          * Change password
-         * @description 400 when the current password is wrong. Any signed-in user.
+         * @description 400 when the current password is wrong; 429 after too many wrong ones; 409 `password_not_set` for Google/LINE-only accounts (set one with forgot-password). This device stays signed in, every other one is signed out. Any signed-in user.
          */
         post: operations["changePassword"];
         delete?: never;
@@ -259,7 +259,7 @@ export interface paths {
         put?: never;
         /**
          * Text a code to the profile phone
-         * @description SMS mock: code in the log and Mailpit; `000000` always valid. Uses a mocked third party: `meta.mock = true`. Any signed-in user.
+         * @description 400 when the profile has no phone. A new code replaces the last one; it works for 5 minutes and 5 tries. SMS mock: read the code at `GET /dev/outbox`; `000000` always works once a code was requested. Uses a mocked third party: `meta.mock = true`. Any signed-in user.
          */
         post: operations["sendPhoneOtp"];
         delete?: never;
@@ -279,7 +279,7 @@ export interface paths {
         put?: never;
         /**
          * Verify the phone with the code
-         * @description Any signed-in user.
+         * @description 400 when the code is wrong, expired or was sent to another number. Any signed-in user.
          */
         post: operations["verifyPhone"];
         delete?: never;
@@ -343,7 +343,7 @@ export interface paths {
         put?: never;
         /**
          * Request a PDPA copy of my data
-         * @description Built in the background and emailed. Any signed-in user.
+         * @description Built in the background and emailed as a download link that works for 72 hours. While one is on its way, returns the same `jobId`. Any signed-in user.
          */
         post: operations["requestDataExport"];
         delete?: never;
@@ -364,7 +364,7 @@ export interface paths {
         post?: never;
         /**
          * Delete my account
-         * @description 30-day grace period, then anonymised (PROJECT_OVERVIEW, retention). Any signed-in user.
+         * @description Closes the account at once: signed out everywhere, Google/LINE unlinked, the email can sign up again. The data is anonymised after 30 days (PROJECT_OVERVIEW, retention). Any signed-in user.
          */
         delete: operations["deleteAccount"];
         options?: never;
@@ -5333,6 +5333,7 @@ export interface operations {
                 };
             };
             401: components["responses"]["Unauthenticated"];
+            403: components["responses"]["Forbidden"];
             413: components["responses"]["PayloadTooLarge"];
             422: components["responses"]["ValidationFailed"];
             500: components["responses"]["Internal"];
@@ -5367,6 +5368,7 @@ export interface operations {
                 };
             };
             401: components["responses"]["Unauthenticated"];
+            403: components["responses"]["Forbidden"];
             413: components["responses"]["PayloadTooLarge"];
             422: components["responses"]["ValidationFailed"];
             500: components["responses"]["Internal"];
@@ -5402,8 +5404,11 @@ export interface operations {
             };
             400: components["responses"]["BadRequest"];
             401: components["responses"]["Unauthenticated"];
+            403: components["responses"]["Forbidden"];
+            409: components["responses"]["Conflict"];
             413: components["responses"]["PayloadTooLarge"];
             422: components["responses"]["ValidationFailed"];
+            429: components["responses"]["RateLimited"];
             500: components["responses"]["Internal"];
         };
     };
@@ -5431,7 +5436,9 @@ export interface operations {
                     };
                 };
             };
+            400: components["responses"]["BadRequest"];
             401: components["responses"]["Unauthenticated"];
+            403: components["responses"]["Forbidden"];
             429: components["responses"]["RateLimited"];
             500: components["responses"]["Internal"];
             502: components["responses"]["UpstreamFailed"];
@@ -5467,6 +5474,7 @@ export interface operations {
             };
             400: components["responses"]["BadRequest"];
             401: components["responses"]["Unauthenticated"];
+            403: components["responses"]["Forbidden"];
             413: components["responses"]["PayloadTooLarge"];
             422: components["responses"]["ValidationFailed"];
             500: components["responses"]["Internal"];
@@ -5497,6 +5505,7 @@ export interface operations {
                 };
             };
             401: components["responses"]["Unauthenticated"];
+            403: components["responses"]["Forbidden"];
             500: components["responses"]["Internal"];
         };
     };
@@ -5601,6 +5610,7 @@ export interface operations {
                 };
             };
             401: components["responses"]["Unauthenticated"];
+            403: components["responses"]["Forbidden"];
             429: components["responses"]["RateLimited"];
             500: components["responses"]["Internal"];
         };
@@ -5630,6 +5640,7 @@ export interface operations {
                 };
             };
             401: components["responses"]["Unauthenticated"];
+            403: components["responses"]["Forbidden"];
             500: components["responses"]["Internal"];
         };
     };

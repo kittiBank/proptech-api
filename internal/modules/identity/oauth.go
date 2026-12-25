@@ -45,7 +45,7 @@ func (s *Service) OAuthLogin(ctx context.Context, c Client, currentToken string,
 	if err != nil {
 		return nil, err
 	}
-	return s.startSession(ctx, u, currentToken, true)
+	return s.startSession(ctx, c, u, currentToken, true)
 }
 
 // resolveOAuthUser finds, links or creates the user behind a provider account. Runs in a transaction.

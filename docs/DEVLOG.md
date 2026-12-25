@@ -18,6 +18,45 @@ What was built, per issue. Newest on top. Add an entry when an issue is done (se
 
 ---
 
+## 2026-12-25 · #12 Account: profile, onboarding, password, OTP (mock), sessions, export, delete
+
+- **Branch:** feat/12-account
+- **Done:**
+  - Migration `create_account`: `data_exports`, `notification_preferences`, `users.anonymised_at`
+  - identity: the 9 account endpoints; profile photo (content check, metadata removed, public random name); worker `Privacy` jobs `user.data_export`, `user.data_export_expire`, `user.closed_sweep`, `user.anonymise`; event `user.deleted`; `DataOwner` interface for other modules
+  - `internal/integrations/sms` (port + mock), `internal/platform/otp`, `session.DeviceName` (sessions store the browser), `middleware.RouteLimit`
+  - Module `notification`: preferences only (defaults from env, rows only for differences); BE-27 builds on it
+  - Config `ACCOUNT_*`, `NOTIFICATION_DEFAULT_*`; the worker now needs `STORAGE_*`. Seeder: the demo account has a phone, not verified. Bruno `account/*`
+- **API:** `GET` + `PATCH /me/profile`, `PATCH /me/onboarding`, `POST /me/password`, `/me/phone/otp`, `/me/phone/verify`, `/me/sessions/revoke-others`, `/me/data-export`, `DELETE /me` → ✅. The spec gains 400/403/409/429 where they can happen
+- **Tests:** unit: service rules, photo parsing (fuzzed), export zip, anonymising, OTP adapter, config, body limit. Integration, responses checked against the spec: every endpoint, photo in MinIO, code and its limits, export link → expiry, delete → sign up again → sweep → anonymise
+- **Decisions (developer, 2026-12-25):**
+  - The photo stays a data URL in `PATCH /me/profile`, as the FE sends it: the one exception to "files never pass through the API"
+  - `notification_preferences` now instead of in BE-27
+  - Delete closes the account at once, without self-restore; the email and Google/LINE accounts can sign up again
+  - A password change signs out the other devices, not this one
+- **Also chosen while building:**
+  - Wrong current passwords count per user with the login limit; Google/LINE-only accounts get 409 `password_not_set` and use forgot-password
+  - Asking for an export again while one is on its way returns the same job
+  - Consents stay after anonymising, as proof
+- **Follow-ups:**
+  - FE: `MOCK_OTP_CODE` is 123456, ours is 000000; show the API message on 409/429 in the password form
+  - Every later module with personal data must become a `DataOwner`; listings, threads and viewings must react to `user.deleted`
+  - A failed export stays `pending` (its job is in the DLQ) and the user can ask again after 24 h; nothing sets `failed` yet
+  - `HTTP_READ_TIMEOUT` (15 s) may be short for a 5 MB photo on a slow connection
+  - Support has no tool to restore a closed account during the grace period (BE-28)
+- **PR:** —
+
+## 2026-12-25 · #8 Two flaky CI tests
+
+- **Branch:** feat/12-account (same branch as #12)
+- **Done:**
+  - `TestWorker_runsAJobFromTheOutbox`: Go's `Shutdown` waits about 5 s for a connection that never sent a request, longer than the shutdown timeout. The worker now closes such connections and stops cleanly instead of returning an error
+  - `TestRunner_duplicateSkipped`: the test's fake inbox let two copies of a message run at once; it now locks per message like the real one
+- **API:** no change
+- **Tests:** a new unit test fails with the CI error before the fix
+- **Follow-ups:** —
+- **PR:** —
+
 ## 2026-12-23 · #11 Identity: OAuth Google/LINE (mock) + linked accounts
 
 - **Branch:** feat/11-oauth-linked-accounts

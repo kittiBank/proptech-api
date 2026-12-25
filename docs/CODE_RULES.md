@@ -245,7 +245,9 @@ Sessions are opaque random tokens in Redis (`internal/platform/session`, only th
 - Fixtures in `mock/fixtures/*.json` shaped like the real provider responses; embed them and read with `integrations.LoadFixture[T]`.
 - Every mock call runs `integrations.MarkMock(ctx)`. A provider's mode comes from `INTEGRATION_<NAME>` (`config.Integrations`); `cmd/*` picks the mock or live adapter from it.
 - Mock SMS/LINE "send" by writing to `devoutbox.Store`; developers read it at `GET /v1/dev/outbox`. Other dev helpers (fake consent page, payment webhooks) go in `integrations/devapi`.
-- **Files:** browsers upload and download with presigned URLs (`storage.PresignPut/PresignGet`, TTLs `STORAGE_UPLOAD_URL_TTL`, `STORAGE_DOWNLOAD_URL_TTL`); the confirm endpoint checks the object with `Stat` before using it. The API never proxies file bytes.
+- **Files:** browsers upload and download with presigned URLs (`storage.PresignPut/PresignGet`, TTLs `STORAGE_UPLOAD_URL_TTL`, `STORAGE_DOWNLOAD_URL_TTL`); the confirm endpoint checks the object with `Stat` before using it. The API never proxies file bytes. Only exception: the profile photo, a small data URL in `PATCH /me/profile` (FE contract, BE-12); that route has its own `BodyLimit`, and the photo is checked by content and stripped of metadata.
+- **Personal data (PDPA):** a module that stores it implements `identity.DataOwner` (export + erase) and is listed in `cmd/worker`; modules showing what a user published consume the event `user.deleted`.
+- **One-time codes** go through `internal/platform/otp` (Redis, hash only, limited tries).
 - **Email** goes through `mail.Sender`; log recipients only with `mail.Mask`.
 
 ## 16. Tests

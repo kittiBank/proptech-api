@@ -15,8 +15,8 @@ import (
 
 // demoAccount mirrors the FE mock's signed-in user (proptech-web src/mocks/session.ts demoUser,
 // constants.ts DEMO_ACCOUNT), so the same login works against the live API.
-var demoAccount = struct{ feID, email, password, first, last string }{
-	"u-1", "somying@example.com", "Password1", "สมหญิง", "ใจดี",
+var demoAccount = struct{ feID, email, password, first, last, phone string }{
+	"u-1", "somying@example.com", "Password1", "สมหญิง", "ใจดี", "0812345678",
 }
 
 // demoGoogleID is this account's test user in the Google mock (oauth/mock/fixtures/google.json); the
@@ -35,6 +35,8 @@ func Seeder(g *gorm.DB, hasher Hasher) seed.Seeder {
 		u := User{
 			ID: ids.Seed("user", demoAccount.feID), Email: demoAccount.email, EmailVerifiedAt: &at,
 			PasswordHash: &hash, PasswordChangedAt: &at, FirstName: demoAccount.first, LastName: demoAccount.last,
+			// Not verified yet, like the FE mock (src/mocks/account.ts).
+			Phone:    &demoAccount.phone,
 			Language: "th", AccountType: &seeker, OnboardedAt: &at, Status: StatusActive, JoinedVia: JoinedEmail,
 			CreatedAt: at, UpdatedAt: at,
 		}

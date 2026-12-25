@@ -51,6 +51,8 @@ type Config struct {
 	Password     Password     `envPrefix:"PASSWORD_ARGON2_"`
 	Auth         Auth         `envPrefix:"AUTH_"`
 	Legal        Legal        `envPrefix:"LEGAL_"`
+	Account      Account      `envPrefix:"ACCOUNT_"`
+	Notification Notification `envPrefix:"NOTIFICATION_DEFAULT_"`
 }
 
 // HTTP holds the API server settings.
@@ -113,6 +115,12 @@ type Worker struct {
 	Integrations      Integrations      `envPrefix:"INTEGRATION_"`
 	// Auth: emailed link lifetimes for the identity mailer.
 	Auth Auth `envPrefix:"AUTH_"`
+	// Account: data export links, deletion grace period and sweep time.
+	Account Account `envPrefix:"ACCOUNT_"`
+	// Notification: default switches, written into data exports.
+	Notification Notification `envPrefix:"NOTIFICATION_DEFAULT_"`
+	// Storage holds data exports and profile photos.
+	Storage Storage `envPrefix:"STORAGE_"`
 	// WebURL is the site the emailed links open.
 	WebURL string `env:"WEB_URL,required,notEmpty"`
 }
@@ -209,7 +217,8 @@ func LoadWorker() (Worker, error) {
 
 func (w Worker) validate() error {
 	errs := []error{validateEnv(w.AppEnv), w.Log.validate(), w.DB.validate(), w.Redis.validate(),
-		w.Integrations.Modes().Validate(w.AppEnv == EnvProduction), w.Auth.validate(), validateWebURL(w.WebURL)}
+		w.Integrations.Modes().Validate(w.AppEnv == EnvProduction), w.Auth.validate(), validateWebURL(w.WebURL),
+		w.Account.validate(), w.Notification.validate(), w.Storage.validate()}
 	if strings.TrimSpace(w.HTTPAddr) == "" {
 		errs = append(errs, errors.New("WORKER_HTTP_ADDR must not be empty"))
 	}
@@ -258,7 +267,8 @@ func (w Worker) validate() error {
 func (c Config) validate() error {
 	errs := []error{validateEnv(c.AppEnv), c.Log.validate(), c.DB.validate(), c.Redis.validate(),
 		c.Storage.validate(), c.Dev.validate(c.AppEnv), c.Integrations.Modes().Validate(c.AppEnv == EnvProduction),
-		c.Session.validate(c.AppEnv), c.Password.Params().Validate(), c.Auth.validate()}
+		c.Session.validate(c.AppEnv), c.Password.Params().Validate(), c.Auth.validate(),
+		c.Account.validate(), c.Notification.validate()}
 	if strings.TrimSpace(c.HTTP.Addr) == "" {
 		errs = append(errs, errors.New("HTTP_ADDR must not be empty"))
 	}

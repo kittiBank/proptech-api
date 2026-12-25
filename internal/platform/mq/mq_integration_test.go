@@ -22,26 +22,37 @@ import (
 
 var discard = slog.New(slog.DiscardHandler)
 
-// memProcessor is an in-memory Processor: same contract as outbox.Inbox, without Postgres.
+// memProcessor is an in-memory Processor: same contract as outbox.Inbox, without Postgres. Like the
+// Inbox's insert, a second delivery of a message waits until the first one is done.
 type memProcessor struct {
 	mu   sync.Mutex
-	done map[string]bool
+	msgs map[string]*memMessage
+}
+
+type memMessage struct {
+	mu   sync.Mutex
+	done bool
 }
 
 func (p *memProcessor) Process(ctx context.Context, consumer string, id uuid.UUID, fn func(context.Context) error) (bool, error) {
 	key := consumer + "/" + id.String()
 	p.mu.Lock()
-	if p.done[key] {
-		p.mu.Unlock()
-		return false, nil
+	m := p.msgs[key]
+	if m == nil {
+		m = &memMessage{}
+		p.msgs[key] = m
 	}
 	p.mu.Unlock()
+
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	if m.done {
+		return false, nil
+	}
 	if err := fn(ctx); err != nil {
 		return true, err
 	}
-	p.mu.Lock()
-	p.done[key] = true
-	p.mu.Unlock()
+	m.done = true
 	return true, nil
 }
 
@@ -115,7 +126,7 @@ func setup(t *testing.T, consumers []mq.Consumer, delays []time.Duration) *env {
 	require.NoError(t, err)
 
 	ctx, cancel := context.WithCancel(context.Background())
-	runner := mq.NewRunner(conn, pub, &memProcessor{done: map[string]bool{}},
+	runner := mq.NewRunner(conn, pub, &memProcessor{msgs: map[string]*memMessage{}},
 		mq.RunnerConfig{Prefetch: 2, HandlerTimeout: 5 * time.Second, RetryDelays: delays}, discard)
 	done := make(chan error, 1)
 	go func() { done <- runner.Run(ctx, consumers) }()

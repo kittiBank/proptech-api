@@ -1,0 +1,30 @@
+meta {
+  name: Delete account
+  type: http
+  seq: 11
+}
+
+delete {
+  url: {{baseUrl}}/me
+  body: none
+  auth: none
+}
+
+headers {
+  Origin: http://localhost:3000
+  X-CSRF-Token: {{csrf}}
+}
+
+script:pre-request {
+  // Collection runs skip this: it would change the demo account for the requests after it.
+  bru.runner.skipRequest();
+}
+
+assert {
+  res.status: eq 200
+  res.body.success: eq true
+}
+
+docs {
+  Skipped by the script tab: delete that line to send it, and put it back after. Closes the signed-in account at once: use a new one from auth → Register, not the demo account.
+}

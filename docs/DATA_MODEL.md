@@ -115,7 +115,7 @@ erDiagram
 | phone_verified_at | timestamptz | cleared when `phone` changes |
 | line_id | text | |
 | language | text NOT NULL | `th` \| `en`, default `th` |
-| avatar_key | text | MinIO object key |
+| avatar_key | text | MinIO object key, `avatars/<random>` in the public `listing-photos` bucket |
 | account_type | text | `seeker` \| `owner` \| `agent` \| `developer`; NULL until onboarding (FE `UserRole` + poster kind `developer`) |
 | onboarded_at | timestamptz | `onboarded` = not null |
 | preferences | jsonb | FE `UserPreferences` (intent, types, lines, budget, alerts) |
@@ -124,6 +124,7 @@ erDiagram
 | joined_via | text NOT NULL | `email` \| `google` \| `line` |
 | last_login_at | timestamptz | |
 | deleted_at | timestamptz | **soft delete:** 30-day grace, then anonymised (PDPA) |
+| anonymised_at | timestamptz | personal data removed; the row stays for orders and invoices |
 
 ### `oauth_accounts` ✅
 | Column | Type | Notes |
@@ -159,7 +160,7 @@ Suspend / unsuspend / ban history (`AdminUserDetailDto.suspension`).
 | reason | text | |
 | actor_admin_id | uuid FK → admin_users | |
 
-### `data_exports` ⬜
+### `data_exports` ✅
 | Column | Type | Notes |
 | --- | --- | --- |
 | user_id | uuid FK → users | |
@@ -1008,7 +1009,7 @@ All revisions are kept (no trimming).
 
 Retention: a job deletes notifications older than `NOTIFICATION_RETENTION_DAYS` (env, default 90).
 
-### `notification_preferences` ⬜
+### `notification_preferences` ✅
 Only rows that differ from the defaults. Defaults per topic × channel are in the notification module config (env-overridable), so changing a default needs no backfill.
 | Column | Type | Notes |
 | --- | --- | --- |

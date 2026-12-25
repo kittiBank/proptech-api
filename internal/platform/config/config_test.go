@@ -28,6 +28,10 @@ func clearEnv(t *testing.T) {
 		"PASSWORD_ARGON2_PARALLELISM", "AUTH_IP_LIMIT", "AUTH_IP_WINDOW", "AUTH_LOGIN_EMAIL_LIMIT", "AUTH_LOGIN_EMAIL_WINDOW",
 		"AUTH_EMAIL_SEND_LIMIT", "AUTH_EMAIL_SEND_WINDOW", "AUTH_VERIFY_TOKEN_TTL", "AUTH_RESET_TOKEN_TTL",
 		"LEGAL_TERMS_VERSION", "LEGAL_PRIVACY_VERSION", "WEB_URL",
+		"ACCOUNT_AVATAR_MAX_BYTES", "ACCOUNT_OTP_TTL", "ACCOUNT_OTP_MAX_TRIES", "ACCOUNT_OTP_SEND_LIMIT", "ACCOUNT_OTP_SEND_WINDOW",
+		"ACCOUNT_EXPORT_LIMIT", "ACCOUNT_EXPORT_WINDOW", "ACCOUNT_EXPORT_LINK_TTL", "ACCOUNT_DELETE_GRACE_DAYS", "ACCOUNT_DELETE_SWEEP_CRON",
+		"NOTIFICATION_DEFAULT_SAVED_SEARCH", "NOTIFICATION_DEFAULT_PRICE_DROP", "NOTIFICATION_DEFAULT_MESSAGE",
+		"NOTIFICATION_DEFAULT_LISTING_CLOSED", "NOTIFICATION_DEFAULT_NEW_PROJECT",
 		"SMTP_HOST", "SMTP_PORT", "SMTP_USERNAME", "SMTP_PASSWORD", "SMTP_FROM", "SMTP_TLS", "SMTP_TIMEOUT",
 	} {
 		t.Setenv(k, "")
@@ -44,6 +48,13 @@ func setRequired(t *testing.T) {
 	t.Setenv("CORS_ALLOWED_ORIGINS", "http://localhost:3000,http://admin.localhost:3000")
 	t.Setenv("DB_URL", testDBURL)
 	t.Setenv("REDIS_URL", testRedisURL)
+	setStorageRequired(t)
+	t.Setenv("ENCRYPTION_KEYS", testEncryptionKeys)
+	t.Setenv("ENCRYPTION_ACTIVE_KEY", "k1")
+}
+
+func setStorageRequired(t *testing.T) {
+	t.Helper()
 	t.Setenv("STORAGE_ENDPOINT", "localhost:9000")
 	t.Setenv("STORAGE_PUBLIC_URL", "http://localhost:9000")
 	t.Setenv("STORAGE_ACCESS_KEY", "proptech")
@@ -53,8 +64,6 @@ func setRequired(t *testing.T) {
 	t.Setenv("STORAGE_BUCKET_INVOICES", "invoices")
 	t.Setenv("STORAGE_BUCKET_EXPORTS", "data-exports")
 	t.Setenv("STORAGE_BUCKET_CHAT", "chat-attachments")
-	t.Setenv("ENCRYPTION_KEYS", testEncryptionKeys)
-	t.Setenv("ENCRYPTION_ACTIVE_KEY", "k1")
 }
 
 // testEncryptionKeys is one 32-byte key of zeros, for tests only.

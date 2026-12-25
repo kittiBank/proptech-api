@@ -66,6 +66,49 @@ CREATE TABLE public.auth_tokens (
 COMMENT ON TABLE public.auth_tokens IS 'Email verification and password reset tokens (hash only, single use)';
 
 --
+-- Name: data_exports; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.data_exports (
+    id uuid NOT NULL,
+    user_id uuid NOT NULL,
+    status text NOT NULL,
+    object_key text,
+    expires_at timestamp with time zone,
+    created_at timestamp with time zone DEFAULT now() NOT NULL,
+    updated_at timestamp with time zone DEFAULT now() NOT NULL,
+    CONSTRAINT data_exports_status_check CHECK ((status = ANY (ARRAY['pending'::text, 'ready'::text, 'failed'::text, 'expired'::text])))
+);
+
+--
+-- Name: TABLE data_exports; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON TABLE public.data_exports IS 'PDPA copies of a user''s data: requested, built by the worker, emailed as a link';
+
+--
+-- Name: notification_preferences; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.notification_preferences (
+    id uuid NOT NULL,
+    user_id uuid NOT NULL,
+    topic text NOT NULL,
+    channel text NOT NULL,
+    enabled boolean NOT NULL,
+    created_at timestamp with time zone DEFAULT now() NOT NULL,
+    updated_at timestamp with time zone DEFAULT now() NOT NULL,
+    CONSTRAINT notification_preferences_channel_check CHECK ((channel = ANY (ARRAY['email'::text, 'line'::text, 'web'::text]))),
+    CONSTRAINT notification_preferences_topic_check CHECK ((topic = ANY (ARRAY['saved_search'::text, 'price_drop'::text, 'message'::text, 'listing_closed'::text, 'new_project'::text])))
+);
+
+--
+-- Name: TABLE notification_preferences; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON TABLE public.notification_preferences IS 'Notification switches a user changed from the default';
+
+--
 -- Name: oauth_accounts; Type: TABLE; Schema: public; Owner: -
 --
 
@@ -183,6 +226,7 @@ CREATE TABLE public.users (
     deleted_at timestamp with time zone,
     created_at timestamp with time zone DEFAULT now() NOT NULL,
     updated_at timestamp with time zone DEFAULT now() NOT NULL,
+    anonymised_at timestamp with time zone,
     CONSTRAINT users_account_type_check CHECK ((account_type = ANY (ARRAY['seeker'::text, 'owner'::text, 'agent'::text, 'developer'::text]))),
     CONSTRAINT users_email_check CHECK (((length(email) >= 3) AND (length(email) <= 254))),
     CONSTRAINT users_first_name_check CHECK (((length(first_name) >= 1) AND (length(first_name) <= 80))),
@@ -217,6 +261,27 @@ ALTER TABLE ONLY public.auth_tokens
 
 ALTER TABLE ONLY public.auth_tokens
     ADD CONSTRAINT auth_tokens_token_hash_key UNIQUE (token_hash);
+
+--
+-- Name: data_exports data_exports_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.data_exports
+    ADD CONSTRAINT data_exports_pkey PRIMARY KEY (id);
+
+--
+-- Name: notification_preferences notification_preferences_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.notification_preferences
+    ADD CONSTRAINT notification_preferences_pkey PRIMARY KEY (id);
+
+--
+-- Name: notification_preferences notification_preferences_switch_unique; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.notification_preferences
+    ADD CONSTRAINT notification_preferences_switch_unique UNIQUE (user_id, topic, channel);
 
 --
 -- Name: oauth_accounts oauth_accounts_identity_unique; Type: CONSTRAINT; Schema: public; Owner: -
@@ -274,6 +339,12 @@ ALTER TABLE ONLY public.users
 CREATE INDEX auth_tokens_open ON public.auth_tokens USING btree (user_id, purpose) WHERE (used_at IS NULL);
 
 --
+-- Name: data_exports_user; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX data_exports_user ON public.data_exports USING btree (user_id, created_at);
+
+--
 -- Name: outbox_published_at; Type: INDEX; Schema: public; Owner: -
 --
 
@@ -310,10 +381,28 @@ CREATE UNIQUE INDEX users_email_unique ON public.users USING btree (lower(email)
 CREATE INDEX users_phone ON public.users USING btree (phone) WHERE (phone IS NOT NULL);
 
 --
+-- Name: users_to_anonymise; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX users_to_anonymise ON public.users USING btree (deleted_at) WHERE ((deleted_at IS NOT NULL) AND (anonymised_at IS NULL));
+
+--
 -- Name: auth_tokens auth_tokens_set_updated_at; Type: TRIGGER; Schema: public; Owner: -
 --
 
 CREATE TRIGGER auth_tokens_set_updated_at BEFORE UPDATE ON public.auth_tokens FOR EACH ROW EXECUTE FUNCTION public.set_updated_at();
+
+--
+-- Name: data_exports data_exports_set_updated_at; Type: TRIGGER; Schema: public; Owner: -
+--
+
+CREATE TRIGGER data_exports_set_updated_at BEFORE UPDATE ON public.data_exports FOR EACH ROW EXECUTE FUNCTION public.set_updated_at();
+
+--
+-- Name: notification_preferences notification_preferences_set_updated_at; Type: TRIGGER; Schema: public; Owner: -
+--
+
+CREATE TRIGGER notification_preferences_set_updated_at BEFORE UPDATE ON public.notification_preferences FOR EACH ROW EXECUTE FUNCTION public.set_updated_at();
 
 --
 -- Name: oauth_accounts oauth_accounts_set_updated_at; Type: TRIGGER; Schema: public; Owner: -
@@ -333,6 +422,13 @@ CREATE TRIGGER users_set_updated_at BEFORE UPDATE ON public.users FOR EACH ROW E
 
 ALTER TABLE ONLY public.auth_tokens
     ADD CONSTRAINT auth_tokens_user_id_fkey FOREIGN KEY (user_id) REFERENCES public.users(id) ON DELETE CASCADE;
+
+--
+-- Name: data_exports data_exports_user_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.data_exports
+    ADD CONSTRAINT data_exports_user_id_fkey FOREIGN KEY (user_id) REFERENCES public.users(id) ON DELETE CASCADE;
 
 --
 -- Name: oauth_accounts oauth_accounts_user_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
