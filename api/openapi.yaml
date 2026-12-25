@@ -4,7 +4,7 @@ openapi: "3.1.0"
 info:
   title: PropertyHub API
   version: "0.1.0"
-  description: "Backend for PropertyHub (proptech-web). Source of truth for request and response shapes.\n\n- Every response uses the envelope `{ success, data, error, meta }` (API_SPEC.md §1) except `/healthz`, `/readyz`, `/metrics`, `/docs`, `/openapi.yaml`, `/ws` and the payment webhook.\n- Money is integer satang; time is UTC RFC 3339; JSON is camelCase.\n- Writes (POST, PUT, PATCH, DELETE) from a browser must come from an allowed origin; signed-in writes must send `X-CSRF-Token` with the value the API returns in the `X-CSRF-Token` response header on every signed-in response (e.g. `GET /auth/me`); `POST /auth/register` and `POST /auth/login` don't need it, since they start a new session. Otherwise 403 `forbidden`.\n- Operations that are in this contract but not built yet answer **501** `not_implemented`.\n- Imported from the FE TypeScript contract (proptech-web `src/types/api.ts`) in BE-05; edited here from now on."
+  description: "Backend for PropertyHub (proptech-web). Source of truth for request and response shapes.\n\n- Every response uses the envelope `{ success, data, error, meta }` (API_SPEC.md §1) except `/healthz`, `/readyz`, `/metrics`, `/docs`, `/openapi.yaml`, `/ws` and the payment webhook.\n- Money is baht (THB) as a JSON number, up to 2 decimals (the database stores satang); time is UTC RFC 3339; JSON is camelCase.\n- Writes (POST, PUT, PATCH, DELETE) from a browser must come from an allowed origin; signed-in writes must send `X-CSRF-Token` with the value the API returns in the `X-CSRF-Token` response header on every signed-in response (e.g. `GET /auth/me`); `POST /auth/register` and `POST /auth/login` don't need it, since they start a new session. Otherwise 403 `forbidden`.\n- Operations that are in this contract but not built yet answer **501** `not_implemented`.\n- Imported from the FE TypeScript contract (proptech-web `src/types/api.ts`) in BE-05; edited here from now on."
 servers:
   - url: /v1
 tags:
@@ -994,7 +994,7 @@ paths:
         "404":
           $ref: "#/components/responses/NotFound"
         "410":
-          $ref: "#/components/responses/Gone"
+          $ref: "#/components/responses/ListingGone"
         "500":
           $ref: "#/components/responses/Internal"
   /properties/{slug}/nearby:
@@ -1095,6 +1095,8 @@ paths:
                     type: "null"
                   meta:
                     $ref: "#/components/schemas/Meta"
+        "403":
+          $ref: "#/components/responses/Forbidden"
         "404":
           $ref: "#/components/responses/NotFound"
         "413":
@@ -8230,6 +8232,26 @@ components:
         application/json:
           schema:
             $ref: "#/components/schemas/ErrorEnvelope"
+    ListingGone:
+      description: "The listing was closed or expired. `error.code` = `gone`; `data` still holds the listing with `closed` set, for the closed-listing page."
+      content:
+        application/json:
+          schema:
+            type: object
+            required:
+              - success
+              - data
+              - error
+              - meta
+            properties:
+              success:
+                const: false
+              data:
+                $ref: "#/components/schemas/PropertyDetailDto"
+              error:
+                $ref: "#/components/schemas/ErrorBody"
+              meta:
+                $ref: "#/components/schemas/Meta"
     PayloadTooLarge:
       description: "Body over the size limit. `error.code` = `payload_too_large`."
       content:

@@ -1,0 +1,24 @@
+meta {
+  name: Nearby projects
+  type: http
+  seq: 7
+}
+
+get {
+  url: {{baseUrl}}/projects/aster-sathorn/nearby?limit=3
+  body: none
+  auth: none
+}
+
+params:query {
+  limit: 3
+}
+
+assert {
+  res.status: eq 200
+  res.body.success: eq true
+}
+
+docs {
+  Within 5 km, closest first. `limit` 1-12.
+}

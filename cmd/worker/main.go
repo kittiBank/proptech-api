@@ -25,8 +25,10 @@ import (
 	"golang.org/x/sync/errgroup"
 	"gorm.io/gorm"
 
+	"github.com/kittiBank/proptech-api/internal/modules/catalog"
 	"github.com/kittiBank/proptech-api/internal/modules/identity"
 	"github.com/kittiBank/proptech-api/internal/modules/notification"
+	"github.com/kittiBank/proptech-api/internal/modules/viewing"
 	"github.com/kittiBank/proptech-api/internal/platform/clock"
 	"github.com/kittiBank/proptech-api/internal/platform/config"
 	"github.com/kittiBank/proptech-api/internal/platform/db"
@@ -130,11 +132,12 @@ func storageConfig(s config.Storage) storage.Config {
 
 // consumers lists every queue the worker consumes. Module consumers go here (CODE_RULES §1: each
 // module's consumers.go), next to the platform cleanup jobs.
-func consumers(cleaner *outbox.Cleaner, identityMailer *identity.Mailer, privacy *identity.Privacy) []mq.Consumer {
+func consumers(cleaner *outbox.Cleaner, identityMailer *identity.Mailer, privacy *identity.Privacy, listings *catalog.UserListings) []mq.Consumer {
 	return slices.Concat(
 		cleaner.Consumers(),
 		identityMailer.Consumers(),
 		privacy.Consumers(),
+		listings.Consumers(),
 	)
 }
 
@@ -178,11 +181,14 @@ func work(ctx context.Context, cfg config.Worker, log *slog.Logger, g *gorm.DB, 
 	identityRepo := identity.NewRepository(g)
 	mailer := identity.NewMailer(identityRepo, sender, clk, identityCfg)
 	// Every module that keeps personal data joins this list (PDPA export and erasure).
+	listings := catalog.NewUserListings(catalog.NewRepository(g), clk)
 	owners := []identity.DataOwner{
+		listings,
+		viewing.NewLeadService(viewing.NewLeadRepository(g), clk),
 		notification.NewService(notification.NewRepository(g), notification.Defaults(cfg.Notification)),
 	}
 	privacy := identity.NewPrivacy(identityRepo, outbox.NewWriter(g, clk), store, mailer, owners, clk, identityCfg)
-	cs := consumers(cleaner, mailer, privacy)
+	cs := consumers(cleaner, mailer, privacy, listings)
 
 	ch, err := conn.Channel()
 	if err != nil {

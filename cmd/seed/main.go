@@ -23,6 +23,7 @@ import (
 
 	"github.com/kittiBank/proptech-api/db/migrations"
 	"github.com/kittiBank/proptech-api/db/seed/fixtures"
+	"github.com/kittiBank/proptech-api/internal/modules/catalog"
 	"github.com/kittiBank/proptech-api/internal/modules/identity"
 	"github.com/kittiBank/proptech-api/internal/platform/config"
 	"github.com/kittiBank/proptech-api/internal/platform/db"
@@ -112,5 +113,6 @@ func seedDB(ctx context.Context, cfg config.Tool, log *slog.Logger, only []strin
 func seeders(g *gorm.DB, cfg config.Tool) []seed.Seeder {
 	return []seed.Seeder{
 		identity.Seeder(g, password.NewHasher(cfg.Password.Params())),
+		catalog.Seeder(g),
 	}
 }

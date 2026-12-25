@@ -5134,6 +5134,17 @@ type InsufficientCredit = ErrorEnvelope
 // Internal defines model for Internal.
 type Internal = ErrorEnvelope
 
+// ListingGone defines model for ListingGone.
+type ListingGone struct {
+	// Data Everything the listing page shows. `GET /properties/:slug`
+	Data  PropertyDetailDto `json:"data"`
+	Error ErrorBody         `json:"error"`
+
+	// Meta Envelope meta. Endpoints may add their own context fields (e.g. `counts`, `totals`, `nextId`).
+	Meta    Meta `json:"meta"`
+	Success any  `json:"success"`
+}
+
 // NotFound defines model for NotFound.
 type NotFound = ErrorEnvelope
 

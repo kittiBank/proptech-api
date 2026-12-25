@@ -1,0 +1,20 @@
+meta {
+  name: Get closed property (410)
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{baseUrl}}/properties/listing-2010
+  body: none
+  auth: none
+}
+
+assert {
+  res.status: eq 410
+  res.body.success: eq false
+}
+
+docs {
+  A sold listing: 410 `gone`, and `data` still holds the listing with `closed`.
+}

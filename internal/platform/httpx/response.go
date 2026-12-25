@@ -5,6 +5,7 @@ package httpx
 import (
 	"context"
 	"encoding/json"
+	"maps"
 	"net/http"
 
 	"github.com/kittiBank/proptech-api/internal/integrations"
@@ -32,6 +33,19 @@ type Meta struct {
 	RequestID  string     `json:"requestId"`
 	Mock       bool       `json:"mock"`
 	Pagination Pagination `json:"pagination,omitempty"`
+	// Extra holds one endpoint's own keys next to the standard ones (API_SPEC §1), e.g. counts.
+	Extra map[string]any `json:"-"`
+}
+
+// MarshalJSON adds Extra to the standard fields.
+func (m Meta) MarshalJSON() ([]byte, error) {
+	out := map[string]any{}
+	maps.Copy(out, m.Extra)
+	out["requestId"], out["mock"] = m.RequestID, m.Mock
+	if m.Pagination != nil {
+		out["pagination"] = m.Pagination
+	}
+	return json.Marshal(out)
 }
 
 type requestIDKey struct{}
@@ -64,17 +78,27 @@ func Accepted(w http.ResponseWriter, r *http.Request, data any) {
 
 // List writes 200 with items and meta.pagination. A nil slice is sent as [].
 func List[T any](w http.ResponseWriter, r *http.Request, items []T, p Pagination) {
+	ListWithMeta(w, r, items, p, nil)
+}
+
+// ListWithMeta is List with the endpoint's own meta keys, e.g. {"counts": …}.
+func ListWithMeta[T any](w http.ResponseWriter, r *http.Request, items []T, p Pagination, extra map[string]any) {
 	if items == nil {
 		items = []T{}
 	}
 	env := Envelope{Success: true, Data: items}
-	env.Meta.Pagination = p
+	env.Meta.Pagination, env.Meta.Extra = p, extra
 	write(w, r, http.StatusOK, env)
 }
 
 // Error writes err as an error envelope. An *apperr.Error in the chain decides status and code;
 // anything else becomes 500 internal. 5xx (except 501) are logged with the cause; details never reach the client.
 func Error(w http.ResponseWriter, r *http.Request, err error) {
+	ErrorWithData(w, r, err, nil)
+}
+
+// ErrorWithData is Error that still sends data, for a page that shows what is gone (410 closed listing).
+func ErrorWithData(w http.ResponseWriter, r *http.Request, err error, data any) {
 	ae, ok := apperr.As(err)
 	if !ok {
 		ae = apperr.Internal(err)
@@ -83,6 +107,7 @@ func Error(w http.ResponseWriter, r *http.Request, err error) {
 		logger.From(r.Context()).ErrorContext(r.Context(), "request failed", "code", ae.Code, "error", err)
 	}
 	write(w, r, ae.Status, Envelope{
+		Data:  data,
 		Error: &ErrorBody{Code: ae.Code, Message: ae.Message, Fields: ae.Fields},
 	})
 }

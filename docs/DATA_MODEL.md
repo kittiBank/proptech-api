@@ -168,7 +168,7 @@ Suspend / unsuspend / ban history (`AdminUserDetailDto.suspension`).
 | object_key | text | zip in `data-exports` bucket |
 | expires_at | timestamptz | link validity |
 
-### `agent_profiles` ⬜
+### `agent_profiles` ✅
 Public agent page (`AgentProfileDto`). Counts and areas are computed from listings.
 | Column | Type | Notes |
 | --- | --- | --- |
@@ -248,7 +248,7 @@ erDiagram
   }
 ```
 
-### `listings` ⬜
+### `listings` ✅
 `PropertyDetail` + seller fields (`SellerListingDto`).
 | Column | Type | Notes |
 | --- | --- | --- |
@@ -275,7 +275,7 @@ erDiagram
 | floor, total_floors, parking | int | |
 | furnishing | text | `fully` \| `partly` \| `unfurnished` |
 | facing | text | |
-| year_built | int | Buddhist era, as entered |
+| year_built | int | Buddhist era, as entered; the API sends the Gregorian year |
 | pet_friendly | boolean NOT NULL | |
 | project_id | uuid FK → projects | |
 | project_name | text | when not a known project |
@@ -295,18 +295,18 @@ erDiagram
 
 Pinned / featured / bumped state lives in `promotion`; the search read model copies it.
 
-### `listing_photos` ⬜
+### `listing_photos` ✅
 | Column | Type | Notes |
 | --- | --- | --- |
 | listing_id | uuid FK → listings | |
 | position | int NOT NULL | 0 = cover; unique with `listing_id` |
-| object_key | text NOT NULL | original; resized variants by naming convention |
+| object_key | text NOT NULL | original; resized variants by naming convention. Sample data holds a full URL, sent as it is |
 | alt | text NOT NULL | |
 | is_floor_plan | boolean NOT NULL | |
 | width, height | int | after `photo.process` |
 | phash | bigint | perceptual hash (duplicate check) |
 
-### `listing_stations` ⬜
+### `listing_stations` ✅
 Stations shown on the listing (max 3); the closest one is the card's `station`.
 | Column | Type | Notes |
 | --- | --- | --- |
@@ -315,6 +315,7 @@ Stations shown on the listing (max 3); the closest one is the card's `station`.
 | distance_m | int NOT NULL | walking distance |
 
 ### `listing_daily_stats` ⬜
+Migrated with the seller overview (BE-18), which also starts counting views.
 Seller overview (`views7d`, `dailyViews`, `leads`). One row per listing per Bangkok day.
 | Column | Type | Notes |
 | --- | --- | --- |
@@ -323,14 +324,14 @@ Seller overview (`views7d`, `dailyViews`, `leads`). One row per listing per Bang
 | views | int NOT NULL | |
 | leads_call, leads_chat, leads_line | int NOT NULL | |
 
-### `developers` ⬜
+### `developers` ✅
 | Column | Type | Notes |
 | --- | --- | --- |
 | name | text NOT NULL UNIQUE | |
 | slug | text NOT NULL UNIQUE | |
 | sales_phone | text | default for its projects |
 
-### `projects` ⬜
+### `projects` ✅
 `ProjectDetail`.
 | Column | Type | Notes |
 | --- | --- | --- |
@@ -359,14 +360,14 @@ Seller overview (`views7d`, `dailyViews`, `leads`). One row per listing per Bang
 | cover_key, cover_alt | text NOT NULL | |
 | is_featured | boolean NOT NULL | projects page hero |
 
-### `project_photos` ⬜
+### `project_photos` ✅
 | Column | Type | Notes |
 | --- | --- | --- |
 | project_id | uuid FK → projects | |
 | position | int NOT NULL | |
 | object_key, alt | text NOT NULL | |
 
-### `project_unit_types` ⬜
+### `project_unit_types` ✅
 | Column | Type | Notes |
 | --- | --- | --- |
 | project_id | uuid FK → projects | |
@@ -377,7 +378,7 @@ Seller overview (`views7d`, `dailyViews`, `leads`). One row per listing per Bang
 | units_left | int NOT NULL | |
 | position | int NOT NULL | |
 
-### `project_milestones` ⬜
+### `project_milestones` ✅
 | Column | Type | Notes |
 | --- | --- | --- |
 | project_id | uuid FK → projects | |
@@ -386,14 +387,14 @@ Seller overview (`views7d`, `dailyViews`, `leads`). One row per listing per Bang
 | state | text NOT NULL | `done` \| `current` \| `upcoming` |
 | position | int NOT NULL | |
 
-### `transit_lines` ⬜
+### `transit_lines` ✅
 | Column | Type | Notes |
 | --- | --- | --- |
 | id | **text PK** | `bts-sukhumvit`, `bts-silom`, `mrt-blue` (fixed ids) |
 | name, short_name | text NOT NULL | |
 | position | int NOT NULL | |
 
-### `stations` ⬜
+### `stations` ✅
 A station and its area page (`LocationArea`).
 | Column | Type | Notes |
 | --- | --- | --- |
@@ -409,7 +410,7 @@ A station and its area page (`LocationArea`).
 
 `listingCount` is computed (or cached in Redis), not stored.
 
-### `places` ⬜
+### `places` ✅
 Points of interest for "nearby places" on listing and project pages.
 | Column | Type | Notes |
 | --- | --- | --- |
@@ -417,7 +418,7 @@ Points of interest for "nearby places" on listing and project pages.
 | category | text NOT NULL | `shopping` \| `hospital` \| `education` \| `park` \| `office` |
 | point | geography(Point,4326) NOT NULL | GiST index |
 
-### `categories` ⬜
+### `categories` ✅
 | Column | Type | Notes |
 | --- | --- | --- |
 | type | text NOT NULL UNIQUE | property type |
@@ -601,7 +602,7 @@ One open request per thread: partial unique index on `thread_id` where status in
 | weekend_start, weekend_end | time | NULL = closed |
 | gap_minutes | int NOT NULL | |
 
-### `leads` ⬜ (append-only)
+### `leads` ✅ (append-only)
 | Column | Type | Notes |
 | --- | --- | --- |
 | listing_id | uuid NOT NULL | → catalog.listings |

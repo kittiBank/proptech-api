@@ -21,8 +21,10 @@ import (
 	oauthmock "github.com/kittiBank/proptech-api/internal/integrations/oauth/mock"
 	"github.com/kittiBank/proptech-api/internal/integrations/sms"
 	smsmock "github.com/kittiBank/proptech-api/internal/integrations/sms/mock"
+	"github.com/kittiBank/proptech-api/internal/modules/catalog"
 	"github.com/kittiBank/proptech-api/internal/modules/identity"
 	"github.com/kittiBank/proptech-api/internal/modules/notification"
+	"github.com/kittiBank/proptech-api/internal/modules/viewing"
 	"github.com/kittiBank/proptech-api/internal/platform/apidocs"
 	"github.com/kittiBank/proptech-api/internal/platform/apispec"
 	"github.com/kittiBank/proptech-api/internal/platform/auth"
@@ -139,6 +141,17 @@ func run(ctx context.Context, cfg config.Config, log *slog.Logger) error {
 		AvatarBucket: cfg.Storage.Buckets.ListingPhotos, AvatarMaxBytes: cfg.Account.AvatarMaxBytes,
 	})
 
+	catalogSvc := catalog.NewService(catalog.Deps{
+		Repo: catalog.NewRepository(g), People: identitySvc, Files: store, Clock: clk,
+		Leads: viewing.NewLeadService(viewing.NewLeadRepository(g), clk), Limits: ratelimit.New(rdb, clk),
+	}, catalog.Config{
+		NearbyRadiusM: cfg.Catalog.NearbyRadiusM, WalkFactor: cfg.Catalog.WalkFactor,
+		StationPageM: cfg.Catalog.StationPageM, StationSearchM: cfg.Catalog.StationSearchM, StationMax: cfg.Catalog.StationMax,
+		PlacesRadiusM: cfg.Catalog.PlacesRadiusM, PlacesMax: cfg.Catalog.PlacesMax, EnquiryLimit: cfg.Catalog.EnquiryRule(),
+		DefaultResponseMinutes: cfg.Catalog.DefaultResponseMinutes, DefaultLanguages: cfg.Catalog.DefaultLanguages,
+		PhotoBucket: cfg.Storage.Buckets.ListingPhotos,
+	})
+
 	authMW := auth.New(sessions, identitySvc, cfg.Session.Cookies(), cfg.CORS.AllowedOrigins, log).
 		SkipTokenCheck(identity.SessionStartPaths...)
 
@@ -149,6 +162,7 @@ func run(ctx context.Context, cfg config.Config, log *slog.Logger) error {
 		devOAuth:  devOAuth,
 		auth:      authMW,
 		identity:  identity.NewController(identitySvc, cfg.Session.Cookies(), cfg.Session.Store()),
+		catalog:   catalog.NewController(catalogSvc),
 	})
 }
 
@@ -186,6 +200,7 @@ type deps struct {
 	// auth is the session + CSRF middleware; nil in router tests that need no sign-in.
 	auth     *auth.Middleware
 	identity *identity.Controller
+	catalog  *catalog.Controller
 }
 
 // storageConfig maps the env config to the storage package's config.
@@ -293,6 +308,9 @@ func newRouter(ctx context.Context, cfg config.Config, log *slog.Logger, d deps)
 	})
 	if d.identity != nil {
 		identity.Routes(r, d.identity)
+	}
+	if d.catalog != nil {
+		catalog.Routes(r, d.catalog)
 	}
 
 	// Module routes go above this line.

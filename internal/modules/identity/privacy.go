@@ -120,6 +120,17 @@ type accountExport struct {
 	AvatarURL      *string         `json:"avatarUrl"`
 	Linked         []linkedExport  `json:"linkedAccounts"`
 	Consents       []consentExport `json:"consents"`
+	Agent          *agentExport    `json:"agentProfile,omitempty"`
+}
+
+type agentExport struct {
+	Slug            string   `json:"slug"`
+	Company         *string  `json:"company"`
+	TeamSize        *int     `json:"teamSize"`
+	About           string   `json:"about"`
+	YearsExperience int      `json:"yearsExperience"`
+	Languages       []string `json:"languages"`
+	WorkingHours    string   `json:"workingHours"`
 }
 
 type linkedExport struct {
@@ -152,6 +163,13 @@ func (p *Privacy) accountData(ctx context.Context, u *User) (*accountExport, err
 	}
 	for _, a := range accs {
 		out.Linked = append(out.Linked, linkedExport{string(a.Provider), a.Email, a.CreatedAt})
+	}
+	agents, err := p.repo.AgentProfiles(ctx, []uuid.UUID{u.ID})
+	if err != nil {
+		return nil, err
+	}
+	for _, a := range agents { // at most one
+		out.Agent = &agentExport{a.Slug, a.Company, a.TeamSize, a.About, a.YearsExperience, a.Languages, a.WorkingHours}
 	}
 	cs, err := p.repo.Consents(ctx, u.ID)
 	if err != nil {
@@ -275,6 +293,9 @@ func (p *Privacy) handleAnonymise(ctx context.Context, msg mq.Message) error {
 		}
 	}
 	if err := p.repo.DeleteOAuthAccounts(ctx, u.ID); err != nil {
+		return err
+	}
+	if err := p.repo.DeleteAgentProfile(ctx, u.ID); err != nil {
 		return err
 	}
 	if err := p.repo.DeleteTokens(ctx, u.ID); err != nil {

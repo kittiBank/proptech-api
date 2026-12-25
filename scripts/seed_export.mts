@@ -23,6 +23,7 @@ const { generatedListings } = await fe("data/generated-listings.ts");
 const { newProjects } = await fe("data/projects.ts");
 const { buildProjectListings } = await fe("data/project-details.ts");
 const { advertisements } = await fe("data/ads.ts");
+const { placesByLocation } = await fe("data/places.ts");
 const { articles } = await fe("data/articles.ts");
 
 type Slugged = { id: string; slug: string };
@@ -41,6 +42,8 @@ const datasets: Record<string, unknown> = {
   agents: db.agentSlugs().map((slug: string) => db.getAgentProfile(slug)),
   stations: db.queryStations().data,
   categories: db.queryCategories().data,
+  // Landmarks per area id, with their distance from the area's station (no coordinates in the FE).
+  places: placesByLocation,
   // content (BE-16)
   ads: advertisements,
   articles,

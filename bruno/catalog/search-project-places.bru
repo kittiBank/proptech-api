@@ -1,0 +1,24 @@
+meta {
+  name: Search project places
+  type: http
+  seq: 11
+}
+
+get {
+  url: {{baseUrl}}/places/projects?q=เอกมัย
+  body: none
+  auth: none
+}
+
+params:query {
+  q: เอกมัย
+}
+
+assert {
+  res.status: eq 200
+  res.body.success: eq true
+}
+
+docs {
+  Finds projects by name to fill in an address. At most 5.
+}
