@@ -16,7 +16,6 @@ import (
 	"strings"
 	"sync"
 	"testing"
-	"testing/fstest"
 	"time"
 
 	"github.com/go-chi/chi/v5"
@@ -24,6 +23,7 @@ import (
 	"github.com/stretchr/testify/require"
 	"gorm.io/gorm"
 
+	"github.com/kittiBank/proptech-api/db/seed/fixtures"
 	"github.com/kittiBank/proptech-api/internal/integrations/devoutbox"
 	"github.com/kittiBank/proptech-api/internal/integrations/oauth"
 	oauthmock "github.com/kittiBank/proptech-api/internal/integrations/oauth/mock"
@@ -578,4 +578,4 @@ func cookieOf(t *testing.T, r resp) *http.Cookie {
 	return nil
 }
 
-func nilFixtures() seed.Fixtures { return seed.NewFixtures(fstest.MapFS{}) }
+func nilFixtures() seed.Fixtures { return seed.NewFixtures(fixtures.FS) }

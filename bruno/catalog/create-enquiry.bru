@@ -1,0 +1,33 @@
+meta {
+  name: Create enquiry
+  type: http
+  seq: 4
+}
+
+post {
+  url: {{baseUrl}}/properties/penthouse-thonglor-river-skyline/enquiries
+  body: json
+  auth: none
+}
+
+headers {
+  Origin: http://localhost:3000
+  X-CSRF-Token: {{csrf}}
+}
+
+body:json {
+  {
+    "name": "นก",
+    "phone": "0812345678",
+    "message": "ห้องนี้ยังว่างไหมคะ"
+  }
+}
+
+assert {
+  res.status: eq 201
+  res.body.success: eq true
+}
+
+docs {
+  Saved in `leads`. 5 per 10 minutes per IP (CATALOG_ENQUIRY_LIMIT), then 429.
+}

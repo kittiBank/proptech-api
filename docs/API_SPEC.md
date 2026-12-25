@@ -77,7 +77,7 @@ type CursorPagination = { nextCursor: string | null; limit: number };
 | 404 | `not_found` |
 | 405 | `method_not_allowed` |
 | 409 | `conflict`, `slot_taken`, `already_paid` |
-| 410 | `gone` |
+| 410 | `gone` (a closed listing also sends `data`: the only error that does) |
 | 413 | `payload_too_large` (body over `HTTP_MAX_BODY_BYTES`) |
 | 422 | `validation_failed` |
 | 429 | `rate_limited` |
@@ -105,7 +105,7 @@ type CursorPagination = { nextCursor: string | null; limit: number };
 | Topic | Rule |
 | --- | --- |
 | Base | `/v1`; admin `/v1/admin/*`; JSON `camelCase` |
-| Money | integer satang (THB × 100) |
+| Money | baht (THB) in JSON, up to 2 decimals; the database and services use integer satang and the DTO converts (`platform/money`) |
 | Time | UTC RFC 3339 |
 | IDs | UUIDv7; public codes readable (`PH-1008`, slugs) |
 | Pagination | `?page=&pageSize=` (default 20, max 100; an endpoint may set its own default/max to match the FE constant, e.g. projects 9/50); cursor lists (chat, notifications) use `?cursor=&limit=`. Bad values → 422 `validation_failed` |
@@ -188,17 +188,17 @@ All **mocked** for now (`internal/integrations/<provider>/mock`). This table is 
 
 | Status | Method | Path | Auth | Mock | Note |
 | --- | --- | --- | --- | --- | --- |
-| ⬜ | GET | `/properties/:slug` | public | — | 410 when closed |
-| ⬜ | GET | `/properties/:slug/nearby` | public | — | |
-| ⬜ | POST | `/properties/:slug/enquiries` | public | — | |
-| ⬜ | GET | `/projects` | public | — | |
-| ⬜ | GET | `/projects/:slug` | public | — | |
-| ⬜ | GET | `/projects/:slug/nearby` | public | — | |
-| ⬜ | GET | `/agents/:slug` | public | — | |
-| ⬜ | GET | `/stations` | public | — | |
-| ⬜ | GET | `/stations/nearby` | public | — | |
-| ⬜ | GET | `/places/projects` | public | — | |
-| ⬜ | GET | `/categories` | public | — | |
+| ✅ | GET | `/properties/:slug` | public | — | 410 `gone` when closed or expired; `data` still holds the listing with `closed` |
+| ✅ | GET | `/properties/:slug/nearby` | public | — | ≤ 5 km, same mode first; `limit` 6, max 24 |
+| ✅ | POST | `/properties/:slug/enquiries` | public | — | saved as a lead (`form`); rate limit per IP |
+| ✅ | GET | `/projects` | public | — | `meta.counts` per status |
+| ✅ | GET | `/projects/:slug` | public | — | |
+| ✅ | GET | `/projects/:slug/nearby` | public | — | |
+| ✅ | GET | `/agents/:slug` | public | — | |
+| ✅ | GET | `/stations` | public | — | |
+| ✅ | GET | `/stations/nearby` | public | — | walk = straight line × 1.25, ≤ 1.5 km, max 3 |
+| ✅ | GET | `/places/projects` | public | — | |
+| ✅ | GET | `/categories` | public | — | |
 | ⬜ | GET | `/geo/search` | seller | mock | **new**, C2 address search · web #44 |
 | ⬜ | GET | `/geo/reverse` | seller | mock | **new**, C2 pin → address · web #44 |
 
@@ -408,7 +408,7 @@ All **mocked** for now (`internal/integrations/<provider>/mock`). This table is 
 
 | Group | Endpoints | Done |
 | --- | --- | --- |
-| From FE mocks (site 99, admin 34) | 133 | 20 |
+| From FE mocks (site 99, admin 34) | 133 | 31 |
 | New, not in FE mocks yet (admin 8, geo 2, calendar 2, webhook 1, realtime 1) | 14 | 0 |
 | System / dev / docs | 9 | 6 |
-| **Total** (= operations in `api/openapi.yaml`, checked by a test) | **156** | **26** |
+| **Total** (= operations in `api/openapi.yaml`, checked by a test) | **156** | **37** |

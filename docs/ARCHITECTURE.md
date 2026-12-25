@@ -184,6 +184,7 @@ All direct publishes wait for publisher confirms.
 | Queue | Bound to | Consumer |
 | --- | --- | --- |
 | `notification.events` | `proptech.events`: `viewing.*`, `message.sent`, `listing.*`, `order.paid`, `kyc.*` | send in-app / email / LINE |
+| `catalog.events` | `proptech.events`: `user.deleted` | take down a closed account's listings |
 | `search.events` | `proptech.events`: `listing.*` | update the search read model |
 | `trust.events` | `proptech.events`: `listing.submitted`, `report.opened` | moderation queue, auto-hide |
 | `billing.events` | `proptech.events`: `listing.approved`, `listing.rejected` | start promotion / refund |

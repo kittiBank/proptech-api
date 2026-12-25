@@ -9,6 +9,7 @@ import (
 	"github.com/google/uuid"
 
 	"github.com/kittiBank/proptech-api/internal/integrations/oauth"
+	"github.com/kittiBank/proptech-api/internal/platform/db"
 )
 
 // JSONB is a nullable jsonb column read and written as raw JSON.
@@ -99,6 +100,25 @@ type OAuthAccount struct {
 
 // TableName is the oauth_accounts table.
 func (OAuthAccount) TableName() string { return "oauth_accounts" }
+
+// AgentProfile is a row of agent_profiles: an agent's public page.
+type AgentProfile struct {
+	ID              uuid.UUID `gorm:"primaryKey"`
+	UserID          uuid.UUID
+	Slug            string
+	Company         *string
+	TeamSize        *int
+	About           string
+	YearsExperience int
+	Languages       db.TextArray
+	WorkingHours    string
+	ResponseMinutes int
+	CreatedAt       time.Time
+	UpdatedAt       time.Time
+}
+
+// TableName is the agent_profiles table.
+func (AgentProfile) TableName() string { return "agent_profiles" }
 
 // DataExport is a row of data_exports: one PDPA copy of a user's data.
 type DataExport struct {

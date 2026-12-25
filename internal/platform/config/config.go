@@ -53,6 +53,7 @@ type Config struct {
 	Legal        Legal        `envPrefix:"LEGAL_"`
 	Account      Account      `envPrefix:"ACCOUNT_"`
 	Notification Notification `envPrefix:"NOTIFICATION_DEFAULT_"`
+	Catalog      Catalog      `envPrefix:"CATALOG_"`
 }
 
 // HTTP holds the API server settings.
@@ -268,7 +269,7 @@ func (c Config) validate() error {
 	errs := []error{validateEnv(c.AppEnv), c.Log.validate(), c.DB.validate(), c.Redis.validate(),
 		c.Storage.validate(), c.Dev.validate(c.AppEnv), c.Integrations.Modes().Validate(c.AppEnv == EnvProduction),
 		c.Session.validate(c.AppEnv), c.Password.Params().Validate(), c.Auth.validate(),
-		c.Account.validate(), c.Notification.validate()}
+		c.Account.validate(), c.Notification.validate(), c.Catalog.validate()}
 	if strings.TrimSpace(c.HTTP.Addr) == "" {
 		errs = append(errs, errors.New("HTTP_ADDR must not be empty"))
 	}

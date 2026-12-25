@@ -1,0 +1,20 @@
+meta {
+  name: List categories
+  type: http
+  seq: 12
+}
+
+get {
+  url: {{baseUrl}}/categories
+  body: none
+  auth: none
+}
+
+assert {
+  res.status: eq 200
+  res.body.success: eq true
+}
+
+docs {
+  Property types with live listing counts.
+}

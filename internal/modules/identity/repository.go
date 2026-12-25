@@ -199,6 +199,36 @@ func (r *Repository) ClosedUsers(ctx context.Context, before time.Time, limit in
 	return out, nil
 }
 
+// UsersByID returns the users with these ids, closed accounts included.
+func (r *Repository) UsersByID(ctx context.Context, ids []uuid.UUID) ([]User, error) {
+	var us []User
+	if err := db.Conn(ctx, r.db).Where("id IN ?", ids).Find(&us).Error; err != nil {
+		return nil, fmt.Errorf("list users: %w", err)
+	}
+	return us, nil
+}
+
+// AgentProfiles returns the public agent profiles of these users.
+func (r *Repository) AgentProfiles(ctx context.Context, userIDs []uuid.UUID) ([]AgentProfile, error) {
+	var as []AgentProfile
+	if err := db.Conn(ctx, r.db).Where("user_id IN ?", userIDs).Find(&as).Error; err != nil {
+		return nil, fmt.Errorf("list agent profiles: %w", err)
+	}
+	return as, nil
+}
+
+// AgentProfileBySlug returns the agent profile, or nil.
+func (r *Repository) AgentProfileBySlug(ctx context.Context, slug string) (*AgentProfile, error) {
+	var a AgentProfile
+	err := db.Conn(ctx, r.db).Where("slug = ?", slug).Take(&a).Error
+	return found(&a, err, "find agent profile")
+}
+
+// DeleteAgentProfile removes the user's public agent profile.
+func (r *Repository) DeleteAgentProfile(ctx context.Context, userID uuid.UUID) error {
+	return exec(db.Conn(ctx, r.db).Where("user_id = ?", userID).Delete(&AgentProfile{}), "delete agent profile")
+}
+
 // SaveExport inserts or updates a data export.
 func (r *Repository) SaveExport(ctx context.Context, e *DataExport) error {
 	return exec(db.Conn(ctx, r.db).Save(e), "save data export")

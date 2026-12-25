@@ -1,0 +1,24 @@
+meta {
+  name: Nearby properties
+  type: http
+  seq: 3
+}
+
+get {
+  url: {{baseUrl}}/properties/penthouse-thonglor-river-skyline/nearby?limit=6
+  body: none
+  auth: none
+}
+
+params:query {
+  limit: 6
+}
+
+assert {
+  res.status: eq 200
+  res.body.success: eq true
+}
+
+docs {
+  Within 5 km, same mode first, then closest. `limit` 1-24.
+}

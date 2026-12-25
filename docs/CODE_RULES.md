@@ -119,8 +119,9 @@ func (s *Service) Request(ctx context.Context, buyerID, threadID string, in Crea
 - **Migrations:** one file per change (`task migrate:create -- create_listings`), with a working `Down`; never edit a merged migration. Run with `task migrate`; `task up:app` runs them in the `migrate` container before the API starts.
 - **Schema file:** after adding a migration run `task db:schema` and commit `db/schema.sql` with it; review the schema change there. CI fails if it is out of date.
 - **IDs:** UUIDv7 generated in Go (`ids.New()`); parse path ids with `ids.Parse` (canonical form only).
+- **ORDER BY with values:** pass `clause.OrderBy{Expression: …}`; GORM silently ignores `Order(gorm.Expr(…))`.
 - **Seed data:** from the FE mocks only. Each module that owns tables adds `Seeder(g)` in its `seed.go` (read fixtures → map to rows with `ids.Seed("<kind>", feID)` → `seed.Upsert`) and registers it in `cmd/seed`, dependencies first. Seeds must be re-runnable. New datasets: add them to `scripts/seed_export.mts`, then `task seed:export`.
-- **Money:** `int64` satang. **Time:** `time.Time` in UTC, `timestamptz`.
+- **Money:** `int64` satang in the database and services, baht in JSON: convert in the DTO with `platform/money`. **Time:** `time.Time` in UTC, `timestamptz`.
 
 ## 4. Enums
 

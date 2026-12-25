@@ -44,6 +44,34 @@ END;
 $$;
 
 --
+-- Name: agent_profiles; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.agent_profiles (
+    id uuid NOT NULL,
+    user_id uuid NOT NULL,
+    slug text NOT NULL,
+    company text,
+    team_size integer,
+    about text NOT NULL,
+    years_experience integer NOT NULL,
+    languages text[] DEFAULT '{}'::text[] NOT NULL,
+    working_hours text NOT NULL,
+    response_minutes integer NOT NULL,
+    created_at timestamp with time zone DEFAULT now() NOT NULL,
+    updated_at timestamp with time zone DEFAULT now() NOT NULL,
+    CONSTRAINT agent_profiles_response_minutes_check CHECK ((response_minutes > 0)),
+    CONSTRAINT agent_profiles_team_size_check CHECK ((team_size > 0)),
+    CONSTRAINT agent_profiles_years_experience_check CHECK ((years_experience >= 0))
+);
+
+--
+-- Name: TABLE agent_profiles; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON TABLE public.agent_profiles IS 'Public agent page (/agents/:slug)';
+
+--
 -- Name: auth_tokens; Type: TABLE; Schema: public; Owner: -
 --
 
@@ -66,6 +94,21 @@ CREATE TABLE public.auth_tokens (
 COMMENT ON TABLE public.auth_tokens IS 'Email verification and password reset tokens (hash only, single use)';
 
 --
+-- Name: categories; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.categories (
+    id uuid NOT NULL,
+    type text NOT NULL,
+    label text NOT NULL,
+    description text NOT NULL,
+    "position" integer NOT NULL,
+    created_at timestamp with time zone DEFAULT now() NOT NULL,
+    updated_at timestamp with time zone DEFAULT now() NOT NULL,
+    CONSTRAINT categories_type_check CHECK ((type = ANY (ARRAY['condo'::text, 'house'::text, 'townhouse'::text, 'land'::text, 'commercial'::text])))
+);
+
+--
 -- Name: data_exports; Type: TABLE; Schema: public; Owner: -
 --
 
@@ -85,6 +128,160 @@ CREATE TABLE public.data_exports (
 --
 
 COMMENT ON TABLE public.data_exports IS 'PDPA copies of a user''s data: requested, built by the worker, emailed as a link';
+
+--
+-- Name: developers; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.developers (
+    id uuid NOT NULL,
+    name text NOT NULL,
+    slug text NOT NULL,
+    sales_phone text,
+    created_at timestamp with time zone DEFAULT now() NOT NULL,
+    updated_at timestamp with time zone DEFAULT now() NOT NULL
+);
+
+--
+-- Name: leads; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.leads (
+    id uuid NOT NULL,
+    listing_id uuid NOT NULL,
+    lister_id uuid NOT NULL,
+    buyer_id uuid,
+    name text NOT NULL,
+    phone text,
+    phone_verified boolean DEFAULT false NOT NULL,
+    channel text NOT NULL,
+    message text,
+    thread_id uuid,
+    created_at timestamp with time zone DEFAULT now() NOT NULL,
+    CONSTRAINT leads_channel_check CHECK ((channel = ANY (ARRAY['call'::text, 'chat'::text, 'line'::text, 'form'::text])))
+);
+
+--
+-- Name: TABLE leads; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON TABLE public.leads IS 'People who contacted a lister (enquiry form, call, chat, LINE)';
+
+--
+-- Name: listing_photos; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.listing_photos (
+    id uuid NOT NULL,
+    listing_id uuid NOT NULL,
+    "position" integer NOT NULL,
+    object_key text NOT NULL,
+    alt text NOT NULL,
+    is_floor_plan boolean DEFAULT false NOT NULL,
+    width integer,
+    height integer,
+    phash bigint,
+    created_at timestamp with time zone DEFAULT now() NOT NULL,
+    updated_at timestamp with time zone DEFAULT now() NOT NULL
+);
+
+--
+-- Name: listing_stations; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.listing_stations (
+    id uuid NOT NULL,
+    listing_id uuid NOT NULL,
+    station_id uuid NOT NULL,
+    distance_m integer NOT NULL,
+    created_at timestamp with time zone DEFAULT now() NOT NULL,
+    updated_at timestamp with time zone DEFAULT now() NOT NULL,
+    CONSTRAINT listing_stations_distance_m_check CHECK ((distance_m >= 0))
+);
+
+--
+-- Name: TABLE listing_stations; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON TABLE public.listing_stations IS 'Stations shown on a listing (max 3); the closest one is on its card';
+
+--
+-- Name: listings; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.listings (
+    id uuid NOT NULL,
+    code text NOT NULL,
+    slug text NOT NULL,
+    poster_id uuid NOT NULL,
+    poster_kind text NOT NULL,
+    status text NOT NULL,
+    hidden boolean DEFAULT false NOT NULL,
+    deal text NOT NULL,
+    sale_price bigint,
+    rent_price bigint,
+    price_negotiable boolean DEFAULT false NOT NULL,
+    transfer_fee text,
+    common_fee bigint,
+    deposit_months integer,
+    advance_months integer,
+    min_contract_months integer,
+    type text NOT NULL,
+    title text NOT NULL,
+    description text NOT NULL,
+    highlight text,
+    highlights text[] DEFAULT '{}'::text[] NOT NULL,
+    features text[] DEFAULT '{}'::text[] NOT NULL,
+    facilities text[] DEFAULT '{}'::text[] NOT NULL,
+    area numeric(10,2) NOT NULL,
+    land_size numeric(10,2),
+    bedrooms integer NOT NULL,
+    bathrooms integer NOT NULL,
+    floor integer,
+    total_floors integer,
+    parking integer,
+    furnishing text,
+    facing text,
+    year_built integer,
+    pet_friendly boolean DEFAULT false NOT NULL,
+    project_id uuid,
+    project_name text,
+    house_no text,
+    soi text,
+    road text,
+    subdistrict text,
+    district text NOT NULL,
+    province text NOT NULL,
+    location_id text,
+    address text NOT NULL,
+    point public.geography(Point,4326) NOT NULL,
+    exact_location boolean DEFAULT true NOT NULL,
+    video_url text,
+    is_verified boolean DEFAULT false NOT NULL,
+    view_count bigint DEFAULT 0 NOT NULL,
+    submitted_at timestamp with time zone,
+    published_at timestamp with time zone,
+    expires_at timestamp with time zone,
+    reject_reason text,
+    closed_reason text,
+    closed_at timestamp with time zone,
+    source_draft_id uuid,
+    created_at timestamp with time zone DEFAULT now() NOT NULL,
+    updated_at timestamp with time zone DEFAULT now() NOT NULL,
+    CONSTRAINT listings_closed CHECK (((status <> 'closed'::text) OR ((closed_reason IS NOT NULL) AND (closed_at IS NOT NULL)))),
+    CONSTRAINT listings_closed_reason_check CHECK ((closed_reason = ANY (ARRAY['sold'::text, 'rented'::text, 'removed'::text]))),
+    CONSTRAINT listings_common_fee_check CHECK ((common_fee >= 0)),
+    CONSTRAINT listings_deal_check CHECK ((deal = ANY (ARRAY['sale'::text, 'rent'::text, 'both'::text]))),
+    CONSTRAINT listings_furnishing_check CHECK ((furnishing = ANY (ARRAY['fully'::text, 'partly'::text, 'unfurnished'::text]))),
+    CONSTRAINT listings_poster_kind_check CHECK ((poster_kind = ANY (ARRAY['owner'::text, 'agent'::text, 'developer'::text]))),
+    CONSTRAINT listings_price_for_deal CHECK ((((deal = 'rent'::text) OR (sale_price IS NOT NULL)) AND ((deal = 'sale'::text) OR (rent_price IS NOT NULL)))),
+    CONSTRAINT listings_published_at CHECK (((status <> 'published'::text) OR (published_at IS NOT NULL))),
+    CONSTRAINT listings_rent_price_check CHECK ((rent_price > 0)),
+    CONSTRAINT listings_sale_price_check CHECK ((sale_price > 0)),
+    CONSTRAINT listings_status_check CHECK ((status = ANY (ARRAY['pending_review'::text, 'published'::text, 'rejected'::text, 'expired'::text, 'closed'::text]))),
+    CONSTRAINT listings_transfer_fee_check CHECK ((transfer_fee = ANY (ARRAY['split'::text, 'buyer'::text, 'seller'::text]))),
+    CONSTRAINT listings_type_check CHECK ((type = ANY (ARRAY['condo'::text, 'house'::text, 'townhouse'::text, 'land'::text, 'commercial'::text])))
+);
 
 --
 -- Name: notification_preferences; Type: TABLE; Schema: public; Owner: -
@@ -163,6 +360,26 @@ COMMENT ON TABLE public.outbox IS 'Transactional outbox: messages written with t
 COMMENT ON COLUMN public.outbox.published_at IS 'When RabbitMQ confirmed the message; NULL = waiting for the relay';
 
 --
+-- Name: places; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.places (
+    id uuid NOT NULL,
+    name text NOT NULL,
+    category text NOT NULL,
+    point public.geography(Point,4326) NOT NULL,
+    created_at timestamp with time zone DEFAULT now() NOT NULL,
+    updated_at timestamp with time zone DEFAULT now() NOT NULL,
+    CONSTRAINT places_category_check CHECK ((category = ANY (ARRAY['shopping'::text, 'hospital'::text, 'education'::text, 'park'::text, 'office'::text])))
+);
+
+--
+-- Name: TABLE places; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON TABLE public.places IS 'Points of interest for "nearby places" on listing and project pages';
+
+--
 -- Name: processed_messages; Type: TABLE; Schema: public; Owner: -
 --
 
@@ -177,6 +394,142 @@ CREATE TABLE public.processed_messages (
 --
 
 COMMENT ON TABLE public.processed_messages IS 'Idempotent consumers: messages already handled, per consumer queue';
+
+--
+-- Name: project_milestones; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.project_milestones (
+    id uuid NOT NULL,
+    project_id uuid NOT NULL,
+    title text NOT NULL,
+    detail text NOT NULL,
+    date_label text NOT NULL,
+    state text NOT NULL,
+    "position" integer NOT NULL,
+    created_at timestamp with time zone DEFAULT now() NOT NULL,
+    updated_at timestamp with time zone DEFAULT now() NOT NULL,
+    CONSTRAINT project_milestones_state_check CHECK ((state = ANY (ARRAY['done'::text, 'current'::text, 'upcoming'::text])))
+);
+
+--
+-- Name: project_photos; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.project_photos (
+    id uuid NOT NULL,
+    project_id uuid NOT NULL,
+    "position" integer NOT NULL,
+    object_key text NOT NULL,
+    alt text NOT NULL,
+    created_at timestamp with time zone DEFAULT now() NOT NULL,
+    updated_at timestamp with time zone DEFAULT now() NOT NULL
+);
+
+--
+-- Name: project_unit_types; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.project_unit_types (
+    id uuid NOT NULL,
+    project_id uuid NOT NULL,
+    name text NOT NULL,
+    bedrooms integer NOT NULL,
+    area numeric(10,2) NOT NULL,
+    price bigint NOT NULL,
+    units_left integer NOT NULL,
+    "position" integer NOT NULL,
+    created_at timestamp with time zone DEFAULT now() NOT NULL,
+    updated_at timestamp with time zone DEFAULT now() NOT NULL,
+    CONSTRAINT project_unit_types_price_check CHECK ((price >= 0))
+);
+
+--
+-- Name: projects; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.projects (
+    id uuid NOT NULL,
+    slug text NOT NULL,
+    name text NOT NULL,
+    developer_id uuid NOT NULL,
+    type text NOT NULL,
+    status text NOT NULL,
+    progress integer,
+    progress_updated_at timestamp with time zone,
+    completion_year integer NOT NULL,
+    launched_at date NOT NULL,
+    starting_price bigint NOT NULL,
+    reservation_fee bigint,
+    units integer NOT NULL,
+    units_left integer NOT NULL,
+    buildings integer NOT NULL,
+    floors integer NOT NULL,
+    land_size numeric(10,2),
+    parking_ratio integer,
+    size_min numeric(10,2) NOT NULL,
+    size_max numeric(10,2) NOT NULL,
+    size_unit text NOT NULL,
+    summary text NOT NULL,
+    description text NOT NULL,
+    facilities text[] DEFAULT '{}'::text[] NOT NULL,
+    promotion_title text,
+    promotion_detail text,
+    sales_phone text NOT NULL,
+    district text NOT NULL,
+    subdistrict text,
+    province text NOT NULL,
+    road text,
+    address text NOT NULL,
+    point public.geography(Point,4326) NOT NULL,
+    cover_key text NOT NULL,
+    cover_alt text NOT NULL,
+    is_featured boolean DEFAULT false NOT NULL,
+    created_at timestamp with time zone DEFAULT now() NOT NULL,
+    updated_at timestamp with time zone DEFAULT now() NOT NULL,
+    CONSTRAINT projects_parking_ratio_check CHECK ((parking_ratio >= 0)),
+    CONSTRAINT projects_progress_check CHECK (((progress >= 0) AND (progress <= 100))),
+    CONSTRAINT projects_reservation_fee_check CHECK ((reservation_fee >= 0)),
+    CONSTRAINT projects_size_unit_check CHECK ((size_unit = ANY (ARRAY['sqm'::text, 'sqwah'::text]))),
+    CONSTRAINT projects_starting_price_check CHECK ((starting_price >= 0)),
+    CONSTRAINT projects_status_check CHECK ((status = ANY (ARRAY['pre-sale'::text, 'under-construction'::text, 'ready'::text]))),
+    CONSTRAINT projects_type_check CHECK ((type = ANY (ARRAY['condo'::text, 'house'::text, 'townhouse'::text])))
+);
+
+--
+-- Name: stations; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.stations (
+    id uuid NOT NULL,
+    code text NOT NULL,
+    line_id text NOT NULL,
+    area_id text NOT NULL,
+    name text NOT NULL,
+    name_en text NOT NULL,
+    description text NOT NULL,
+    image_key text NOT NULL,
+    image_alt text NOT NULL,
+    point public.geography(Point,4326) NOT NULL,
+    median_price_per_sqm bigint,
+    "position" integer NOT NULL,
+    created_at timestamp with time zone DEFAULT now() NOT NULL,
+    updated_at timestamp with time zone DEFAULT now() NOT NULL,
+    CONSTRAINT stations_median_price_per_sqm_check CHECK ((median_price_per_sqm >= 0))
+);
+
+--
+-- Name: transit_lines; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.transit_lines (
+    id text NOT NULL,
+    name text NOT NULL,
+    short_name text NOT NULL,
+    "position" integer NOT NULL,
+    created_at timestamp with time zone DEFAULT now() NOT NULL,
+    updated_at timestamp with time zone DEFAULT now() NOT NULL
+);
 
 --
 -- Name: user_consents; Type: TABLE; Schema: public; Owner: -
@@ -249,6 +602,27 @@ COMMENT ON TABLE public.users IS 'Customer accounts (buyers, owners, agents); ad
 COMMENT ON COLUMN public.users.password_hash IS 'argon2id PHC string; NULL when the account only signs in with Google/LINE';
 
 --
+-- Name: agent_profiles agent_profiles_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.agent_profiles
+    ADD CONSTRAINT agent_profiles_pkey PRIMARY KEY (id);
+
+--
+-- Name: agent_profiles agent_profiles_slug_key; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.agent_profiles
+    ADD CONSTRAINT agent_profiles_slug_key UNIQUE (slug);
+
+--
+-- Name: agent_profiles agent_profiles_user_id_key; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.agent_profiles
+    ADD CONSTRAINT agent_profiles_user_id_key UNIQUE (user_id);
+
+--
 -- Name: auth_tokens auth_tokens_pkey; Type: CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -263,11 +637,102 @@ ALTER TABLE ONLY public.auth_tokens
     ADD CONSTRAINT auth_tokens_token_hash_key UNIQUE (token_hash);
 
 --
+-- Name: categories categories_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.categories
+    ADD CONSTRAINT categories_pkey PRIMARY KEY (id);
+
+--
+-- Name: categories categories_type_key; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.categories
+    ADD CONSTRAINT categories_type_key UNIQUE (type);
+
+--
 -- Name: data_exports data_exports_pkey; Type: CONSTRAINT; Schema: public; Owner: -
 --
 
 ALTER TABLE ONLY public.data_exports
     ADD CONSTRAINT data_exports_pkey PRIMARY KEY (id);
+
+--
+-- Name: developers developers_name_key; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.developers
+    ADD CONSTRAINT developers_name_key UNIQUE (name);
+
+--
+-- Name: developers developers_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.developers
+    ADD CONSTRAINT developers_pkey PRIMARY KEY (id);
+
+--
+-- Name: developers developers_slug_key; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.developers
+    ADD CONSTRAINT developers_slug_key UNIQUE (slug);
+
+--
+-- Name: leads leads_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.leads
+    ADD CONSTRAINT leads_pkey PRIMARY KEY (id);
+
+--
+-- Name: listing_photos listing_photos_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.listing_photos
+    ADD CONSTRAINT listing_photos_pkey PRIMARY KEY (id);
+
+--
+-- Name: listing_photos listing_photos_position_unique; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.listing_photos
+    ADD CONSTRAINT listing_photos_position_unique UNIQUE (listing_id, "position");
+
+--
+-- Name: listing_stations listing_stations_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.listing_stations
+    ADD CONSTRAINT listing_stations_pkey PRIMARY KEY (id);
+
+--
+-- Name: listing_stations listing_stations_unique; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.listing_stations
+    ADD CONSTRAINT listing_stations_unique UNIQUE (listing_id, station_id);
+
+--
+-- Name: listings listings_code_key; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.listings
+    ADD CONSTRAINT listings_code_key UNIQUE (code);
+
+--
+-- Name: listings listings_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.listings
+    ADD CONSTRAINT listings_pkey PRIMARY KEY (id);
+
+--
+-- Name: listings listings_slug_key; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.listings
+    ADD CONSTRAINT listings_slug_key UNIQUE (slug);
 
 --
 -- Name: notification_preferences notification_preferences_pkey; Type: CONSTRAINT; Schema: public; Owner: -
@@ -312,11 +777,102 @@ ALTER TABLE ONLY public.outbox
     ADD CONSTRAINT outbox_pkey PRIMARY KEY (id);
 
 --
+-- Name: places places_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.places
+    ADD CONSTRAINT places_pkey PRIMARY KEY (id);
+
+--
 -- Name: processed_messages processed_messages_pkey; Type: CONSTRAINT; Schema: public; Owner: -
 --
 
 ALTER TABLE ONLY public.processed_messages
     ADD CONSTRAINT processed_messages_pkey PRIMARY KEY (consumer, message_id);
+
+--
+-- Name: project_milestones project_milestones_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.project_milestones
+    ADD CONSTRAINT project_milestones_pkey PRIMARY KEY (id);
+
+--
+-- Name: project_milestones project_milestones_position_unique; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.project_milestones
+    ADD CONSTRAINT project_milestones_position_unique UNIQUE (project_id, "position");
+
+--
+-- Name: project_photos project_photos_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.project_photos
+    ADD CONSTRAINT project_photos_pkey PRIMARY KEY (id);
+
+--
+-- Name: project_photos project_photos_position_unique; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.project_photos
+    ADD CONSTRAINT project_photos_position_unique UNIQUE (project_id, "position");
+
+--
+-- Name: project_unit_types project_unit_types_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.project_unit_types
+    ADD CONSTRAINT project_unit_types_pkey PRIMARY KEY (id);
+
+--
+-- Name: project_unit_types project_unit_types_position_unique; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.project_unit_types
+    ADD CONSTRAINT project_unit_types_position_unique UNIQUE (project_id, "position");
+
+--
+-- Name: projects projects_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.projects
+    ADD CONSTRAINT projects_pkey PRIMARY KEY (id);
+
+--
+-- Name: projects projects_slug_key; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.projects
+    ADD CONSTRAINT projects_slug_key UNIQUE (slug);
+
+--
+-- Name: stations stations_area_id_key; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.stations
+    ADD CONSTRAINT stations_area_id_key UNIQUE (area_id);
+
+--
+-- Name: stations stations_code_key; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.stations
+    ADD CONSTRAINT stations_code_key UNIQUE (code);
+
+--
+-- Name: stations stations_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.stations
+    ADD CONSTRAINT stations_pkey PRIMARY KEY (id);
+
+--
+-- Name: transit_lines transit_lines_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.transit_lines
+    ADD CONSTRAINT transit_lines_pkey PRIMARY KEY (id);
 
 --
 -- Name: user_consents user_consents_pkey; Type: CONSTRAINT; Schema: public; Owner: -
@@ -345,6 +901,54 @@ CREATE INDEX auth_tokens_open ON public.auth_tokens USING btree (user_id, purpos
 CREATE INDEX data_exports_user ON public.data_exports USING btree (user_id, created_at);
 
 --
+-- Name: leads_buyer; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX leads_buyer ON public.leads USING btree (buyer_id) WHERE (buyer_id IS NOT NULL);
+
+--
+-- Name: leads_lister; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX leads_lister ON public.leads USING btree (lister_id, created_at);
+
+--
+-- Name: listing_stations_station; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX listing_stations_station ON public.listing_stations USING btree (station_id);
+
+--
+-- Name: listings_district; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX listings_district ON public.listings USING btree (district);
+
+--
+-- Name: listings_poster; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX listings_poster ON public.listings USING btree (poster_id);
+
+--
+-- Name: listings_project; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX listings_project ON public.listings USING btree (project_id) WHERE (project_id IS NOT NULL);
+
+--
+-- Name: listings_public_point; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX listings_public_point ON public.listings USING gist (point) WHERE ((status = 'published'::text) AND (NOT hidden));
+
+--
+-- Name: listings_public_type; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX listings_public_type ON public.listings USING btree (type) WHERE ((status = 'published'::text) AND (NOT hidden));
+
+--
 -- Name: outbox_published_at; Type: INDEX; Schema: public; Owner: -
 --
 
@@ -357,10 +961,52 @@ CREATE INDEX outbox_published_at ON public.outbox USING btree (published_at) WHE
 CREATE INDEX outbox_unpublished ON public.outbox USING btree (created_at, id) WHERE (published_at IS NULL);
 
 --
+-- Name: places_point; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX places_point ON public.places USING gist (point);
+
+--
 -- Name: processed_messages_processed_at; Type: INDEX; Schema: public; Owner: -
 --
 
 CREATE INDEX processed_messages_processed_at ON public.processed_messages USING btree (processed_at);
+
+--
+-- Name: projects_developer; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX projects_developer ON public.projects USING btree (developer_id);
+
+--
+-- Name: projects_launched; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX projects_launched ON public.projects USING btree (launched_at DESC);
+
+--
+-- Name: projects_name_trgm; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX projects_name_trgm ON public.projects USING gin (name public.gin_trgm_ops);
+
+--
+-- Name: projects_point; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX projects_point ON public.projects USING gist (point);
+
+--
+-- Name: stations_line; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX stations_line ON public.stations USING btree (line_id, "position");
+
+--
+-- Name: stations_point; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX stations_point ON public.stations USING gist (point);
 
 --
 -- Name: user_consents_user; Type: INDEX; Schema: public; Owner: -
@@ -387,16 +1033,52 @@ CREATE INDEX users_phone ON public.users USING btree (phone) WHERE (phone IS NOT
 CREATE INDEX users_to_anonymise ON public.users USING btree (deleted_at) WHERE ((deleted_at IS NOT NULL) AND (anonymised_at IS NULL));
 
 --
+-- Name: agent_profiles agent_profiles_set_updated_at; Type: TRIGGER; Schema: public; Owner: -
+--
+
+CREATE TRIGGER agent_profiles_set_updated_at BEFORE UPDATE ON public.agent_profiles FOR EACH ROW EXECUTE FUNCTION public.set_updated_at();
+
+--
 -- Name: auth_tokens auth_tokens_set_updated_at; Type: TRIGGER; Schema: public; Owner: -
 --
 
 CREATE TRIGGER auth_tokens_set_updated_at BEFORE UPDATE ON public.auth_tokens FOR EACH ROW EXECUTE FUNCTION public.set_updated_at();
 
 --
+-- Name: categories categories_set_updated_at; Type: TRIGGER; Schema: public; Owner: -
+--
+
+CREATE TRIGGER categories_set_updated_at BEFORE UPDATE ON public.categories FOR EACH ROW EXECUTE FUNCTION public.set_updated_at();
+
+--
 -- Name: data_exports data_exports_set_updated_at; Type: TRIGGER; Schema: public; Owner: -
 --
 
 CREATE TRIGGER data_exports_set_updated_at BEFORE UPDATE ON public.data_exports FOR EACH ROW EXECUTE FUNCTION public.set_updated_at();
+
+--
+-- Name: developers developers_set_updated_at; Type: TRIGGER; Schema: public; Owner: -
+--
+
+CREATE TRIGGER developers_set_updated_at BEFORE UPDATE ON public.developers FOR EACH ROW EXECUTE FUNCTION public.set_updated_at();
+
+--
+-- Name: listing_photos listing_photos_set_updated_at; Type: TRIGGER; Schema: public; Owner: -
+--
+
+CREATE TRIGGER listing_photos_set_updated_at BEFORE UPDATE ON public.listing_photos FOR EACH ROW EXECUTE FUNCTION public.set_updated_at();
+
+--
+-- Name: listing_stations listing_stations_set_updated_at; Type: TRIGGER; Schema: public; Owner: -
+--
+
+CREATE TRIGGER listing_stations_set_updated_at BEFORE UPDATE ON public.listing_stations FOR EACH ROW EXECUTE FUNCTION public.set_updated_at();
+
+--
+-- Name: listings listings_set_updated_at; Type: TRIGGER; Schema: public; Owner: -
+--
+
+CREATE TRIGGER listings_set_updated_at BEFORE UPDATE ON public.listings FOR EACH ROW EXECUTE FUNCTION public.set_updated_at();
 
 --
 -- Name: notification_preferences notification_preferences_set_updated_at; Type: TRIGGER; Schema: public; Owner: -
@@ -411,10 +1093,59 @@ CREATE TRIGGER notification_preferences_set_updated_at BEFORE UPDATE ON public.n
 CREATE TRIGGER oauth_accounts_set_updated_at BEFORE UPDATE ON public.oauth_accounts FOR EACH ROW EXECUTE FUNCTION public.set_updated_at();
 
 --
+-- Name: places places_set_updated_at; Type: TRIGGER; Schema: public; Owner: -
+--
+
+CREATE TRIGGER places_set_updated_at BEFORE UPDATE ON public.places FOR EACH ROW EXECUTE FUNCTION public.set_updated_at();
+
+--
+-- Name: project_milestones project_milestones_set_updated_at; Type: TRIGGER; Schema: public; Owner: -
+--
+
+CREATE TRIGGER project_milestones_set_updated_at BEFORE UPDATE ON public.project_milestones FOR EACH ROW EXECUTE FUNCTION public.set_updated_at();
+
+--
+-- Name: project_photos project_photos_set_updated_at; Type: TRIGGER; Schema: public; Owner: -
+--
+
+CREATE TRIGGER project_photos_set_updated_at BEFORE UPDATE ON public.project_photos FOR EACH ROW EXECUTE FUNCTION public.set_updated_at();
+
+--
+-- Name: project_unit_types project_unit_types_set_updated_at; Type: TRIGGER; Schema: public; Owner: -
+--
+
+CREATE TRIGGER project_unit_types_set_updated_at BEFORE UPDATE ON public.project_unit_types FOR EACH ROW EXECUTE FUNCTION public.set_updated_at();
+
+--
+-- Name: projects projects_set_updated_at; Type: TRIGGER; Schema: public; Owner: -
+--
+
+CREATE TRIGGER projects_set_updated_at BEFORE UPDATE ON public.projects FOR EACH ROW EXECUTE FUNCTION public.set_updated_at();
+
+--
+-- Name: stations stations_set_updated_at; Type: TRIGGER; Schema: public; Owner: -
+--
+
+CREATE TRIGGER stations_set_updated_at BEFORE UPDATE ON public.stations FOR EACH ROW EXECUTE FUNCTION public.set_updated_at();
+
+--
+-- Name: transit_lines transit_lines_set_updated_at; Type: TRIGGER; Schema: public; Owner: -
+--
+
+CREATE TRIGGER transit_lines_set_updated_at BEFORE UPDATE ON public.transit_lines FOR EACH ROW EXECUTE FUNCTION public.set_updated_at();
+
+--
 -- Name: users users_set_updated_at; Type: TRIGGER; Schema: public; Owner: -
 --
 
 CREATE TRIGGER users_set_updated_at BEFORE UPDATE ON public.users FOR EACH ROW EXECUTE FUNCTION public.set_updated_at();
+
+--
+-- Name: agent_profiles agent_profiles_user_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.agent_profiles
+    ADD CONSTRAINT agent_profiles_user_id_fkey FOREIGN KEY (user_id) REFERENCES public.users(id) ON DELETE CASCADE;
 
 --
 -- Name: auth_tokens auth_tokens_user_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
@@ -431,11 +1162,74 @@ ALTER TABLE ONLY public.data_exports
     ADD CONSTRAINT data_exports_user_id_fkey FOREIGN KEY (user_id) REFERENCES public.users(id) ON DELETE CASCADE;
 
 --
+-- Name: listing_photos listing_photos_listing_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.listing_photos
+    ADD CONSTRAINT listing_photos_listing_id_fkey FOREIGN KEY (listing_id) REFERENCES public.listings(id) ON DELETE CASCADE;
+
+--
+-- Name: listing_stations listing_stations_listing_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.listing_stations
+    ADD CONSTRAINT listing_stations_listing_id_fkey FOREIGN KEY (listing_id) REFERENCES public.listings(id) ON DELETE CASCADE;
+
+--
+-- Name: listing_stations listing_stations_station_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.listing_stations
+    ADD CONSTRAINT listing_stations_station_id_fkey FOREIGN KEY (station_id) REFERENCES public.stations(id);
+
+--
+-- Name: listings listings_project_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.listings
+    ADD CONSTRAINT listings_project_id_fkey FOREIGN KEY (project_id) REFERENCES public.projects(id);
+
+--
 -- Name: oauth_accounts oauth_accounts_user_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
 ALTER TABLE ONLY public.oauth_accounts
     ADD CONSTRAINT oauth_accounts_user_id_fkey FOREIGN KEY (user_id) REFERENCES public.users(id) ON DELETE CASCADE;
+
+--
+-- Name: project_milestones project_milestones_project_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.project_milestones
+    ADD CONSTRAINT project_milestones_project_id_fkey FOREIGN KEY (project_id) REFERENCES public.projects(id) ON DELETE CASCADE;
+
+--
+-- Name: project_photos project_photos_project_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.project_photos
+    ADD CONSTRAINT project_photos_project_id_fkey FOREIGN KEY (project_id) REFERENCES public.projects(id) ON DELETE CASCADE;
+
+--
+-- Name: project_unit_types project_unit_types_project_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.project_unit_types
+    ADD CONSTRAINT project_unit_types_project_id_fkey FOREIGN KEY (project_id) REFERENCES public.projects(id) ON DELETE CASCADE;
+
+--
+-- Name: projects projects_developer_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.projects
+    ADD CONSTRAINT projects_developer_id_fkey FOREIGN KEY (developer_id) REFERENCES public.developers(id);
+
+--
+-- Name: stations stations_line_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.stations
+    ADD CONSTRAINT stations_line_id_fkey FOREIGN KEY (line_id) REFERENCES public.transit_lines(id);
 
 --
 -- Name: user_consents user_consents_user_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -

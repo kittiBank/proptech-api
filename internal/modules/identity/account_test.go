@@ -473,3 +473,37 @@ func TestService_DeleteAccount(t *testing.T) {
 
 	f.addUser(t, "a@example.com", "Password1") // the email is free again
 }
+
+func (f *fakeRepo) UsersByID(_ context.Context, ids []uuid.UUID) ([]User, error) {
+	var out []User
+	for _, id := range ids {
+		if u, ok := f.users[id]; ok {
+			out = append(out, *u)
+		}
+	}
+	return out, nil
+}
+
+func (f *fakeRepo) AgentProfiles(_ context.Context, userIDs []uuid.UUID) ([]AgentProfile, error) {
+	var out []AgentProfile
+	for _, a := range f.agents {
+		if slices.Contains(userIDs, a.UserID) {
+			out = append(out, a)
+		}
+	}
+	return out, nil
+}
+
+func (f *fakeRepo) AgentProfileBySlug(_ context.Context, slug string) (*AgentProfile, error) {
+	for _, a := range f.agents {
+		if a.Slug == slug {
+			return &a, nil
+		}
+	}
+	return nil, nil
+}
+
+func (f *fakeRepo) DeleteAgentProfile(_ context.Context, userID uuid.UUID) error {
+	f.agents = slices.DeleteFunc(f.agents, func(a AgentProfile) bool { return a.UserID == userID })
+	return nil
+}

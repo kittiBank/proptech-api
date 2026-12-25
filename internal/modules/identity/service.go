@@ -104,6 +104,10 @@ type Repo interface {
 	FindExport(ctx context.Context, id uuid.UUID) (*DataExport, error)
 	Exports(ctx context.Context, userID uuid.UUID) ([]DataExport, error)
 	DeleteExports(ctx context.Context, userID uuid.UUID) error
+	UsersByID(ctx context.Context, ids []uuid.UUID) ([]User, error)
+	AgentProfiles(ctx context.Context, userIDs []uuid.UUID) ([]AgentProfile, error)
+	AgentProfileBySlug(ctx context.Context, slug string) (*AgentProfile, error)
+	DeleteAgentProfile(ctx context.Context, userID uuid.UUID) error
 }
 
 // Tx runs fn in one transaction (db.TxManager).

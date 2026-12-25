@@ -32,6 +32,7 @@ type fakeRepo struct {
 	consents []UserConsent
 	oauth    []OAuthAccount
 	exports  map[uuid.UUID]*DataExport
+	agents   []AgentProfile
 }
 
 func newFakeRepo() *fakeRepo {

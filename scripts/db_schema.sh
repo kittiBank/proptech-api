@@ -38,7 +38,9 @@ APP_ENV=local LOG_LEVEL=warn LOG_FORMAT=text \
     --exclude-table=goose_db_version --exclude-table=goose_db_version_id_seq |
     # Drop session settings, version banners and pg_dump's per-run \restrict key.
     grep -v -E '^(SET |SELECT pg_catalog\.set_config|\\(un)?restrict |-- Dumped (from|by) )' |
-    cat -s
+    # Squeeze repeated blank lines. Not `cat -s`: the one on Ubuntu 26.04 (uutils 0.10, the CI runner)
+    # drops a single blank line that starts a read chunk.
+    awk '$0 != "" || !blank; { blank = ($0 == "") }'
 } > "$OUT.tmp"
 mv "$OUT.tmp" "$OUT"
 echo "wrote $OUT"

@@ -18,6 +18,47 @@ What was built, per issue. Newest on top. Add an entry when an issue is done (se
 
 ---
 
+## 2026-12-25 · #13 Catalog: listings, projects, agents, stations, places, categories
+
+- **Branch:** feat/13-catalog
+- **Done:**
+  - Migration `create_catalog`: the 13 catalog tables except `listing_daily_stats`, plus `agent_profiles` (identity) and `leads` (viewing)
+  - Module `catalog`: the 11 public endpoints; `UserListings` in the worker takes listings down on `user.deleted` (queue `catalog.events`) and is a `DataOwner`
+  - Module `viewing`: only `leads` for now (enquiry form, `DataOwner`); BE-18 and BE-21 build on it
+  - identity: `Posters`, `AgentBySlug` for other modules; agent profiles are exported and erased with the account
+  - Platform: `geo.Point` (PostGIS), `money`, `db.TextArray`, `httpx.ListWithMeta`, `httpx.ErrorWithData`. Config `CATALOG_*`
+  - Seeders: 176 listings, 20 projects, 14 stations, landmarks, 65 posters (no password, so nobody can sign in as them). New fixture `places.json`. Bruno `catalog/*`
+- **API:** §4.3 except `/geo/*` → ✅. The spec gains `ListingGone` (410 with `data`) and 403 on enquiries
+- **Tests:** unit: visibility, mapping, enquiry rules, filters, bad queries, posters, leads, config, geo, money, text arrays. Integration, responses checked against the spec: every seeded listing, project and agent compared with the FE's data, nearby order, counts, enquiry → lead, account closed → erased
+- **Decisions (developer, 2026-12-25):**
+  - Money is baht in JSON, for every module; satang stays in the database
+  - A closed listing is 410 `gone` and still sends the listing in `data`
+  - Sample photos keep their Unsplash links; real ones are object keys
+  - Owners have no agent profile: reply time and language come from env
+- **Also chosen while building:**
+  - Pending, rejected and hidden listings are 404; expired ones are 410 with reason `removed`
+  - An enquiry on a closed listing is 404
+  - The card shows the closest station; the FE mock shows the one the lister named (19 listings differ)
+  - A hidden exact location is rounded to about 100 m
+  - Landmarks have no coordinates in the FE, so the seeder places them at the right distance from their station
+- **Follow-ups:**
+  - FE: read `data` from a 410; add `form` to `LeadChannel`
+  - `isPinned` is left out until BE-24, `idVerified` is false until BE-25
+  - Views are not counted yet, and enquiries do not notify the lister yet (BE-18, BE-27)
+  - Listing codes (`PH-…`) need a sequence when posting is built (BE-17); real photos must be deleted from MinIO when an account is erased
+  - The FE sample listing `riverside-2br-charoen-nakhon` names station S7, which has no area data; the seeder skips that link
+  - Behind a proxy the enquiry limit sees the proxy's IP (same as sign-in): trust X-Forwarded-For
+- **PR:** —
+
+## 2026-12-25 · #13 CI: "db/schema.sql is stale" when it was not
+
+- **Branch:** feat/13-catalog (same branch as #13)
+- **Done:** `scripts/db_schema.sh` uses `awk` instead of `cat -s`. The CI runner is now Ubuntu 26.04, whose `cat` (uutils 0.10) drops a single blank line when a read chunk starts on it; the #12 schema was the first with a blank line exactly there
+- **API:** no change
+- **Tests:** reproduced in an `ubuntu:26.04` container; the new filter is right for 2,145 split positions there
+- **Follow-ups:** —
+- **PR:** —
+
 ## 2026-12-25 · #12 Account: profile, onboarding, password, OTP (mock), sessions, export, delete
 
 - **Branch:** feat/12-account

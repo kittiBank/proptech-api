@@ -4903,6 +4903,21 @@ export interface components {
                 "application/json": components["schemas"]["ErrorEnvelope"];
             };
         };
+        /** @description The listing was closed or expired. `error.code` = `gone`; `data` still holds the listing with `closed` set, for the closed-listing page. */
+        ListingGone: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                "application/json": {
+                    /** @constant */
+                    success: false;
+                    data: components["schemas"]["PropertyDetailDto"];
+                    error: components["schemas"]["ErrorBody"];
+                    meta: components["schemas"]["Meta"];
+                };
+            };
+        };
         /** @description Body over the size limit. `error.code` = `payload_too_large`. */
         PayloadTooLarge: {
             headers: {
@@ -5671,7 +5686,7 @@ export interface operations {
                 };
             };
             404: components["responses"]["NotFound"];
-            410: components["responses"]["Gone"];
+            410: components["responses"]["ListingGone"];
             500: components["responses"]["Internal"];
         };
     };
@@ -5742,6 +5757,7 @@ export interface operations {
                     };
                 };
             };
+            403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
             413: components["responses"]["PayloadTooLarge"];
             422: components["responses"]["ValidationFailed"];

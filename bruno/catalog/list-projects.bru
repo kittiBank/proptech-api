@@ -1,0 +1,27 @@
+meta {
+  name: List projects
+  type: http
+  seq: 5
+}
+
+get {
+  url: {{baseUrl}}/projects?status=ready&sort=startingPrice&page=1&pageSize=9
+  body: none
+  auth: none
+}
+
+params:query {
+  status: ready
+  sort: startingPrice
+  page: 1
+  pageSize: 9
+}
+
+assert {
+  res.status: eq 200
+  res.body.success: eq true
+}
+
+docs {
+  Filters: status, type, line, minPrice, maxPrice (baht), featured. `meta.counts` ignores the status filter.
+}

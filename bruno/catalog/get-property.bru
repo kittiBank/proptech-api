@@ -1,0 +1,20 @@
+meta {
+  name: Get property
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{baseUrl}}/properties/penthouse-thonglor-river-skyline
+  body: none
+  auth: none
+}
+
+assert {
+  res.status: eq 200
+  res.body.success: eq true
+}
+
+docs {
+  Listing page. Prices are baht.
+}

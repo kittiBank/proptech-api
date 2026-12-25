@@ -1,0 +1,25 @@
+meta {
+  name: Nearby stations
+  type: http
+  seq: 10
+}
+
+get {
+  url: {{baseUrl}}/stations/nearby?lat=13.7373&lng=100.5608
+  body: none
+  auth: none
+}
+
+params:query {
+  lat: 13.7373
+  lng: 100.5608
+}
+
+assert {
+  res.status: eq 200
+  res.body.success: eq true
+}
+
+docs {
+  At most 3 stations within a 1,500 m walk.
+}
