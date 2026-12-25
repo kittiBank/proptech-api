@@ -13,7 +13,7 @@ import (
 	"github.com/kittiBank/proptech-api/internal/platform/session"
 )
 
-// Controller serves /v1/auth/* and /v1/me/linked/*.
+// Controller serves /v1/auth/* and the account endpoints under /v1/me.
 type Controller struct {
 	svc     *Service
 	cookies session.Cookies
@@ -197,12 +197,12 @@ func (c *Controller) startSession(w http.ResponseWriter, res *SignIn) {
 	w.Header().Set(auth.CSRFHeader, res.Session.CSRF)
 }
 
-// clientOf is the caller's IP from the connection. Behind a proxy this is the proxy (follow-up:
+// clientOf is the caller's device and IP, from the connection. Behind a proxy this is the proxy (follow-up:
 // trusted X-Forwarded-For).
 func clientOf(r *http.Request) Client {
 	host, _, err := net.SplitHostPort(r.RemoteAddr)
 	if err != nil {
 		host = r.RemoteAddr
 	}
-	return Client{IP: host}
+	return Client{IP: host, Device: session.DeviceName(r.UserAgent())}
 }

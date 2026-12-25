@@ -112,6 +112,8 @@ type emailCopy struct {
 	intro   string
 	button  string
 	outro   string
+	// reusable links work until they expire; the others once.
+	reusable bool
 }
 
 var (
@@ -134,16 +136,19 @@ var htmlTmpl = template.Must(template.New("email").Parse(`<!doctype html>
 <p>สวัสดีคุณ {{.Name}}</p>
 <p>{{.Intro}}</p>
 <p><a href="{{.Link}}" style="display:inline-block;padding:10px 20px;background:#2563eb;color:#fff;border-radius:6px;text-decoration:none">{{.Button}}</a></p>
-<p style="font-size:14px;color:#6b7280">ลิงก์นี้ใช้ได้ภายใน {{.TTL}} และใช้ได้ครั้งเดียว<br>{{.Outro}}</p>
+<p style="font-size:14px;color:#6b7280">{{.Validity}}<br>{{.Outro}}</p>
 </body></html>`))
 
 // send renders and sends one email. Errors carry the user id, never the address.
 func (m *Mailer) send(ctx context.Context, u *User, c emailCopy, link string, ttl time.Duration) error {
-	text := fmt.Sprintf("สวัสดีคุณ %s\n\n%s\n\n%s\n\nลิงก์นี้ใช้ได้ภายใน %s และใช้ได้ครั้งเดียว\n%s\n",
-		u.FirstName, c.intro, link, durationTH(ttl), c.outro)
+	validity := "ลิงก์นี้ใช้ได้ภายใน " + durationTH(ttl)
+	if !c.reusable {
+		validity += " และใช้ได้ครั้งเดียว"
+	}
+	text := fmt.Sprintf("สวัสดีคุณ %s\n\n%s\n\n%s\n\n%s\n%s\n", u.FirstName, c.intro, link, validity, c.outro)
 	var html bytes.Buffer
 	if err := htmlTmpl.Execute(&html, map[string]string{
-		"Name": u.FirstName, "Intro": c.intro, "Link": link, "Button": c.button, "TTL": durationTH(ttl), "Outro": c.outro,
+		"Name": u.FirstName, "Intro": c.intro, "Link": link, "Button": c.button, "Validity": validity, "Outro": c.outro,
 	}); err != nil {
 		return fmt.Errorf("render email: %w", err)
 	}

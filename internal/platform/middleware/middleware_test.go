@@ -299,3 +299,21 @@ func TestBodyLimit_underLimit(t *testing.T) {
 	h.ServeHTTP(httptest.NewRecorder(), httptest.NewRequest(http.MethodPost, "/", strings.NewReader("small")))
 	assert.Equal(t, "small", string(body))
 }
+
+func TestBodyLimit_routeOverride(t *testing.T) {
+	h := BodyLimit(10, RouteLimit{Method: http.MethodPatch, Path: "/v1/me/profile", MaxBytes: 20})(
+		http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) { w.WriteHeader(http.StatusOK) }))
+	for _, tc := range []struct {
+		method, path string
+		size, want   int
+	}{
+		{http.MethodPatch, "/v1/me/profile", 15, http.StatusOK},
+		{http.MethodPatch, "/v1/me/profile", 21, http.StatusRequestEntityTooLarge},
+		{http.MethodPost, "/v1/me/profile", 15, http.StatusRequestEntityTooLarge},
+		{http.MethodPatch, "/v1/me/other", 15, http.StatusRequestEntityTooLarge},
+	} {
+		rec := httptest.NewRecorder()
+		h.ServeHTTP(rec, httptest.NewRequest(tc.method, tc.path, strings.NewReader(strings.Repeat("a", tc.size))))
+		assert.Equal(t, tc.want, rec.Code, "%s %s %d", tc.method, tc.path, tc.size)
+	}
+}

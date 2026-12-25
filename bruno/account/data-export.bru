@@ -1,0 +1,26 @@
+meta {
+  name: Request data export
+  type: http
+  seq: 9
+}
+
+post {
+  url: {{baseUrl}}/me/data-export
+  body: none
+  auth: none
+}
+
+headers {
+  Origin: http://localhost:3000
+  X-CSRF-Token: {{csrf}}
+}
+
+assert {
+  res.status: eq 202
+  res.body.success: eq true
+  res.body.data.jobId: isDefined
+}
+
+docs {
+  Needs the worker (task worker). The download link arrives in Mailpit. 429 after ACCOUNT_EXPORT_LIMIT exports.
+}

@@ -19,7 +19,10 @@ import (
 	"github.com/kittiBank/proptech-api/internal/integrations/devoutbox"
 	"github.com/kittiBank/proptech-api/internal/integrations/oauth"
 	oauthmock "github.com/kittiBank/proptech-api/internal/integrations/oauth/mock"
+	"github.com/kittiBank/proptech-api/internal/integrations/sms"
+	smsmock "github.com/kittiBank/proptech-api/internal/integrations/sms/mock"
 	"github.com/kittiBank/proptech-api/internal/modules/identity"
+	"github.com/kittiBank/proptech-api/internal/modules/notification"
 	"github.com/kittiBank/proptech-api/internal/platform/apidocs"
 	"github.com/kittiBank/proptech-api/internal/platform/apispec"
 	"github.com/kittiBank/proptech-api/internal/platform/auth"
@@ -31,6 +34,7 @@ import (
 	"github.com/kittiBank/proptech-api/internal/platform/httpx"
 	"github.com/kittiBank/proptech-api/internal/platform/logger"
 	"github.com/kittiBank/proptech-api/internal/platform/middleware"
+	"github.com/kittiBank/proptech-api/internal/platform/otp"
 	"github.com/kittiBank/proptech-api/internal/platform/outbox"
 	"github.com/kittiBank/proptech-api/internal/platform/password"
 	"github.com/kittiBank/proptech-api/internal/platform/ratelimit"
@@ -111,14 +115,29 @@ func run(ctx context.Context, cfg config.Config, log *slog.Logger) error {
 		oauthAdapters[p], devOAuth[p] = m, m
 	}
 
+	smsSender, otpTestCode, err := newSMS(modes, devOutbox)
+	if err != nil {
+		return err
+	}
+
 	clk := clock.System()
 	sessions := session.NewStore(rdb, cfg.Session.Store(), clk)
 	ipRule, loginRule, sendRule := cfg.Auth.Rules()
-	identitySvc := identity.NewService(identity.NewRepository(g), db.NewTxManager(g), outbox.NewWriter(g, clk), sessions,
-		password.NewHasher(cfg.Password.Params()), ratelimit.New(rdb, clk), oauthAdapters, clk, identity.Config{
-			TermsVersion: cfg.Legal.TermsVersion, PrivacyVersion: cfg.Legal.PrivacyVersion,
-			IPLimit: ipRule, LoginEmailLimit: loginRule, EmailSendLimit: sendRule,
-		})
+	identitySvc := identity.NewService(identity.Deps{
+		Repo: identity.NewRepository(g), Tx: db.NewTxManager(g), Outbox: outbox.NewWriter(g, clk), Sessions: sessions,
+		Hasher: password.NewHasher(cfg.Password.Params()), Limits: ratelimit.New(rdb, clk),
+		OAuth: oauthAdapters, SMS: smsSender,
+		OTP:         otp.New(rdb, otp.Config{TTL: cfg.Account.OTPTTL, MaxTries: cfg.Account.OTPMaxTries, TestCode: otpTestCode}),
+		Files:       store,
+		Preferences: notification.NewService(notification.NewRepository(g), notification.Defaults(cfg.Notification)),
+		Clock:       clk,
+	}, identity.Config{
+		TermsVersion: cfg.Legal.TermsVersion, PrivacyVersion: cfg.Legal.PrivacyVersion,
+		IPLimit: ipRule, LoginEmailLimit: loginRule, EmailSendLimit: sendRule,
+		OTPSendLimit: cfg.Account.OTPSendRule(), OTPTTL: cfg.Account.OTPTTL, ExportLimit: cfg.Account.ExportRule(),
+		// The only public-read bucket; photos get their own prefix.
+		AvatarBucket: cfg.Storage.Buckets.ListingPhotos, AvatarMaxBytes: cfg.Account.AvatarMaxBytes,
+	})
 
 	authMW := auth.New(sessions, identitySvc, cfg.Session.Cookies(), cfg.CORS.AllowedOrigins, log).
 		SkipTokenCheck(identity.SessionStartPaths...)
@@ -148,6 +167,14 @@ func newOAuthMocks(modes integrations.Modes, codes oauthmock.Codes) (map[oauth.P
 		out[p] = m
 	}
 	return out, nil
+}
+
+// newSMS returns the SMS adapter and the OTP that always works with the mock ("" with a live one).
+func newSMS(modes integrations.Modes, box *devoutbox.Store) (sms.Sender, string, error) {
+	if m := modes[integrations.SMS]; m != integrations.ModeMock {
+		return nil, "", fmt.Errorf("%s=%s: no adapter", integrations.SMS.EnvName(), m)
+	}
+	return smsmock.New(box), smsmock.TestCode, nil
 }
 
 // deps are what the router needs from the outside world. Module services join here as they're built.
@@ -246,7 +273,9 @@ func newRouter(ctx context.Context, cfg config.Config, log *slog.Logger, d deps)
 		middleware.Logger(log, "/healthz", "/readyz"),
 		middleware.Recover,
 		cors,
-		middleware.BodyLimit(cfg.HTTP.MaxBodyBytes),
+		middleware.BodyLimit(cfg.HTTP.MaxBodyBytes, middleware.RouteLimit{
+			Method: http.MethodPatch, Path: identity.ProfilePath, MaxBytes: cfg.Account.ProfileBodyBytes(cfg.HTTP.MaxBodyBytes),
+		}),
 		middleware.MockTracking,
 	)
 	if d.auth != nil {

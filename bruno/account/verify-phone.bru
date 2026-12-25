@@ -1,0 +1,32 @@
+meta {
+  name: Verify phone
+  type: http
+  seq: 7
+}
+
+post {
+  url: {{baseUrl}}/me/phone/verify
+  body: json
+  auth: none
+}
+
+headers {
+  Origin: http://localhost:3000
+  X-CSRF-Token: {{csrf}}
+}
+
+body:json {
+  {
+    "code": "000000"
+  }
+}
+
+assert {
+  res.status: eq 200
+  res.body.success: eq true
+  res.body.data.phoneVerified: eq true
+}
+
+docs {
+  Run Send phone OTP first. 400 when the code is wrong or expired.
+}

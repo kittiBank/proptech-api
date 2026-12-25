@@ -1,0 +1,39 @@
+meta {
+  name: Complete onboarding
+  type: http
+  seq: 5
+}
+
+patch {
+  url: {{baseUrl}}/me/onboarding
+  body: json
+  auth: none
+}
+
+headers {
+  Origin: http://localhost:3000
+  X-CSRF-Token: {{csrf}}
+}
+
+body:json {
+  {
+    "role": "seeker",
+    "preferences": {
+      "intent": "buy",
+      "types": ["condo"],
+      "lines": ["bts-sukhumvit"],
+      "budget": "3-5m",
+      "alerts": { "email": true, "line": false }
+    }
+  }
+}
+
+assert {
+  res.status: eq 200
+  res.body.success: eq true
+  res.body.data.onboarded: eq true
+}
+
+docs {
+  role: seeker, owner or agent. Send {} to skip the questions.
+}

@@ -117,16 +117,28 @@ func Recover(next http.Handler) http.Handler {
 	})
 }
 
-// BodyLimit rejects bodies over maxBytes: 413 up front when Content-Length says so,
+// RouteLimit is a body limit for one route; Path is the exact request path.
+type RouteLimit struct {
+	Method, Path string
+	MaxBytes     int64
+}
+
+// BodyLimit rejects bodies over maxBytes, or over the limit of a matching route: 413 up front when Content-Length says so,
 // otherwise reads fail with *http.MaxBytesError (httpx.Decode maps it to 413).
-func BodyLimit(maxBytes int64) func(http.Handler) http.Handler {
+func BodyLimit(maxBytes int64, routes ...RouteLimit) func(http.Handler) http.Handler {
 	return func(next http.Handler) http.Handler {
 		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-			if r.ContentLength > maxBytes {
+			limit := maxBytes
+			for _, rl := range routes {
+				if r.Method == rl.Method && r.URL.Path == rl.Path {
+					limit = rl.MaxBytes
+				}
+			}
+			if r.ContentLength > limit {
 				httpx.Error(w, r, apperr.PayloadTooLarge())
 				return
 			}
-			r.Body = http.MaxBytesReader(w, r.Body, maxBytes)
+			r.Body = http.MaxBytesReader(w, r.Body, limit)
 			next.ServeHTTP(w, r)
 		})
 	}

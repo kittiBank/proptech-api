@@ -1,5 +1,6 @@
 // Package identity owns customer accounts: sign-up, sign-in, sessions, email verification and
-// password reset (BE-10), Google/LINE sign-in and linked accounts (BE-11). The account pages (BE-12) and admins (BE-28) build on it.
+// password reset (BE-10), Google/LINE sign-in and linked accounts (BE-11), the account
+// pages, data export and account deletion (BE-12). Admins (BE-28) build on it.
 package identity
 
 import (
@@ -8,7 +9,9 @@ import (
 	"encoding/hex"
 	"errors"
 	"fmt"
+	"io"
 	"net/http"
+	"net/url"
 	"regexp"
 	"strings"
 	"time"
@@ -17,6 +20,8 @@ import (
 	"github.com/google/uuid"
 
 	"github.com/kittiBank/proptech-api/internal/integrations/oauth"
+	"github.com/kittiBank/proptech-api/internal/integrations/sms"
+	"github.com/kittiBank/proptech-api/internal/modules/notification"
 	"github.com/kittiBank/proptech-api/internal/platform/apperr"
 	"github.com/kittiBank/proptech-api/internal/platform/auth"
 	"github.com/kittiBank/proptech-api/internal/platform/clock"
@@ -30,9 +35,12 @@ import (
 
 // Rate limit rule names (Redis key part).
 const (
-	ruleIP         = "auth_ip"     // every public auth write, per client IP
-	ruleLoginEmail = "login_email" // failed logins per email
-	ruleEmailSend  = "email_send"  // verification/reset emails per account
+	ruleIP         = "auth_ip"         // every public auth write, per client IP
+	ruleLoginEmail = "login_email"     // failed logins per email
+	ruleEmailSend  = "email_send"      // verification/reset emails per account
+	rulePassword   = "password_change" // wrong current passwords per user
+	ruleOTPSend    = "otp_send"        // OTP texts per user and per phone
+	ruleExport     = "data_export"     // data exports per user
 )
 
 // Config holds the identity rules (env, see config.Identity).
@@ -50,6 +58,23 @@ type Config struct {
 	ResetTokenTTL  time.Duration
 	// WebURL is the site the emailed links open (worker).
 	WebURL string
+	// OTPSendLimit bounds OTP texts per user and per phone; ExportLimit data exports per user.
+	OTPSendLimit ratelimit.Rule
+	ExportLimit  ratelimit.Rule
+	// OTPTTL is how long a code works, for the text message.
+	OTPTTL time.Duration
+	// AvatarBucket is public-read (random names); ExportBucket is private.
+	AvatarBucket   string
+	ExportBucket   string
+	AvatarMaxBytes int64
+	// ExportLinkTTL and DeleteGrace: see config.Account (worker).
+	ExportLinkTTL time.Duration
+	DeleteGrace   time.Duration
+}
+
+// passwordLimit bounds wrong current passwords like failed logins, counted per user.
+func (c Config) passwordLimit() ratelimit.Rule {
+	return ratelimit.Rule{Name: rulePassword, Limit: c.LoginEmailLimit.Limit, Window: c.LoginEmailLimit.Window}
 }
 
 // Repo is what the service needs from the identity tables (Repository in production).
@@ -70,6 +95,15 @@ type Repo interface {
 	OAuthAccounts(ctx context.Context, userID uuid.UUID) ([]OAuthAccount, error)
 	CreateOAuthAccount(ctx context.Context, a *OAuthAccount) error
 	DeleteOAuthAccounts(ctx context.Context, userID uuid.UUID, providers ...oauth.Provider) error
+	SaveUser(ctx context.Context, u *User, columns ...string) error
+	MarkPhoneVerified(ctx context.Context, id uuid.UUID, phone string, at time.Time) (bool, error)
+	DeleteTokens(ctx context.Context, userID uuid.UUID) error
+	Consents(ctx context.Context, userID uuid.UUID) ([]UserConsent, error)
+	ClosedUsers(ctx context.Context, before time.Time, limit int) ([]uuid.UUID, error)
+	SaveExport(ctx context.Context, e *DataExport) error
+	FindExport(ctx context.Context, id uuid.UUID) (*DataExport, error)
+	Exports(ctx context.Context, userID uuid.UUID) ([]DataExport, error)
+	DeleteExports(ctx context.Context, userID uuid.UUID) error
 }
 
 // Tx runs fn in one transaction (db.TxManager).
@@ -77,14 +111,16 @@ type Tx interface {
 	Do(ctx context.Context, fn func(ctx context.Context) error) error
 }
 
-// Outbox queues jobs with the data (outbox.Writer).
+// Outbox queues messages with the data (outbox.Writer).
 type Outbox interface {
+	Event(ctx context.Context, p mq.Payload) error
 	Job(ctx context.Context, p mq.Payload) error
+	Delayed(ctx context.Context, p mq.Payload, delay time.Duration) error
 }
 
 // Sessions starts, lists and ends sessions (session.Store).
 type Sessions interface {
-	Create(ctx context.Context, userID uuid.UUID, remember bool) (string, session.Session, error)
+	Create(ctx context.Context, userID uuid.UUID, remember bool, device string) (string, session.Session, error)
 	Delete(ctx context.Context, token string) error
 	DeleteUser(ctx context.Context, userID uuid.UUID, keepToken string) (int, error)
 	List(ctx context.Context, userID uuid.UUID) ([]session.Session, error)
@@ -97,9 +133,30 @@ type Hasher interface {
 	DummyVerify(plain string)
 }
 
-// Client is who is calling, for rate limits.
+// Files stores profile photos and data exports (storage.Client).
+type Files interface {
+	Put(ctx context.Context, bucket, key string, r io.Reader, size int64, contentType string) error
+	Remove(ctx context.Context, bucket, key string) error
+	PublicObjectURL(bucket, key string) string
+	PresignGet(ctx context.Context, bucket, key string, ttl time.Duration) (*url.URL, error)
+}
+
+// OTP issues and checks one-time codes (otp.Store).
+type OTP interface {
+	Issue(ctx context.Context, key, subject string) (string, error)
+	Verify(ctx context.Context, key, subject, code string) (bool, error)
+}
+
+// Preferences are the notification switches on the account page (notification.Service).
+type Preferences interface {
+	Preferences(ctx context.Context, userID uuid.UUID) (notification.Matrix, error)
+	Update(ctx context.Context, userID uuid.UUID, patch notification.Matrix) error
+}
+
+// Client is who is calling: IP for rate limits, Device (session.DeviceName) for the device list.
 type Client struct {
-	IP string
+	IP     string
+	Device string
 }
 
 // SignIn is a new session: the user, the cookie token and the session (its CSRF token).
@@ -107,6 +164,22 @@ type SignIn struct {
 	User    *User
 	Token   string
 	Session session.Session
+}
+
+// Deps are what the service works with.
+type Deps struct {
+	Repo        Repo
+	Tx          Tx
+	Outbox      Outbox
+	Sessions    Sessions
+	Hasher      Hasher
+	Limits      ratelimit.Checker
+	OAuth       oauth.Adapters
+	SMS         sms.Sender
+	OTP         OTP
+	Files       Files
+	Preferences Preferences
+	Clock       clock.Clock
 }
 
 // Service is the identity business logic.
@@ -118,16 +191,20 @@ type Service struct {
 	hasher   Hasher
 	limits   ratelimit.Checker
 	oauth    oauth.Adapters
+	sms      sms.Sender
+	otp      OTP
+	files    Files
+	prefs    Preferences
 	clk      clock.Clock
 	cfg      Config
 }
 
 // NewService wires the service.
-func NewService(repo Repo, tx Tx, ob Outbox, sessions Sessions, hasher Hasher, limits ratelimit.Checker,
-	providers oauth.Adapters, clk clock.Clock, cfg Config) *Service {
+func NewService(d Deps, cfg Config) *Service {
 	cfg.IPLimit.Name, cfg.LoginEmailLimit.Name, cfg.EmailSendLimit.Name = ruleIP, ruleLoginEmail, ruleEmailSend
-	return &Service{repo: repo, tx: tx, outbox: ob, sessions: sessions, hasher: hasher, limits: limits,
-		oauth: providers, clk: clk, cfg: cfg}
+	cfg.OTPSendLimit.Name, cfg.ExportLimit.Name = ruleOTPSend, ruleExport
+	return &Service{repo: d.Repo, tx: d.Tx, outbox: d.Outbox, sessions: d.Sessions, hasher: d.Hasher, limits: d.Limits,
+		oauth: d.OAuth, sms: d.SMS, otp: d.OTP, files: d.Files, prefs: d.Preferences, clk: d.Clock, cfg: cfg}
 }
 
 var errBadLogin = apperr.New(http.StatusUnauthorized, "unauthenticated", "อีเมลหรือรหัสผ่านไม่ถูกต้อง")
@@ -183,7 +260,7 @@ func (s *Service) Register(ctx context.Context, c Client, in RegisterRequest) (*
 		return nil, err
 	}
 	logger.From(ctx).InfoContext(ctx, "user registered", "user_id", u.ID.String(), "email", mail.Mask(email))
-	return s.startSession(ctx, u, "", true)
+	return s.startSession(ctx, c, u, "", true)
 }
 
 // signUpConsents are the consent records of a new account.
@@ -244,7 +321,7 @@ func (s *Service) Login(ctx context.Context, c Client, currentToken string, in L
 		return nil, err
 	}
 	u.LastLoginAt = &now
-	return s.startSession(ctx, u, currentToken, in.Remember)
+	return s.startSession(ctx, c, u, currentToken, in.Remember)
 }
 
 // loginFailed counts a failed attempt for the email and returns the generic 401.
@@ -256,13 +333,13 @@ func (s *Service) loginFailed(ctx context.Context, email string) error {
 }
 
 // startSession ends the caller's old session, if any (session fixation), and starts a new one.
-func (s *Service) startSession(ctx context.Context, u *User, oldToken string, remember bool) (*SignIn, error) {
+func (s *Service) startSession(ctx context.Context, c Client, u *User, oldToken string, remember bool) (*SignIn, error) {
 	if oldToken != "" {
 		if err := s.sessions.Delete(ctx, oldToken); err != nil {
 			return nil, err
 		}
 	}
-	tok, sess, err := s.sessions.Create(ctx, u.ID, remember)
+	tok, sess, err := s.sessions.Create(ctx, u.ID, remember, c.Device)
 	if err != nil {
 		return nil, err
 	}

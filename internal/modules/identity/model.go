@@ -59,8 +59,10 @@ type User struct {
 	JoinedVia         JoinedVia
 	LastLoginAt       *time.Time
 	DeletedAt         *time.Time
-	CreatedAt         time.Time
-	UpdatedAt         time.Time
+	// AnonymisedAt is when a closed account lost its personal data.
+	AnonymisedAt *time.Time
+	CreatedAt    time.Time
+	UpdatedAt    time.Time
 }
 
 // TableName is the users table.
@@ -97,6 +99,20 @@ type OAuthAccount struct {
 
 // TableName is the oauth_accounts table.
 func (OAuthAccount) TableName() string { return "oauth_accounts" }
+
+// DataExport is a row of data_exports: one PDPA copy of a user's data.
+type DataExport struct {
+	ID        uuid.UUID `gorm:"primaryKey"`
+	UserID    uuid.UUID
+	Status    ExportStatus
+	ObjectKey *string
+	ExpiresAt *time.Time
+	CreatedAt time.Time
+	UpdatedAt time.Time
+}
+
+// TableName is the data_exports table.
+func (DataExport) TableName() string { return "data_exports" }
 
 // UserConsent is a row of user_consents (append-only).
 type UserConsent struct {

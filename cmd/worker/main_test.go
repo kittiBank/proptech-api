@@ -42,6 +42,11 @@ func testConfig() config.Worker {
 		Scheduler:         config.Scheduler{Timezone: "UTC", Location: time.UTC, LockTTL: time.Second},
 		SMTP: config.SMTP{Host: "127.0.0.1", Port: 1025, From: "PropertyHub <no-reply@propertyhub.local>",
 			TLS: "none", Timeout: time.Second},
+		Storage: config.Storage{
+			Endpoint: "127.0.0.1:1", PublicURL: "http://localhost:9000", AccessKey: "a", SecretKey: "storage-s3cret", Region: "us-east-1",
+			Buckets: config.Buckets{ListingPhotos: "p", KYC: "k", Invoices: "i", Exports: "e", Chat: "c"},
+		},
+		Account: config.Account{ExportLinkTTL: time.Hour, DeleteGraceDays: 30, DeleteSweepCron: "0 4 * * *"},
 	}
 }
 
@@ -101,6 +106,38 @@ func TestServeHealth(t *testing.T) {
 	assert.Contains(t, body, `"rabbitmq":"fail"`)
 	code, _ = get(t, "http://"+cfg.HTTPAddr+"/other")
 	assert.Equal(t, http.StatusNotFound, code)
+
+	cancel()
+	select {
+	case err := <-done:
+		assert.NoError(t, err)
+	case <-time.After(3 * time.Second):
+		t.Fatal("health server did not stop")
+	}
+}
+
+// A client connection that never sent a request (a browser or http.Transport pre-dial) counts as busy
+// for 5 s in http.Server.Shutdown; it must not turn a clean stop into an error.
+func TestServeHealth_stopsWithAnUnusedConnection(t *testing.T) {
+	cfg := testConfig()
+	cfg.HTTPAddr = freeAddr(t)
+	cfg.ShutdownTimeout = 200 * time.Millisecond
+
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+	done := make(chan error, 1)
+	go func() { done <- serveHealth(ctx, cfg, discard) }()
+
+	var conn net.Conn
+	require.Eventually(t, func() bool {
+		var err error
+		conn, err = net.Dial("tcp", cfg.HTTPAddr) //nolint:noctx // test
+		return err == nil
+	}, 2*time.Second, 20*time.Millisecond)
+	defer func() { _ = conn.Close() }()
+	// Answered after conn was accepted, so the server knows about conn before it stops.
+	code, _ := get(t, "http://"+cfg.HTTPAddr+"/healthz")
+	require.Equal(t, http.StatusOK, code)
 
 	cancel()
 	select {

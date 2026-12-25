@@ -12,6 +12,7 @@ import (
 	"net/http/cookiejar"
 	"net/http/httptest"
 	"net/url"
+	"slices"
 	"strings"
 	"sync"
 	"testing"
@@ -23,9 +24,12 @@ import (
 	"github.com/stretchr/testify/require"
 	"gorm.io/gorm"
 
+	"github.com/kittiBank/proptech-api/internal/integrations/devoutbox"
 	"github.com/kittiBank/proptech-api/internal/integrations/oauth"
 	oauthmock "github.com/kittiBank/proptech-api/internal/integrations/oauth/mock"
+	smsmock "github.com/kittiBank/proptech-api/internal/integrations/sms/mock"
 	"github.com/kittiBank/proptech-api/internal/modules/identity"
+	"github.com/kittiBank/proptech-api/internal/modules/notification"
 	"github.com/kittiBank/proptech-api/internal/platform/apispec"
 	"github.com/kittiBank/proptech-api/internal/platform/auth"
 	"github.com/kittiBank/proptech-api/internal/platform/clock"
@@ -34,12 +38,14 @@ import (
 	"github.com/kittiBank/proptech-api/internal/platform/mail"
 	"github.com/kittiBank/proptech-api/internal/platform/middleware"
 	"github.com/kittiBank/proptech-api/internal/platform/mq"
+	"github.com/kittiBank/proptech-api/internal/platform/otp"
 	"github.com/kittiBank/proptech-api/internal/platform/outbox"
 	"github.com/kittiBank/proptech-api/internal/platform/password"
 	"github.com/kittiBank/proptech-api/internal/platform/ratelimit"
 	"github.com/kittiBank/proptech-api/internal/platform/redisx"
 	"github.com/kittiBank/proptech-api/internal/platform/seed"
 	"github.com/kittiBank/proptech-api/internal/platform/session"
+	"github.com/kittiBank/proptech-api/internal/platform/storage"
 	"github.com/kittiBank/proptech-api/internal/platform/testinfra"
 )
 
@@ -51,6 +57,9 @@ type env struct {
 	g        *gorm.DB
 	contract *apispec.Contract
 	mailer   *identity.Mailer
+	privacy  *identity.Privacy
+	files    *storage.Client
+	outbox   *devoutbox.Store
 	google   *oauthmock.Provider
 	sender   *captureSender
 }
@@ -93,14 +102,34 @@ func setup(t *testing.T) *env {
 		LoginEmailLimit: ratelimit.Rule{Limit: 3, Window: time.Minute},
 		EmailSendLimit:  ratelimit.Rule{Limit: 100, Window: time.Minute},
 		VerifyTokenTTL:  48 * time.Hour, ResetTokenTTL: time.Hour, WebURL: webOrigin,
+		OTPSendLimit: ratelimit.Rule{Limit: 3, Window: time.Hour}, OTPTTL: time.Minute,
+		ExportLimit:  ratelimit.Rule{Limit: 1, Window: 24 * time.Hour},
+		AvatarBucket: "photos", ExportBucket: "exports", AvatarMaxBytes: 1 << 20,
+		ExportLinkTTL: time.Hour, DeleteGrace: 30 * 24 * time.Hour,
 	}
 	codes := oauthmock.NewCodeStore(rdb, time.Minute)
 	google, err := oauthmock.New(oauth.Google, codes)
 	require.NoError(t, err)
 	line, err := oauthmock.New(oauth.LINE, codes)
 	require.NoError(t, err)
-	svc := identity.NewService(repo, db.NewTxManager(g), outbox.NewWriter(g, clk), store, hasher, ratelimit.New(rdb, clk),
-		oauth.Adapters{oauth.Google: google, oauth.LINE: line}, clk, cfg)
+	m := testinfra.StartMinIO(t, "photos:download", "kyc", "invoices", "exports", "chat")
+	files, err := storage.New(storage.Config{
+		Endpoint: m.Endpoint, PublicURL: "http://" + m.Endpoint, AccessKey: m.AccessKey, SecretKey: m.SecretKey, Region: "us-east-1",
+		Buckets: storage.Buckets{ListingPhotos: "photos", KYC: "kyc", Invoices: "invoices", Exports: "exports", Chat: "chat"},
+	})
+	require.NoError(t, err)
+	box, err := devoutbox.New(rdb, 10, time.Hour, clk)
+	require.NoError(t, err)
+	prefs := notification.NewService(notification.NewRepository(g), notification.Matrix{
+		notification.TopicSavedSearch: {Email: true, Line: true, Web: true}, notification.TopicPriceDrop: {Email: true, Line: true, Web: true},
+		notification.TopicMessage: {Email: true, Web: true}, notification.TopicListingClosed: {Web: true}, notification.TopicNewProject: {Web: true},
+	})
+	svc := identity.NewService(identity.Deps{
+		Repo: repo, Tx: db.NewTxManager(g), Outbox: outbox.NewWriter(g, clk), Sessions: store, Hasher: hasher,
+		Limits: ratelimit.New(rdb, clk), OAuth: oauth.Adapters{oauth.Google: google, oauth.LINE: line},
+		SMS: smsmock.New(box), OTP: otp.New(rdb, otp.Config{TTL: time.Minute, MaxTries: 5, TestCode: smsmock.TestCode}),
+		Files: files, Preferences: prefs, Clock: clk,
+	}, cfg)
 	mw := auth.New(store, svc, cookies, []string{webOrigin}, log).SkipTokenCheck(identity.SessionStartPaths...)
 
 	r := chi.NewRouter()
@@ -116,8 +145,10 @@ func setup(t *testing.T) *env {
 	spec, err := apispec.Load(t.Context())
 	require.NoError(t, err)
 	sender := &captureSender{}
+	mailer := identity.NewMailer(repo, sender, clk, cfg)
 	return &env{t: t, srv: srv, g: g, contract: spec.NewContract(), sender: sender, google: google,
-		mailer: identity.NewMailer(repo, sender, clk, cfg)}
+		mailer: mailer, files: files, outbox: box,
+		privacy: identity.NewPrivacy(repo, outbox.NewWriter(g, clk), files, mailer, []identity.DataOwner{prefs}, clk, cfg)}
 }
 
 // browser is one cookie jar + the CSRF token the API last handed it, like the FE.
@@ -125,6 +156,7 @@ type browser struct {
 	e    *env
 	c    *http.Client
 	csrf string
+	ua   string
 }
 
 func (e *env) browser() *browser {
@@ -168,6 +200,9 @@ func (b *browser) send(method, path string, body any, origin string, withCSRF bo
 	req, err := http.NewRequestWithContext(t.Context(), method, b.e.srv.URL+path, rd)
 	require.NoError(t, err)
 	req.Header.Set("Content-Type", "application/json")
+	if b.ua != "" {
+		req.Header.Set("User-Agent", b.ua)
+	}
 	if origin != "" {
 		req.Header.Set("Origin", origin)
 	}
@@ -190,7 +225,7 @@ func (b *browser) send(method, path string, body any, origin string, withCSRF bo
 	return out
 }
 
-// runJobs feeds the queued outbox jobs of type typ to the mailer, as the worker would, and marks them sent.
+// runJobs feeds the queued outbox jobs of type typ to their consumer, as the worker would, and marks them sent.
 func (e *env) runJobs(typ string) {
 	t := e.t
 	t.Helper()
@@ -201,7 +236,7 @@ func (e *env) runJobs(typ string) {
 	require.NoError(t, e.g.Raw(`SELECT id::text, payload::text FROM outbox WHERE routing_key = ? AND published_at IS NULL ORDER BY created_at`, typ).Scan(&rows).Error)
 	require.NotEmpty(t, rows, "no %s job queued", typ)
 	consumers := map[string]mq.Handler{}
-	for _, c := range e.mailer.Consumers() {
+	for _, c := range slices.Concat(e.mailer.Consumers(), e.privacy.Consumers()) {
 		consumers[strings.TrimPrefix(c.Queue, "jobs.")] = c.Handle
 	}
 	for _, r := range rows {

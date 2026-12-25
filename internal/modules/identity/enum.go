@@ -74,3 +74,19 @@ const (
 func (k ConsentKind) Valid() bool {
 	return k == ConsentTerms || k == ConsentPrivacy || k == ConsentMarketing
 }
+
+// ExportStatus is where a data export is.
+type ExportStatus string
+
+// Export statuses.
+const (
+	ExportPending ExportStatus = "pending"
+	ExportReady   ExportStatus = "ready"
+	ExportFailed  ExportStatus = "failed"
+	ExportExpired ExportStatus = "expired"
+)
+
+// Valid reports whether s is a known export status.
+func (s ExportStatus) Valid() bool {
+	return s == ExportPending || s == ExportReady || s == ExportFailed || s == ExportExpired
+}

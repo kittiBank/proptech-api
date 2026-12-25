@@ -12,6 +12,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/kittiBank/proptech-api/internal/integrations/oauth"
+	"github.com/kittiBank/proptech-api/internal/modules/notification"
 	"github.com/kittiBank/proptech-api/internal/platform/apperr"
 	"github.com/kittiBank/proptech-api/internal/platform/clock"
 	"github.com/kittiBank/proptech-api/internal/platform/ids"
@@ -30,6 +31,7 @@ type fakeRepo struct {
 	tokens   map[string]*AuthToken
 	consents []UserConsent
 	oauth    []OAuthAccount
+	exports  map[uuid.UUID]*DataExport
 }
 
 func newFakeRepo() *fakeRepo {
@@ -132,9 +134,9 @@ type fakeSessions struct {
 	ended   map[uuid.UUID]string // user → kept token
 }
 
-func (f *fakeSessions) Create(_ context.Context, uid uuid.UUID, remember bool) (string, session.Session, error) {
+func (f *fakeSessions) Create(_ context.Context, uid uuid.UUID, remember bool, device string) (string, session.Session, error) {
 	f.created = append(f.created, uid)
-	return "tok-" + uid.String(), session.Session{UserID: uid, CSRF: "csrf", Remember: remember}, nil
+	return "tok-" + uid.String(), session.Session{UserID: uid, CSRF: "csrf", Remember: remember, Device: device}, nil
 }
 
 func (f *fakeSessions) Delete(_ context.Context, tok string) error {
@@ -150,7 +152,10 @@ func (f *fakeSessions) DeleteUser(_ context.Context, uid uuid.UUID, keep string)
 	return 1, nil
 }
 
-type fakeOutbox struct{ jobs []mq.Payload }
+type fakeOutbox struct {
+	jobs    []mq.Payload
+	delayed []delayedJob
+}
 
 func (f *fakeOutbox) Job(_ context.Context, p mq.Payload) error {
 	f.jobs = append(f.jobs, p)
@@ -184,6 +189,9 @@ type fixture struct {
 	clk      *clock.Fake
 	google   *fakeOAuth
 	line     *fakeOAuth
+	files    *fakeFiles
+	prefs    *fakePrefs
+	sms      *fakeSMS
 }
 
 func newFixture(t *testing.T, block ...string) *fixture {
@@ -192,13 +200,17 @@ func newFixture(t *testing.T, block ...string) *fixture {
 		repo: newFakeRepo(), sessions: &fakeSessions{}, outbox: &fakeOutbox{},
 		hasher: password.NewHasher(password.Params{MemoryKiB: 1024, Iterations: 1, Parallelism: 1}),
 		clk:    clock.NewFake(now), google: &fakeOAuth{}, line: &fakeOAuth{},
+		files: &fakeFiles{objects: map[string][]byte{}}, prefs: &fakePrefs{saved: map[uuid.UUID]notification.Matrix{}}, sms: &fakeSMS{},
 	}
 	l := limiter{block: map[string]bool{}}
 	for _, b := range block {
 		l.block[b] = true
 	}
-	f.svc = NewService(f.repo, noTx{}, f.outbox, f.sessions, f.hasher, l,
-		oauth.Adapters{oauth.Google: f.google, oauth.LINE: f.line}, f.clk, testServiceConfig())
+	f.svc = NewService(Deps{
+		Repo: f.repo, Tx: noTx{}, Outbox: f.outbox, Sessions: f.sessions, Hasher: f.hasher, Limits: l,
+		OAuth: oauth.Adapters{oauth.Google: f.google, oauth.LINE: f.line}, SMS: f.sms, OTP: &fakeOTP{},
+		Files: f.files, Preferences: f.prefs, Clock: f.clk,
+	}, testServiceConfig())
 	return f
 }
 
@@ -206,7 +218,8 @@ func testServiceConfig() Config {
 	r := ratelimit.Rule{Limit: 10, Window: time.Minute}
 	return Config{
 		TermsVersion: "2026-11", PrivacyVersion: "2026-11",
-		IPLimit: r, LoginEmailLimit: r, EmailSendLimit: r,
+		IPLimit: r, LoginEmailLimit: r, EmailSendLimit: r, OTPSendLimit: r, ExportLimit: r,
+		AvatarBucket: "photos", ExportBucket: "exports", AvatarMaxBytes: 1 << 20, ExportLinkTTL: 72 * time.Hour, DeleteGrace: 30 * 24 * time.Hour,
 		VerifyTokenTTL: 48 * time.Hour, ResetTokenTTL: time.Hour, WebURL: "http://localhost:3000",
 	}
 }
@@ -240,7 +253,7 @@ func code(t *testing.T, err error) (int, string) {
 	return ae.Status, ae.Code
 }
 
-var client = Client{IP: "10.0.0.1"}
+var client = Client{IP: "10.0.0.1", Device: "Mac, Chrome"}
 
 func validRegister() RegisterRequest {
 	return RegisterRequest{
@@ -278,6 +291,7 @@ func TestService_Register(t *testing.T) {
 	assert.Equal(t, []mq.Payload{SendVerificationEmail{UserID: u.ID}}, f.outbox.jobs)
 	assert.Equal(t, []uuid.UUID{u.ID}, f.sessions.created, "signed in after sign-up")
 	assert.True(t, res.Session.Remember)
+	assert.Equal(t, "Mac, Chrome", res.Session.Device)
 	assert.NotEmpty(t, res.Token)
 }
 
